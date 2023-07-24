@@ -1,0 +1,5 @@
+$PROJ_SRC_ROOT/soc_verif/udma/ctests/M2M/main.c
+
+$PROJ_SRC_ROOT/soc_verif/udma/ctests/M2M_burst/main.c
+
+$PROJ_SRC_ROOT/soc_verif/udma/ctests/M2M_int/main.c

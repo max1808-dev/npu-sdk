@@ -1,0 +1,134 @@
+{
+    "board": "ku060",
+    "checks": {
+        "PASS": [
+            "test pass",
+            "todo check"
+        ],
+        "FAIL": [
+            "MCAUSE",
+            "test fail"
+        ]
+    },
+    "appdirs": [
+        "application/baremetal/benchmark/coremark",
+        "application/baremetal/benchmark/dhrystone",
+        "application/baremetal/helloworld",
+        "soc_test_cases/ns_core0/UDMA/udma0/M2M",
+        "soc_test_cases/ns_core0/UDMA/udma0/M2M_burst",
+        "soc_test_cases/ns_core0/UDMA/udma0/M2M_int",
+        "soc_test_cases/ns_core0/USART/usart0/printf",
+        "soc_test_cases/ns_core0/I2C/i2c0/24LC04B",
+        "soc_test_cases/ns_core0/SPI/qspi_xip0/spi_sdcard_fatfs",
+        "soc_test_cases/ns_core0/SPI/qspi_xip0/spi_flash_fatfs",
+        "soc_test_cases/ns_core0/SPI/qspi1/spi_sdcard_fatfs",
+        "soc_test_cases/ns_core0/SPI/qspi1/spi_flash_fatfs",
+        "soc_test_cases/ns_core0/SPI/qspi2/spi_sdcard_fatfs",
+        "soc_test_cases/ns_core0/SPI/qspi2/spi_flash_fatfs",
+        "soc_test_cases/ns_core0/RTC/rtc0/alarm_int",
+        "soc_test_cases/ns_core0/LGPIO/lgpio0/autotest",
+        "soc_test_cases/ns_core0/SDIO/sdio0/sdio_wifi_ap",
+        "soc_test_cases/ns_core0/SDIO/sdio0/sdio_sdcard_cpu",
+        "soc_test_cases/ns_core0/SDIO/sdio0/sdio_sdcard_dma",
+        "soc_test_cases/ns_core0/SDIO/sdio0/sdio_sdcard_multiblk_cpu",
+        "soc_test_cases/ns_core0/SDIO/sdio0/sdio_sdcard_multiblk_dma",
+        "soc_test_cases/ns_core0/SDIO/sdio0/sdcard_copy",
+        "soc_test_cases/ns_core0/SDIO/sdio0/sdio_emmc_cpu",
+        "soc_test_cases/ns_core0/SDIO/sdio0/sdio_emmc_cpu_ddr",
+        "soc_test_cases/ns_core0/SDIO/sdio0/sdio_emmc_dma",
+        "soc_test_cases/ns_core0/SDIO/sdio0/sdio_emmc_multiblk_cpu",
+        "soc_test_cases/ns_core0/SDIO/sdio0/sdio_emmc_multiblk_dma",
+        "soc_test_cases/ns_core0/SDIO/sdio0/emmc_copy",
+        "soc_test_cases/ns_core0/GMC/gmc0/SDRAM_8Bit_WR_fpga_test",
+        "soc_test_cases/ns_core0/GMC/gmc0/SDRAM_16Bit_WR_fpga_test",
+        "soc_test_cases/ns_core0/GMC/gmc0/SDRAM_32Bit_global_addr_scan_fpga_test",
+        "soc_test_cases/ns_core0/GMC/gmc0/SDRAM_32Bit_WR_fpga_test",
+        "soc_test_cases/ns_core0/GMC/gmc0/SDRAM2SDRAM_UDMA_WR_fpga_test",
+        "soc_test_cases/ns_core0/GMC/gmc0/SRAM_data_8bit_fpga_test",
+        "soc_test_cases/ns_core0/GMC/gmc0/SRAM_data_16bit_fpga_test",
+        "soc_test_cases/ns_core0/GMC/gmc0/SRAM_data_32bit_fpga_test",
+        "soc_test_cases/ns_core0/GMC/gmc0/SRAM_global_addr_scan_fpga_test",
+        "soc_test_cases/ns_core0/GMC/gmc0/SRAM_BANK2_WR_fpga_test",
+        "soc_test_cases/ns_core0/GMC/gmc0/SRAM_BANK3_WR_fpga_test",
+        "soc_test_cases/ns_core0/GMC/gmc0/SRAM_BANK4_WR_fpga_test",
+        "soc_test_cases/ns_core0/GMC/gmc0/SRAM2SRAM_UDMA_WR_fpga_test",
+        "soc_test_cases/ns_core0/DISP/disp0/disp_one_layer_color_switch",
+        "soc_test_cases/ns_core0/DISP/disp0/disp_one_layer_cut_window",
+        "soc_test_cases/ns_core0/DISP/disp0/disp_one_layer_mirror",
+        "soc_test_cases/ns_core0/DISP/disp0/disp_one_layer_picture",
+        "soc_test_cases/ns_core0/DISP/disp0/disp_two_layer_picture",
+        "soc_test_cases/ns_core0/DCMI/dcmi0/ov5640_rgb565_video_dcmi_ab_g2d_disp_lcd",
+        "soc_test_cases/ns_core0/DCMI/dcmi0/ov5640_rgb565_video_dcmi_ab_g2d_write_back_disp_lcd",
+        "soc_test_cases/ns_core0/DCMI/dcmi0/ov5640_rgb565_video_dcmi_crop_g2d_disp_lcd",
+        "soc_test_cases/ns_core0/DCMI/dcmi0/ov5640_rgb565_video_dcmi_down_sample_g2d_disp_lcd",
+        "soc_test_cases/ns_core0/DCMI/dcmi0/ov5640_rgb565_video_dcmi_g2d_disp_lcd",
+        "soc_test_cases/ns_core0/DCMI/dcmi0/ov5640_rgb565_video_dcmi_g2d_m2m_blend_disp_lcd",
+        "soc_test_cases/ns_core0/G2D/g2d0/g2d_m2m_blend_disp_one_layer_lcd",
+        "soc_test_cases/ns_core0/G2D/g2d0/g2d_m2m_cut_window_disp_lcd",
+        "soc_test_cases/ns_core0/G2D/g2d0/g2d_m2m_mirror_disp_lcd",
+        "soc_test_cases/ns_core0/G2D/g2d0/g2d_m2m_pfc_disp_one_layer_lcd",
+        "soc_test_cases/ns_core0/G2D/g2d0/g2d_r2m_disp_one_layer"
+    ],
+    "appconfig": {
+        "application/baremetal/helloworld": {
+            "build_config": {},
+            "checks": {
+                "PASS": [
+                    "19: Hello World From Nuclei RISC-V Processor!"
+                ]
+            }
+        },
+        "application/baremetal/benchmark/coremark": {
+            "build_configs": {
+                "core0_n300-flashxip": {
+                    "DOWNLOAD": "ilm",
+                    "CORE": "core0_n300"
+                }
+            },
+            "checks": {
+                "PASS": [
+                    "Iterations*1000000/total_ticks"
+                ]
+            }
+        },
+        "application/baremetal/benchmark/whetstone": {
+            "build_configs": {
+                "core0_n300-flashxip": {
+                    "DOWNLOAD": "ilm",
+                    "CORE": "core0_n300"
+                }
+            },
+            "checks": {
+                "PASS": [
+                    "MWIPS/MHz"
+                ]
+            }
+        },
+        "application/baremetal/benchmark/dhrystone": {
+            "build_configs": {
+                "core0_n300-flashxip": {
+                    "DOWNLOAD": "ilm",
+                    "CORE": "core0_n300"
+                }
+            },
+            "checks": {
+                "PASS": [
+                    "1000000/(User_Cycle/Number_Of_Runs)"
+                ]
+            }
+        },
+        "soc_test_cases/ns_core0/SPI/qspi0/spi_flash": {
+            "build_configs": {
+                "core0_n300-flashxip": {
+                    "DOWNLOAD": "ilm",
+                    "CORE": "core0_n300"
+                },
+                "core0_n300-flash": {
+                    "DOWNLOAD": "ilm",
+                    "CORE": "core0_n300"
+                }
+            },
+            "checks": {}
+        }
+    }
+}

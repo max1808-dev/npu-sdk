@@ -1,0 +1,1686 @@
+Archive member included to satisfy reference by file (symbol)
+
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-atexit.o)
+                              ../../../../SoC/ns_core0/Common/Source/GCC/startup_ns_core0.S.o (atexit)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-fini.o)
+                              ../../../../SoC/ns_core0/Common/Source/GCC/startup_ns_core0.S.o (__libc_fini_array)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-init.o)
+                              ../../../../SoC/ns_core0/Common/Source/GCC/startup_ns_core0.S.o (__libc_init_array)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-vfprintf_float.o)
+                              (_printf_float)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-vfprintf_i.o)
+                              /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-vfprintf_float.o) (_printf_common)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-printf.o)
+                              ../../../../SoC/ns_core0/Common/Source/Drivers/ns_sdio_wifi.c.o (symbol from plugin) (printf)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-reent.o)
+                              ../../../../SoC/ns_core0/Common/Source/Stubs/newlib/close.c.o (symbol from plugin) (errno)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-strlen.o)
+                              /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-vfprintf_float.o) (strlen)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-sysisatty.o)
+                              ../../../../SoC/ns_core0/Common/Source/Stubs/newlib/write.c.o (symbol from plugin) (isatty)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-__atexit.o)
+                              /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-atexit.o) (__register_exitproc)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-__call_atexit.o)
+                              /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-__atexit.o) (__call_exitprocs)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-dtoa.o)
+                              /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-vfprintf_float.o) (_dtoa_r)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-findfp.o)
+                              /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-printf.o) (__sinit)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-fwalk.o)
+                              /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-findfp.o) (_fwalk)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-impure.o)
+                              /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-findfp.o) (_global_impure_ptr)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-localeconv.o)
+                              /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-vfprintf_float.o) (_localeconv_r)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-malloc.o)
+                              /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-dtoa.o) (malloc)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-memchr.o)
+                              /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-vfprintf_i.o) (memchr)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-memcpy.o)
+                              /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-dtoa.o) (memcpy)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-memset.o)
+                              /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-findfp.o) (memset)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-mprec.o)
+                              /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-dtoa.o) (_Balloc)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-callocr.o)
+                              /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-mprec.o) (_calloc_r)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-freer.o)
+                              /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-reent.o) (_free_r)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-mallocr.o)
+                              /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-findfp.o) (_malloc_r)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-vfprintf.o)
+                              /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-printf.o) (_vfprintf_r)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-sbrkr.o)
+                              /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-mallocr.o) (_sbrk_r)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-stdio.o)
+                              /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-findfp.o) (__sread)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-wbuf.o)
+                              /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-vfprintf.o) (__swbuf_r)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-writer.o)
+                              /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-stdio.o) (_write_r)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-wsetup.o)
+                              /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-vfprintf.o) (__swsetup_r)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-assert.o)
+                              /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-dtoa.o) (__assert_func)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-closer.o)
+                              /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-stdio.o) (_close_r)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-fflush.o)
+                              /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-findfp.o) (_fflush_r)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-fprintf.o)
+                              /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-assert.o) (fiprintf)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-fvwrite.o)
+                              /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-vfprintf.o) (__sfvwrite_r)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-locale.o)
+                              /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-localeconv.o) (__global_locale)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-lseekr.o)
+                              /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-stdio.o) (_lseek_r)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-makebuf.o)
+                              /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-wsetup.o) (__smakebuf_r)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-mbtowc_r.o)
+                              /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-locale.o) (__ascii_mbtowc)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-memmove-stub.o)
+                              /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-fvwrite.o) (memmove)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-mlock.o)
+                              /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-freer.o) (__malloc_lock)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-reallocr.o)
+                              /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-fvwrite.o) (_realloc_r)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-readr.o)
+                              /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-stdio.o) (_read_r)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-strcmp.o)
+                              /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-locale.o) (strcmp)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-wctomb_r.o)
+                              /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-locale.o) (__ascii_wctomb)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-abort.o)
+                              /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-assert.o) (abort)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-ctype_.o)
+                              /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-locale.o) (_ctype_)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-fstatr.o)
+                              /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-makebuf.o) (_fstat_r)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-isattyr.o)
+                              /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-makebuf.o) (_isatty_r)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-msizer.o)
+                              /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-reallocr.o) (_malloc_usable_size_r)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-signal.o)
+                              /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-abort.o) (raise)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-signalr.o)
+                              /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-signal.o) (_kill_r)
+/home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/rv32imafdc/ilp32d/libgcc.a(trunctfdf2.o)
+                              /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-vfprintf_float.o) (__trunctfdf2)
+
+Discarded input sections
+
+ .text          0x0000000000000000        0x0 ../../../../SoC/ns_core0/Common/Source/GCC/intexc_ns_core0.S.o
+ .data          0x0000000000000000        0x0 ../../../../SoC/ns_core0/Common/Source/GCC/intexc_ns_core0.S.o
+ .bss           0x0000000000000000        0x0 ../../../../SoC/ns_core0/Common/Source/GCC/intexc_ns_core0.S.o
+ .text          0x0000000000000000        0x0 ../../../../SoC/ns_core0/Common/Source/GCC/startup_ns_core0.S.o
+ .data          0x0000000000000000        0x0 ../../../../SoC/ns_core0/Common/Source/GCC/startup_ns_core0.S.o
+ .bss           0x0000000000000000        0x0 ../../../../SoC/ns_core0/Common/Source/GCC/startup_ns_core0.S.o
+ .text          0x0000000000000000        0x0 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ .data          0x0000000000000000        0x0 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ .bss           0x0000000000000000        0x0 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ .text.Func_3.constprop.0
+                0x0000000000000000        0x8 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ .sbss.TransferError
+                0x0000000000000000        0x4 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ .debug_info    0x0000000000000000      0x14e /tmp/ccswjrRZ.debug.temp.o
+ .debug_abbrev  0x0000000000000000       0xa7 /tmp/ccswjrRZ.debug.temp.o
+ .debug_line    0x0000000000000000      0x14e /tmp/ccswjrRZ.debug.temp.o
+ .debug_str     0x0000000000000000      0x2ea /tmp/ccswjrRZ.debug.temp.o
+ .comment       0x0000000000000000       0x13 /tmp/ccswjrRZ.debug.temp.o
+ .debug_info    0x0000000000000000      0xf2d /tmp/ccBCfzBK.debug.temp.o
+ .debug_abbrev  0x0000000000000000      0x18e /tmp/ccBCfzBK.debug.temp.o
+ .debug_line    0x0000000000000000      0x15e /tmp/ccBCfzBK.debug.temp.o
+ .debug_str     0x0000000000000000      0xd51 /tmp/ccBCfzBK.debug.temp.o
+ .comment       0x0000000000000000       0x13 /tmp/ccBCfzBK.debug.temp.o
+ .debug_info    0x0000000000000000      0x965 /tmp/ccOPmKlv.debug.temp.o
+ .debug_abbrev  0x0000000000000000      0x199 /tmp/ccOPmKlv.debug.temp.o
+ .debug_line    0x0000000000000000      0x14a /tmp/ccOPmKlv.debug.temp.o
+ .debug_str     0x0000000000000000      0x871 /tmp/ccOPmKlv.debug.temp.o
+ .comment       0x0000000000000000       0x13 /tmp/ccOPmKlv.debug.temp.o
+ .debug_info    0x0000000000000000      0xbb7 /tmp/ccNT4X5f.debug.temp.o
+ .debug_abbrev  0x0000000000000000      0x196 /tmp/ccNT4X5f.debug.temp.o
+ .debug_line    0x0000000000000000      0x14a /tmp/ccNT4X5f.debug.temp.o
+ .debug_str     0x0000000000000000      0x8fc /tmp/ccNT4X5f.debug.temp.o
+ .comment       0x0000000000000000       0x13 /tmp/ccNT4X5f.debug.temp.o
+ .debug_info    0x0000000000000000      0x82f /tmp/ccuyteQ0.debug.temp.o
+ .debug_abbrev  0x0000000000000000      0x1c6 /tmp/ccuyteQ0.debug.temp.o
+ .debug_line    0x0000000000000000      0x148 /tmp/ccuyteQ0.debug.temp.o
+ .debug_str     0x0000000000000000      0x645 /tmp/ccuyteQ0.debug.temp.o
+ .comment       0x0000000000000000       0x13 /tmp/ccuyteQ0.debug.temp.o
+ .debug_info    0x0000000000000000      0x8bd /tmp/ccRFZsAL.debug.temp.o
+ .debug_abbrev  0x0000000000000000      0x174 /tmp/ccRFZsAL.debug.temp.o
+ .debug_line    0x0000000000000000      0x148 /tmp/ccRFZsAL.debug.temp.o
+ .debug_str     0x0000000000000000      0x7f2 /tmp/ccRFZsAL.debug.temp.o
+ .comment       0x0000000000000000       0x13 /tmp/ccRFZsAL.debug.temp.o
+ .debug_info    0x0000000000000000      0xd14 /tmp/cc0R9Kkw.debug.temp.o
+ .debug_abbrev  0x0000000000000000      0x227 /tmp/cc0R9Kkw.debug.temp.o
+ .debug_line    0x0000000000000000      0x157 /tmp/cc0R9Kkw.debug.temp.o
+ .debug_str     0x0000000000000000      0x8a4 /tmp/cc0R9Kkw.debug.temp.o
+ .comment       0x0000000000000000       0x13 /tmp/cc0R9Kkw.debug.temp.o
+ .debug_info    0x0000000000000000      0x16e /tmp/ccp2354g.debug.temp.o
+ .debug_abbrev  0x0000000000000000       0x7d /tmp/ccp2354g.debug.temp.o
+ .debug_line    0x0000000000000000      0x10c /tmp/ccp2354g.debug.temp.o
+ .debug_str     0x0000000000000000      0x34f /tmp/ccp2354g.debug.temp.o
+ .comment       0x0000000000000000       0x13 /tmp/ccp2354g.debug.temp.o
+ .debug_info    0x0000000000000000      0x3d8 /tmp/ccuT5oP1.debug.temp.o
+ .debug_abbrev  0x0000000000000000       0x7f /tmp/ccuT5oP1.debug.temp.o
+ .debug_line    0x0000000000000000      0x10e /tmp/ccuT5oP1.debug.temp.o
+ .debug_str     0x0000000000000000      0x41d /tmp/ccuT5oP1.debug.temp.o
+ .comment       0x0000000000000000       0x13 /tmp/ccuT5oP1.debug.temp.o
+ .debug_info    0x0000000000000000      0x617 /tmp/ccxOALzM.debug.temp.o
+ .debug_abbrev  0x0000000000000000      0x15b /tmp/ccxOALzM.debug.temp.o
+ .debug_line    0x0000000000000000      0x14c /tmp/ccxOALzM.debug.temp.o
+ .debug_str     0x0000000000000000      0x63b /tmp/ccxOALzM.debug.temp.o
+ .comment       0x0000000000000000       0x13 /tmp/ccxOALzM.debug.temp.o
+ .comment       0x0000000000000000       0x13 /tmp/ccWaDakx.debug.temp.o
+ .debug_info    0x0000000000000000      0x304 /tmp/ccpH5x4h.debug.temp.o
+ .debug_abbrev  0x0000000000000000      0x12b /tmp/ccpH5x4h.debug.temp.o
+ .debug_line    0x0000000000000000      0x152 /tmp/ccpH5x4h.debug.temp.o
+ .debug_str     0x0000000000000000      0x422 /tmp/ccpH5x4h.debug.temp.o
+ .comment       0x0000000000000000       0x13 /tmp/ccpH5x4h.debug.temp.o
+ .debug_info    0x0000000000000000      0x34e /tmp/cc49aZO2.debug.temp.o
+ .debug_abbrev  0x0000000000000000       0xf2 /tmp/cc49aZO2.debug.temp.o
+ .debug_line    0x0000000000000000      0x154 /tmp/cc49aZO2.debug.temp.o
+ .debug_str     0x0000000000000000      0x4b5 /tmp/cc49aZO2.debug.temp.o
+ .comment       0x0000000000000000       0x13 /tmp/cc49aZO2.debug.temp.o
+ .debug_info    0x0000000000000000      0x803 /tmp/cczaLszN.debug.temp.o
+ .debug_abbrev  0x0000000000000000      0x1a3 /tmp/cczaLszN.debug.temp.o
+ .debug_line    0x0000000000000000      0x14a /tmp/cczaLszN.debug.temp.o
+ .debug_str     0x0000000000000000      0x61c /tmp/cczaLszN.debug.temp.o
+ .comment       0x0000000000000000       0x13 /tmp/cczaLszN.debug.temp.o
+ .debug_info    0x0000000000000000      0x9b6 /tmp/ccMGAUjy.debug.temp.o
+ .debug_abbrev  0x0000000000000000      0x1e2 /tmp/ccMGAUjy.debug.temp.o
+ .debug_line    0x0000000000000000      0x158 /tmp/ccMGAUjy.debug.temp.o
+ .debug_str     0x0000000000000000      0x719 /tmp/ccMGAUjy.debug.temp.o
+ .comment       0x0000000000000000       0x13 /tmp/ccMGAUjy.debug.temp.o
+ .debug_info    0x0000000000000000      0x9c8 /tmp/ccTWWp4i.debug.temp.o
+ .debug_abbrev  0x0000000000000000      0x1a3 /tmp/ccTWWp4i.debug.temp.o
+ .debug_line    0x0000000000000000      0x152 /tmp/ccTWWp4i.debug.temp.o
+ .debug_str     0x0000000000000000      0x7d3 /tmp/ccTWWp4i.debug.temp.o
+ .comment       0x0000000000000000       0x13 /tmp/ccTWWp4i.debug.temp.o
+ .debug_info    0x0000000000000000      0x3ce /tmp/ccU1VXO3.debug.temp.o
+ .debug_abbrev  0x0000000000000000      0x14a /tmp/ccU1VXO3.debug.temp.o
+ .debug_line    0x0000000000000000      0x13c /tmp/ccU1VXO3.debug.temp.o
+ .debug_str     0x0000000000000000      0x401 /tmp/ccU1VXO3.debug.temp.o
+ .comment       0x0000000000000000       0x13 /tmp/ccU1VXO3.debug.temp.o
+ .debug_info    0x0000000000000000      0x598 /tmp/ccd05tzO.debug.temp.o
+ .debug_abbrev  0x0000000000000000      0x119 /tmp/ccd05tzO.debug.temp.o
+ .debug_line    0x0000000000000000      0x148 /tmp/ccd05tzO.debug.temp.o
+ .debug_str     0x0000000000000000      0x5c2 /tmp/ccd05tzO.debug.temp.o
+ .comment       0x0000000000000000       0x13 /tmp/ccd05tzO.debug.temp.o
+ .debug_info    0x0000000000000000      0x9f7 /tmp/ccYAT3jz.debug.temp.o
+ .debug_abbrev  0x0000000000000000      0x1a2 /tmp/ccYAT3jz.debug.temp.o
+ .debug_line    0x0000000000000000      0x15b /tmp/ccYAT3jz.debug.temp.o
+ .debug_str     0x0000000000000000      0x9ce /tmp/ccYAT3jz.debug.temp.o
+ .comment       0x0000000000000000       0x13 /tmp/ccYAT3jz.debug.temp.o
+ .debug_info    0x0000000000000000     0x10a6 /tmp/ccTnjG4j.debug.temp.o
+ .debug_abbrev  0x0000000000000000      0x21e /tmp/ccTnjG4j.debug.temp.o
+ .debug_line    0x0000000000000000      0x180 /tmp/ccTnjG4j.debug.temp.o
+ .debug_str     0x0000000000000000      0xf10 /tmp/ccTnjG4j.debug.temp.o
+ .comment       0x0000000000000000       0x13 /tmp/ccTnjG4j.debug.temp.o
+ .comment       0x0000000000000000       0x13 /tmp/cckL2gP4.debug.temp.o
+ .debug_info    0x0000000000000000      0x42a /tmp/cc1tGTzP.debug.temp.o
+ .debug_abbrev  0x0000000000000000      0x134 /tmp/cc1tGTzP.debug.temp.o
+ .debug_line    0x0000000000000000      0x14a /tmp/cc1tGTzP.debug.temp.o
+ .debug_str     0x0000000000000000      0x4fc /tmp/cc1tGTzP.debug.temp.o
+ .comment       0x0000000000000000       0x13 /tmp/cc1tGTzP.debug.temp.o
+ .comment       0x0000000000000000       0x13 /tmp/ccM0TzkA.debug.temp.o
+ .debug_info    0x0000000000000000      0x755 /tmp/ccBFKi5k.debug.temp.o
+ .debug_abbrev  0x0000000000000000      0x1be /tmp/ccBFKi5k.debug.temp.o
+ .debug_line    0x0000000000000000      0x15b /tmp/ccBFKi5k.debug.temp.o
+ .debug_str     0x0000000000000000      0x5cd /tmp/ccBFKi5k.debug.temp.o
+ .comment       0x0000000000000000       0x13 /tmp/ccBFKi5k.debug.temp.o
+ .debug_info    0x0000000000000000      0x130 /tmp/ccK3R0P5.debug.temp.o
+ .debug_abbrev  0x0000000000000000       0xad /tmp/ccK3R0P5.debug.temp.o
+ .debug_line    0x0000000000000000      0x182 /tmp/ccK3R0P5.debug.temp.o
+ .debug_str     0x0000000000000000      0x2e2 /tmp/ccK3R0P5.debug.temp.o
+ .comment       0x0000000000000000       0x13 /tmp/ccK3R0P5.debug.temp.o
+ .debug_info    0x0000000000000000      0x15d /tmp/ccZIpLAQ.debug.temp.o
+ .debug_abbrev  0x0000000000000000       0xb1 /tmp/ccZIpLAQ.debug.temp.o
+ .debug_line    0x0000000000000000      0x13f /tmp/ccZIpLAQ.debug.temp.o
+ .debug_str     0x0000000000000000      0x2f1 /tmp/ccZIpLAQ.debug.temp.o
+ .comment       0x0000000000000000       0x13 /tmp/ccZIpLAQ.debug.temp.o
+ .debug_info    0x0000000000000000      0x10b /tmp/ccEAXulB.debug.temp.o
+ .debug_abbrev  0x0000000000000000       0x9a /tmp/ccEAXulB.debug.temp.o
+ .debug_line    0x0000000000000000      0x13f /tmp/ccEAXulB.debug.temp.o
+ .debug_str     0x0000000000000000      0x2c0 /tmp/ccEAXulB.debug.temp.o
+ .comment       0x0000000000000000       0x13 /tmp/ccEAXulB.debug.temp.o
+ .comment       0x0000000000000000       0x13 /tmp/ccnFWh6l.debug.temp.o
+ .debug_info    0x0000000000000000       0xcd /tmp/ccUuh7Q6.debug.temp.o
+ .debug_abbrev  0x0000000000000000       0x75 /tmp/ccUuh7Q6.debug.temp.o
+ .debug_line    0x0000000000000000       0x5e /tmp/ccUuh7Q6.debug.temp.o
+ .debug_str     0x0000000000000000      0x275 /tmp/ccUuh7Q6.debug.temp.o
+ .comment       0x0000000000000000       0x13 /tmp/ccUuh7Q6.debug.temp.o
+ .comment       0x0000000000000000       0x13 /tmp/ccpyCVBR.debug.temp.o
+ .debug_info    0x0000000000000000       0x98 /tmp/ccEGtNmC.debug.temp.o
+ .debug_abbrev  0x0000000000000000       0x4c /tmp/ccEGtNmC.debug.temp.o
+ .debug_line    0x0000000000000000       0x5c /tmp/ccEGtNmC.debug.temp.o
+ .debug_str     0x0000000000000000      0x267 /tmp/ccEGtNmC.debug.temp.o
+ .comment       0x0000000000000000       0x13 /tmp/ccEGtNmC.debug.temp.o
+ .comment       0x0000000000000000       0x13 /tmp/ccD8nE7m.debug.temp.o
+ .comment       0x0000000000000000       0x13 /tmp/ccw2IxS7.debug.temp.o
+ .debug_info    0x0000000000000000      0x1eb /tmp/ccxm6pDS.debug.temp.o
+ .debug_abbrev  0x0000000000000000       0xef /tmp/ccxm6pDS.debug.temp.o
+ .debug_line    0x0000000000000000      0x19e /tmp/ccxm6pDS.debug.temp.o
+ .debug_str     0x0000000000000000      0x320 /tmp/ccxm6pDS.debug.temp.o
+ .comment       0x0000000000000000       0x13 /tmp/ccxm6pDS.debug.temp.o
+ .comment       0x0000000000000000       0x13 /tmp/ccEaSloD.debug.temp.o
+ .comment       0x0000000000000000       0x13 /tmp/cc9q4j9n.debug.temp.o
+ .debug_info    0x0000000000000000       0xb7 /tmp/ccy0jhU8.debug.temp.o
+ .debug_abbrev  0x0000000000000000       0x64 /tmp/ccy0jhU8.debug.temp.o
+ .debug_line    0x0000000000000000       0x5c /tmp/ccy0jhU8.debug.temp.o
+ .debug_str     0x0000000000000000      0x267 /tmp/ccy0jhU8.debug.temp.o
+ .comment       0x0000000000000000       0x13 /tmp/ccy0jhU8.debug.temp.o
+ .comment       0x0000000000000000       0x13 /tmp/ccDrUhFT.debug.temp.o
+ .debug_info    0x0000000000000000       0xc8 /tmp/cc6SxhqE.debug.temp.o
+ .debug_abbrev  0x0000000000000000       0x6b /tmp/cc6SxhqE.debug.temp.o
+ .debug_line    0x0000000000000000       0x5c /tmp/cc6SxhqE.debug.temp.o
+ .debug_str     0x0000000000000000      0x277 /tmp/cc6SxhqE.debug.temp.o
+ .comment       0x0000000000000000       0x13 /tmp/cc6SxhqE.debug.temp.o
+ .comment       0x0000000000000000       0x13 /tmp/ccLGwkbp.debug.temp.o
+ .comment       0x0000000000000000       0x13 /tmp/ccoEClW9.debug.temp.o
+ .debug_info    0x0000000000000000      0x16a /tmp/cc957pHU.debug.temp.o
+ .debug_abbrev  0x0000000000000000       0xb3 /tmp/cc957pHU.debug.temp.o
+ .debug_line    0x0000000000000000      0x128 /tmp/cc957pHU.debug.temp.o
+ .debug_str     0x0000000000000000      0x2e3 /tmp/cc957pHU.debug.temp.o
+ .comment       0x0000000000000000       0x13 /tmp/cc957pHU.debug.temp.o
+ .comment       0x0000000000000000       0x13 /tmp/cc4tFtsF.debug.temp.o
+ .comment       0x0000000000000000       0x13 /tmp/ccDvDzdq.debug.temp.o
+ .comment       0x0000000000000000       0x13 /tmp/ccQicJYa.debug.temp.o
+ .comment       0x0000000000000000       0x13 /tmp/ccpG4QJV.debug.temp.o
+ .comment       0x0000000000000000       0x13 /tmp/ccCwi1uG.debug.temp.o
+ .comment       0x0000000000000000       0x13 /tmp/ccXXTegr.debug.temp.o
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-atexit.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-atexit.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-atexit.o)
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-fini.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-fini.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-fini.o)
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-init.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-init.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-init.o)
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-vfprintf_float.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-vfprintf_float.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-vfprintf_float.o)
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-vfprintf_i.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-vfprintf_i.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-vfprintf_i.o)
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-printf.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-printf.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-printf.o)
+ .text._printf_r
+                0x0000000000000000       0x42 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-printf.o)
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-reent.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-reent.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-reent.o)
+ .text.cleanup_glue
+                0x0000000000000000       0x2c /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-reent.o)
+ .text._reclaim_reent
+                0x0000000000000000      0x10a /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-reent.o)
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-strlen.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-strlen.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-strlen.o)
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-sysisatty.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-sysisatty.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-sysisatty.o)
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-__atexit.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-__atexit.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-__atexit.o)
+ .sdata.__atexit_dummy
+                0x0000000000000000        0x4 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-__atexit.o)
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-__call_atexit.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-__call_atexit.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-__call_atexit.o)
+ .text.__call_exitprocs
+                0x0000000000000000       0xc8 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-__call_atexit.o)
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-dtoa.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-dtoa.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-dtoa.o)
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-findfp.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-findfp.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-findfp.o)
+ .text.__fp_lock
+                0x0000000000000000        0x4 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-findfp.o)
+ .text.__fp_unlock
+                0x0000000000000000        0x4 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-findfp.o)
+ .text._cleanup
+                0x0000000000000000       0x10 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-findfp.o)
+ .text.__sfp_lock_acquire
+                0x0000000000000000        0x2 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-findfp.o)
+ .text.__sfp_lock_release
+                0x0000000000000000        0x2 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-findfp.o)
+ .text.__sinit_lock_acquire
+                0x0000000000000000        0x2 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-findfp.o)
+ .text.__sinit_lock_release
+                0x0000000000000000        0x2 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-findfp.o)
+ .text.__fp_lock_all
+                0x0000000000000000       0x18 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-findfp.o)
+ .text.__fp_unlock_all
+                0x0000000000000000       0x18 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-findfp.o)
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-fwalk.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-fwalk.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-fwalk.o)
+ .text._fwalk   0x0000000000000000       0x62 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-fwalk.o)
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-impure.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-impure.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-impure.o)
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-localeconv.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-localeconv.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-localeconv.o)
+ .text.__localeconv_l
+                0x0000000000000000        0x6 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-localeconv.o)
+ .text.localeconv
+                0x0000000000000000        0xa /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-localeconv.o)
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-malloc.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-malloc.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-malloc.o)
+ .text.free     0x0000000000000000       0x12 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-malloc.o)
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-memchr.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-memchr.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-memchr.o)
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-memcpy.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-memcpy.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-memcpy.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-memset.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-memset.o)
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-mprec.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-mprec.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-mprec.o)
+ .text.__s2b    0x0000000000000000       0xd2 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-mprec.o)
+ .text.__ulp    0x0000000000000000       0x52 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-mprec.o)
+ .text.__b2d    0x0000000000000000       0xbe /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-mprec.o)
+ .text.__ratio  0x0000000000000000       0x6a /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-mprec.o)
+ .text._mprec_log10
+                0x0000000000000000       0x30 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-mprec.o)
+ .text.__copybits
+                0x0000000000000000       0x50 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-mprec.o)
+ .text.__any_on
+                0x0000000000000000       0x46 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-mprec.o)
+ .srodata.cst8  0x0000000000000000       0x10 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-mprec.o)
+ .rodata.__mprec_tinytens
+                0x0000000000000000       0x28 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-mprec.o)
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-callocr.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-callocr.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-callocr.o)
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-freer.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-freer.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-freer.o)
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-mallocr.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-mallocr.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-mallocr.o)
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-vfprintf.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-vfprintf.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-vfprintf.o)
+ .text.__sprint_r
+                0x0000000000000000       0x2c /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-vfprintf.o)
+ .text.vfprintf
+                0x0000000000000000       0x16 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-vfprintf.o)
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-sbrkr.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-sbrkr.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-sbrkr.o)
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-stdio.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-stdio.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-stdio.o)
+ .text.__seofread
+                0x0000000000000000        0x4 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-stdio.o)
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-wbuf.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-wbuf.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-wbuf.o)
+ .text.__swbuf  0x0000000000000000       0x14 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-wbuf.o)
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-writer.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-writer.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-writer.o)
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-wsetup.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-wsetup.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-wsetup.o)
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-assert.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-assert.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-assert.o)
+ .text.__assert
+                0x0000000000000000       0x10 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-assert.o)
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-closer.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-closer.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-closer.o)
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-fflush.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-fflush.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-fflush.o)
+ .text.fflush   0x0000000000000000       0x2c /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-fflush.o)
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-fprintf.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-fprintf.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-fprintf.o)
+ .text._fprintf_r
+                0x0000000000000000       0x20 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-fprintf.o)
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-fvwrite.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-fvwrite.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-fvwrite.o)
+ .text.__sfvwrite_r
+                0x0000000000000000      0x314 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-fvwrite.o)
+ .comment       0x0000000000000000       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-fvwrite.o)
+ .riscv.attributes
+                0x0000000000000000       0x35 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-fvwrite.o)
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-locale.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-locale.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-locale.o)
+ .text._setlocale_r
+                0x0000000000000000       0x64 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-locale.o)
+ .text.__locale_mb_cur_max
+                0x0000000000000000        0xa /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-locale.o)
+ .text.setlocale
+                0x0000000000000000       0x14 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-locale.o)
+ .sbss._PathLocale
+                0x0000000000000000        0x4 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-locale.o)
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-lseekr.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-lseekr.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-lseekr.o)
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-makebuf.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-makebuf.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-makebuf.o)
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-mbtowc_r.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-mbtowc_r.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-mbtowc_r.o)
+ .text._mbtowc_r
+                0x0000000000000000        0xa /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-mbtowc_r.o)
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-memmove-stub.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-memmove-stub.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-memmove-stub.o)
+ .text.memmove  0x0000000000000000       0x4a /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-memmove-stub.o)
+ .comment       0x0000000000000000       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-memmove-stub.o)
+ .riscv.attributes
+                0x0000000000000000       0x35 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-memmove-stub.o)
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-mlock.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-mlock.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-mlock.o)
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-reallocr.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-reallocr.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-reallocr.o)
+ .text._realloc_r
+                0x0000000000000000       0x96 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-reallocr.o)
+ .comment       0x0000000000000000       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-reallocr.o)
+ .riscv.attributes
+                0x0000000000000000       0x35 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-reallocr.o)
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-readr.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-readr.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-readr.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-strcmp.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-strcmp.o)
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-wctomb_r.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-wctomb_r.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-wctomb_r.o)
+ .text._wctomb_r
+                0x0000000000000000        0xa /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-wctomb_r.o)
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-abort.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-abort.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-abort.o)
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-ctype_.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-ctype_.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-ctype_.o)
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-fstatr.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-fstatr.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-fstatr.o)
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-isattyr.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-isattyr.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-isattyr.o)
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-msizer.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-msizer.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-msizer.o)
+ .text._malloc_usable_size_r
+                0x0000000000000000       0x14 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-msizer.o)
+ .comment       0x0000000000000000       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-msizer.o)
+ .riscv.attributes
+                0x0000000000000000       0x35 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-msizer.o)
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-signal.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-signal.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-signal.o)
+ .text._init_signal_r
+                0x0000000000000000       0x3e /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-signal.o)
+ .text._signal_r
+                0x0000000000000000       0x46 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-signal.o)
+ .text.__sigtramp_r
+                0x0000000000000000       0x5a /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-signal.o)
+ .text.signal   0x0000000000000000       0x14 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-signal.o)
+ .text._init_signal
+                0x0000000000000000       0x10 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-signal.o)
+ .text.__sigtramp
+                0x0000000000000000       0x12 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-signal.o)
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-signalr.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-signalr.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-signalr.o)
+ .text          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/rv32imafdc/ilp32d/libgcc.a(trunctfdf2.o)
+ .data          0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/rv32imafdc/ilp32d/libgcc.a(trunctfdf2.o)
+ .bss           0x0000000000000000        0x0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/rv32imafdc/ilp32d/libgcc.a(trunctfdf2.o)
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+sram             0x000000001c000000 0x0000000000020000 axr !w
+ram              0x000000001c020000 0x0000000000020000 axw !r
+*default*        0x0000000000000000 0xffffffffffffffff
+
+Linker script and memory map
+
+LOAD ../../../../SoC/ns_core0/Common/Source/GCC/intexc_ns_core0.S.o
+LOAD ../../../../SoC/ns_core0/Common/Source/GCC/startup_ns_core0.S.o
+LOAD ../../../../SoC/ns_core0/Board/fpga_eval/Source/ns_eval.c.o
+LOAD /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+LOAD /tmp/ccswjrRZ.debug.temp.o
+LOAD /tmp/ccBCfzBK.debug.temp.o
+LOAD /tmp/ccOPmKlv.debug.temp.o
+LOAD /tmp/ccNT4X5f.debug.temp.o
+LOAD /tmp/ccuyteQ0.debug.temp.o
+LOAD /tmp/ccRFZsAL.debug.temp.o
+LOAD /tmp/cc0R9Kkw.debug.temp.o
+LOAD /tmp/ccp2354g.debug.temp.o
+LOAD /tmp/ccuT5oP1.debug.temp.o
+LOAD /tmp/ccxOALzM.debug.temp.o
+LOAD /tmp/ccWaDakx.debug.temp.o
+LOAD /tmp/ccpH5x4h.debug.temp.o
+LOAD /tmp/cc49aZO2.debug.temp.o
+LOAD /tmp/cczaLszN.debug.temp.o
+LOAD /tmp/ccMGAUjy.debug.temp.o
+LOAD /tmp/ccTWWp4i.debug.temp.o
+LOAD /tmp/ccU1VXO3.debug.temp.o
+LOAD /tmp/ccd05tzO.debug.temp.o
+LOAD /tmp/ccYAT3jz.debug.temp.o
+LOAD /tmp/ccTnjG4j.debug.temp.o
+LOAD /tmp/cckL2gP4.debug.temp.o
+LOAD /tmp/cc1tGTzP.debug.temp.o
+LOAD /tmp/ccM0TzkA.debug.temp.o
+LOAD /tmp/ccBFKi5k.debug.temp.o
+LOAD /tmp/ccK3R0P5.debug.temp.o
+LOAD /tmp/ccZIpLAQ.debug.temp.o
+LOAD /tmp/ccEAXulB.debug.temp.o
+LOAD /tmp/ccnFWh6l.debug.temp.o
+LOAD /tmp/ccUuh7Q6.debug.temp.o
+LOAD /tmp/ccpyCVBR.debug.temp.o
+LOAD /tmp/ccEGtNmC.debug.temp.o
+LOAD /tmp/ccD8nE7m.debug.temp.o
+LOAD /tmp/ccw2IxS7.debug.temp.o
+LOAD /tmp/ccxm6pDS.debug.temp.o
+LOAD /tmp/ccEaSloD.debug.temp.o
+LOAD /tmp/cc9q4j9n.debug.temp.o
+LOAD /tmp/ccy0jhU8.debug.temp.o
+LOAD /tmp/ccDrUhFT.debug.temp.o
+LOAD /tmp/cc6SxhqE.debug.temp.o
+LOAD /tmp/ccLGwkbp.debug.temp.o
+LOAD /tmp/ccoEClW9.debug.temp.o
+LOAD /tmp/cc957pHU.debug.temp.o
+LOAD /tmp/cc4tFtsF.debug.temp.o
+LOAD /tmp/ccDvDzdq.debug.temp.o
+LOAD /tmp/ccQicJYa.debug.temp.o
+LOAD /tmp/ccpG4QJV.debug.temp.o
+LOAD /tmp/ccCwi1uG.debug.temp.o
+LOAD /tmp/ccXXTegr.debug.temp.o
+LOAD ../../../../SoC/ns_core0/Common/Source/Drivers/ns_advanced_timer.c.o
+LOAD ../../../../SoC/ns_core0/Common/Source/Drivers/ns_dcmi.c.o
+LOAD ../../../../SoC/ns_core0/Common/Source/Drivers/ns_disp.c.o
+LOAD ../../../../SoC/ns_core0/Common/Source/Drivers/ns_g2d.c.o
+LOAD ../../../../SoC/ns_core0/Common/Source/Drivers/ns_gmc.c.o
+LOAD ../../../../SoC/ns_core0/Common/Source/Drivers/ns_i2c.c.o
+LOAD ../../../../SoC/ns_core0/Common/Source/Drivers/ns_idu.c.o
+LOAD ../../../../SoC/ns_core0/Common/Source/Drivers/ns_iomux.c.o
+LOAD ../../../../SoC/ns_core0/Common/Source/Drivers/ns_lgpio.c.o
+LOAD ../../../../SoC/ns_core0/Common/Source/Drivers/ns_misc.c.o
+LOAD ../../../../SoC/ns_core0/Common/Source/Drivers/ns_p2m_udma.c.o
+LOAD ../../../../SoC/ns_core0/Common/Source/Drivers/ns_pa2m_udma.c.o
+LOAD ../../../../SoC/ns_core0/Common/Source/Drivers/ns_qspi.c.o
+LOAD ../../../../SoC/ns_core0/Common/Source/Drivers/ns_qspi_sdcard.c.o
+LOAD ../../../../SoC/ns_core0/Common/Source/Drivers/ns_qspi_xip.c.o
+LOAD ../../../../SoC/ns_core0/Common/Source/Drivers/ns_rtc.c.o
+LOAD ../../../../SoC/ns_core0/Common/Source/Drivers/ns_sai.c.o
+LOAD ../../../../SoC/ns_core0/Common/Source/Drivers/ns_sdio.c.o
+LOAD ../../../../SoC/ns_core0/Common/Source/Drivers/ns_sdio_wifi.c.o
+LOAD ../../../../SoC/ns_core0/Common/Source/Drivers/ns_sdmmc.c.o
+LOAD ../../../../SoC/ns_core0/Common/Source/Drivers/ns_udma.c.o
+LOAD ../../../../SoC/ns_core0/Common/Source/Drivers/ns_usart.c.o
+LOAD ../../../../SoC/ns_core0/Common/Source/Drivers/ns_w25qxx.c.o
+LOAD ../../../../SoC/ns_core0/Common/Source/Stubs/newlib/clock_getres.c.o
+LOAD ../../../../SoC/ns_core0/Common/Source/Stubs/newlib/clock_gettime.c.o
+LOAD ../../../../SoC/ns_core0/Common/Source/Stubs/newlib/clock_settime.c.o
+LOAD ../../../../SoC/ns_core0/Common/Source/Stubs/newlib/close.c.o
+LOAD ../../../../SoC/ns_core0/Common/Source/Stubs/newlib/execve.c.o
+LOAD ../../../../SoC/ns_core0/Common/Source/Stubs/newlib/exit.c.o
+LOAD ../../../../SoC/ns_core0/Common/Source/Stubs/newlib/fork.c.o
+LOAD ../../../../SoC/ns_core0/Common/Source/Stubs/newlib/fstat.c.o
+LOAD ../../../../SoC/ns_core0/Common/Source/Stubs/newlib/getpid.c.o
+LOAD ../../../../SoC/ns_core0/Common/Source/Stubs/newlib/gettimeofday.c.o
+LOAD ../../../../SoC/ns_core0/Common/Source/Stubs/newlib/isatty.c.o
+LOAD ../../../../SoC/ns_core0/Common/Source/Stubs/newlib/kill.c.o
+LOAD ../../../../SoC/ns_core0/Common/Source/Stubs/newlib/link.c.o
+LOAD ../../../../SoC/ns_core0/Common/Source/Stubs/newlib/lseek.c.o
+LOAD ../../../../SoC/ns_core0/Common/Source/Stubs/newlib/open.c.o
+LOAD ../../../../SoC/ns_core0/Common/Source/Stubs/newlib/read.c.o
+LOAD ../../../../SoC/ns_core0/Common/Source/Stubs/newlib/sbrk.c.o
+LOAD ../../../../SoC/ns_core0/Common/Source/Stubs/newlib/times.c.o
+LOAD ../../../../SoC/ns_core0/Common/Source/Stubs/newlib/write.c.o
+LOAD ../../../../SoC/ns_core0/Common/Source/ns_common.c.o
+LOAD ../../../../SoC/ns_core0/Common/Source/system_ns.c.o
+LOAD ./dhry_1.c.o
+LOAD ./dhry_2.c.o
+LOAD ./dhry_stubs.c.o
+                0x0000000000000800                __STACK_SIZE = 0x800
+                0x0000000000000800                __HEAP_SIZE = 0x800
+START GROUP
+LOAD /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libstdc++.a
+END GROUP
+LOAD /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/rv32imafdc/ilp32d/libgcc.a
+LOAD /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a
+LOAD /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libc_nano.a
+LOAD /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/rv32imafdc/ilp32d/libgcc.a
+START GROUP
+LOAD /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/rv32imafdc/ilp32d/libgcc.a
+LOAD /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libc_nano.a
+LOAD /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libgloss_nano.a
+END GROUP
+                [!provide]                        PROVIDE (__STACK_SIZE = 0x800)
+                [!provide]                        PROVIDE (__HEAP_SIZE = 0x800)
+                0x0000000000000001                PROVIDE (__SMP_CPU_CNT = 0x1)
+                0x0000000000000800                __TOT_STACK_SIZE = (__STACK_SIZE * __SMP_CPU_CNT)
+
+.init           0x000000001c000000      0x390
+ *(.vtable)
+ .vtable        0x000000001c000000      0x200 ../../../../SoC/ns_core0/Common/Source/GCC/startup_ns_core0.S.o
+                0x000000001c000000                vector_base
+ *(SORT_NONE(.init))
+ .init          0x000000001c000200      0x18c ../../../../SoC/ns_core0/Common/Source/GCC/startup_ns_core0.S.o
+                0x000000001c000200                _start
+                0x000000001c0002fe                _start_premain
+                0x000000001c00033c                smp_main
+                0x000000001c000380                early_exc_entry
+ *fill*         0x000000001c00038c        0x0 
+ .init          0x000000001c00038c        0x2 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+                0x000000001c00038c                __sync_harts
+                0x000000001c000390                . = ALIGN (0x4)
+ *fill*         0x000000001c00038e        0x2 
+
+.text           0x000000001c0003c0     0x56dc
+ *(.text.unlikely .text.unlikely.*)
+ *(.text.startup .text.startup.*)
+ .text.startup.main
+                0x000000001c0003c0      0x836 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+                0x000000001c0003c0                main
+ *(.text .text.*)
+ *fill*         0x000000001c000bf6        0xa 
+ .text.trap     0x000000001c000c00       0x7e ../../../../SoC/ns_core0/Common/Source/GCC/intexc_ns_core0.S.o
+                0x000000001c000c00                exc_entry
+ *fill*         0x000000001c000c7e        0x2 
+ .text.irq      0x000000001c000c80       0x76 ../../../../SoC/ns_core0/Common/Source/GCC/intexc_ns_core0.S.o
+                0x000000001c000c80                irq_entry
+                0x000000001c000cf2                default_intexc_handler
+ *fill*         0x000000001c000cf6        0x2 
+ .text.USART_StructInit
+                0x000000001c000cf8       0x46 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c000d3e        0x2 
+ .text.simulation_pass
+                0x000000001c000d40        0xa /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c000d4a        0x2 
+ .text.Exception_Init
+                0x000000001c000d4c       0x46 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c000d92        0x2 
+ .text.ECLIC_Init
+                0x000000001c000d94       0x32 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c000dc6        0x2 
+ .text.dec2str  0x000000001c000dc8       0x46 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c000e0e        0x2 
+ .text.Func_1   0x000000001c000e10       0x14 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ .text.Func_3   0x000000001c000e24        0xa /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c000e2e        0x2 
+ .text.csr_cycle
+                0x000000001c000e30       0x2a /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c000e5a        0x2 
+ .text.csr_instret
+                0x000000001c000e5c       0x2a /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c000e86        0x2 
+ .text.time     0x000000001c000e88       0x3a /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c000ec2        0x2 
+ .text.Func_1.constprop.0
+                0x000000001c000ec4       0x18 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ .text.USART_ReceiveData.constprop.0
+                0x000000001c000edc       0x1a /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c000ef6        0x2 
+ .text.getchar  0x000000001c000ef8        0xc /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c000f04        0x0 
+ .text.USART_SendData.constprop.0
+                0x000000001c000f04       0x16 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c000f1a        0x2 
+ .text.USART_Init.constprop.0
+                0x000000001c000f1c      0x198 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ .text.misc_clk_div1.constprop.0
+                0x000000001c0010b4       0x1a /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c0010ce        0x2 
+ .text.iomux_clk_div.constprop.0
+                0x000000001c0010d0        0x8 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c0010d8        0x0 
+ .text.sram0_clk_div.constprop.0
+                0x000000001c0010d8        0x8 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c0010e0        0x0 
+ .text.sdio_data_clk_div.constprop.0
+                0x000000001c0010e0        0x8 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c0010e8        0x0 
+ .text.sai0_s0_clk_div.constprop.0
+                0x000000001c0010e8        0x8 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c0010f0        0x0 
+ .text.g2d0_clk_div.constprop.0
+                0x000000001c0010f0        0x8 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c0010f8        0x0 
+ .text.dcmi0_clk_div.constprop.0
+                0x000000001c0010f8        0x8 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c001100        0x0 
+ .text.disp0_clk_div.constprop.0
+                0x000000001c001100        0x8 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c001108        0x0 
+ .text.gmc0_clk_div.constprop.0
+                0x000000001c001108        0x8 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c001110        0x0 
+ .text.sai0_clk_div.constprop.0
+                0x000000001c001110        0x8 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c001118        0x0 
+ .text.sdio0_clk_div.constprop.0
+                0x000000001c001118        0x8 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c001120        0x0 
+ .text.lgpio0_clk_div.constprop.0
+                0x000000001c001120        0x8 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c001128        0x0 
+ .text.advanced_timer0_clk_div.constprop.0
+                0x000000001c001128        0x8 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c001130        0x0 
+ .text.qspi_xip0_clk_div.constprop.0
+                0x000000001c001130        0x8 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c001138        0x0 
+ .text.qspi1_clk_div.constprop.0
+                0x000000001c001138        0x8 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c001140        0x0 
+ .text.i2c0_clk_div.constprop.0
+                0x000000001c001140        0x8 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c001148        0x0 
+ .text.udma0_clk_div.constprop.0
+                0x000000001c001148        0x8 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c001150        0x0 
+ .text.misc_clk_div1.constprop.1
+                0x000000001c001150       0x16 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c001166        0x2 
+ .text.dcmi_cam_clk_div.constprop.0
+                0x000000001c001168        0x8 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c001170        0x0 
+ .text.disp_pix_clk_div.constprop.0
+                0x000000001c001170        0x8 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c001178        0x0 
+ .text.all_clk_div.constprop.0
+                0x000000001c001178       0x2e /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c0011a6        0x2 
+ .text.misc_clk_cfg1.constprop.0
+                0x000000001c0011a8       0x12 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c0011ba        0x2 
+ .text.usart0_clk_en.constprop.0
+                0x000000001c0011bc        0x4 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c0011c0        0x0 
+ .text.misc_clk_cfg1.constprop.1
+                0x000000001c0011c0       0x16 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c0011d6        0x2 
+ .text.idu_clk_en.constprop.0
+                0x000000001c0011d8        0x4 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c0011dc        0x0 
+ .text.misc_clk_cfg1.constprop.2
+                0x000000001c0011dc       0x16 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c0011f2        0x2 
+ .text.iomux_clk_en.constprop.0
+                0x000000001c0011f4        0x4 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c0011f8        0x0 
+ .text.Proc_7.constprop.0.isra.0
+                0x000000001c0011f8        0x6 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c0011fe        0x2 
+ .text.Proc_6.constprop.0.isra.0
+                0x000000001c001200        0x6 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c001206        0x2 
+ .text.Proc_8.constprop.0.isra.0
+                0x000000001c001208       0x66 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c00126e        0x2 
+ .text.Proc_6.isra.0
+                0x000000001c001270       0x7c /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c0012ec        0x0 
+ .text.Proc_7.isra.0
+                0x000000001c0012ec        0xe /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c0012fa        0x2 
+ .text.Proc_5.isra.0
+                0x000000001c0012fc       0x16 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c001312        0x2 
+ .text.Proc_4.isra.0
+                0x000000001c001314       0x32 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c001346        0x2 
+ .text.Proc_3.isra.0
+                0x000000001c001348       0x20 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c001368        0x0 
+ .text.Proc_1.isra.0
+                0x000000001c001368      0x110 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c001478        0x0 
+ .text.Proc_2.isra.0
+                0x000000001c001478       0x2e /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c0014a6        0x2 
+ .text.Exception_DumpFrame
+                0x000000001c0014a8       0x76 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c00151e        0x2 
+ .text.system_default_exception_handler
+                0x000000001c001520       0x50 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c001570        0x0 
+ .text.Func_2   0x000000001c001570       0x46 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c0015b6        0x2 
+ .text._close   0x000000001c0015b8        0xa /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+                0x000000001c0015b8                _close
+ *fill*         0x000000001c0015c2        0x2 
+ .text._exit    0x000000001c0015c4        0xc /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+                0x000000001c0015c4                _exit
+ .text._fstat   0x000000001c0015d0       0x1e /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+                0x000000001c0015d0                _fstat
+ *fill*         0x000000001c0015ee        0x2 
+ .text._getpid  0x000000001c0015f0        0x6 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+                0x000000001c0015f0                _getpid
+ *fill*         0x000000001c0015f6        0x2 
+ .text._isatty  0x000000001c0015f8        0x6 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+                0x000000001c0015f8                _isatty
+ *fill*         0x000000001c0015fe        0x2 
+ .text._kill    0x000000001c001600        0xa /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+                0x000000001c001600                _kill
+ *fill*         0x000000001c00160a        0x2 
+ .text._lseek   0x000000001c00160c        0x6 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+                0x000000001c00160c                _lseek
+ *fill*         0x000000001c001612        0x2 
+ .text._read    0x000000001c001614      0x1c0 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+                0x000000001c001614                _read
+ .text._sbrk    0x000000001c0017d4       0x36 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+                0x000000001c0017d4                _sbrk
+ *fill*         0x000000001c00180a        0x2 
+ .text.putchar  0x000000001c00180c       0x36 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+                0x000000001c00180c                putchar
+ *fill*         0x000000001c001842        0x2 
+ .text._write   0x000000001c001844       0xd0 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+                0x000000001c001844                _write
+ *fill*         0x000000001c001914        0x0 
+ .text.SystemInit
+                0x000000001c001914       0x12 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+                0x000000001c001914                SystemInit
+ *fill*         0x000000001c001926        0x2 
+ .text.core_exception_handler
+                0x000000001c001928       0x68 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+                0x000000001c001928                core_exception_handler
+ .text._premain_init
+                0x000000001c001990       0x66 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+                0x000000001c001990                _premain_init
+ *fill*         0x000000001c0019f6        0x2 
+ .text._postmain_fini
+                0x000000001c0019f8        0x2 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+                0x000000001c0019f8                _postmain_fini
+ .text.atexit   0x000000001c0019fa        0xc /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-atexit.o)
+                0x000000001c0019fa                atexit
+ .text.__libc_fini_array
+                0x000000001c001a06       0x36 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-fini.o)
+                0x000000001c001a06                __libc_fini_array
+ .text.__libc_init_array
+                0x000000001c001a3c       0x5e /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-init.o)
+                0x000000001c001a3c                __libc_init_array
+ .text.__cvt    0x000000001c001a9a       0xe0 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-vfprintf_float.o)
+                0x000000001c001a9a                __cvt
+ .text.__exponent
+                0x000000001c001b7a       0x9c /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-vfprintf_float.o)
+                0x000000001c001b7a                __exponent
+ .text._printf_float
+                0x000000001c001c16      0x49c /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-vfprintf_float.o)
+                0x000000001c001c16                _printf_float
+ .text._printf_common
+                0x000000001c0020b2      0x10c /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-vfprintf_i.o)
+                0x000000001c0020b2                _printf_common
+ .text._printf_i
+                0x000000001c0021be      0x272 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-vfprintf_i.o)
+                0x000000001c0021be                _printf_i
+ .text.printf   0x000000001c002430       0x40 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-printf.o)
+                0x000000001c002430                printf
+                0x000000001c002430                iprintf
+ .text.strlen   0x000000001c002470       0x12 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-strlen.o)
+                0x000000001c002470                strlen
+ .text.isatty   0x000000001c002482        0x4 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-sysisatty.o)
+                0x000000001c002482                isatty
+ .text.__register_exitproc
+                0x000000001c002486       0x80 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-__atexit.o)
+                0x000000001c002486                __register_exitproc
+ .text.quorem   0x000000001c002506      0x12c /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-dtoa.o)
+ .text._dtoa_r  0x000000001c002632      0xa88 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-dtoa.o)
+                0x000000001c002632                _dtoa_r
+ .text.std      0x000000001c0030ba       0x68 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-findfp.o)
+ .text._cleanup_r
+                0x000000001c003122        0xa /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-findfp.o)
+                0x000000001c003122                _cleanup_r
+ .text.__sfmoreglue
+                0x000000001c00312c       0x46 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-findfp.o)
+                0x000000001c00312c                __sfmoreglue
+ .text.__sinit  0x000000001c003172       0x6a /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-findfp.o)
+                0x000000001c003172                __sinit
+ .text.__sfp    0x000000001c0031dc       0x9c /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-findfp.o)
+                0x000000001c0031dc                __sfp
+ .text._fwalk_reent
+                0x000000001c003278       0x6a /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-fwalk.o)
+                0x000000001c003278                _fwalk_reent
+ .text._localeconv_r
+                0x000000001c0032e2        0xa /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-localeconv.o)
+                0x000000001c0032e2                _localeconv_r
+ .text.malloc   0x000000001c0032ec        0xe /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-malloc.o)
+                0x000000001c0032ec                malloc
+ .text.memchr   0x000000001c0032fa       0x1a /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-memchr.o)
+                0x000000001c0032fa                memchr
+ .text.memcpy   0x000000001c003314       0xdc /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-memcpy.o)
+                0x000000001c003314                memcpy
+ .text          0x000000001c0033f0       0xa8 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-memset.o)
+                0x000000001c0033f0                memset
+ .text._Balloc  0x000000001c003498       0xac /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-mprec.o)
+                0x000000001c003498                _Balloc
+ .text._Bfree   0x000000001c003544       0x60 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-mprec.o)
+                0x000000001c003544                _Bfree
+ .text.__multadd
+                0x000000001c0035a4       0xbc /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-mprec.o)
+                0x000000001c0035a4                __multadd
+ .text.__hi0bits
+                0x000000001c003660       0x46 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-mprec.o)
+                0x000000001c003660                __hi0bits
+ .text.__lo0bits
+                0x000000001c0036a6       0x6a /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-mprec.o)
+                0x000000001c0036a6                __lo0bits
+ .text.__i2b    0x000000001c003710       0x36 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-mprec.o)
+                0x000000001c003710                __i2b
+ .text.__multiply
+                0x000000001c003746      0x180 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-mprec.o)
+                0x000000001c003746                __multiply
+ .text.__pow5mult
+                0x000000001c0038c6       0xd4 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-mprec.o)
+                0x000000001c0038c6                __pow5mult
+ .text.__lshift
+                0x000000001c00399a      0x104 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-mprec.o)
+                0x000000001c00399a                __lshift
+ .text.__mcmp   0x000000001c003a9e       0x36 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-mprec.o)
+                0x000000001c003a9e                __mcmp
+ .text.__mdiff  0x000000001c003ad4      0x15c /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-mprec.o)
+                0x000000001c003ad4                __mdiff
+ .text.__d2b    0x000000001c003c30       0xf2 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-mprec.o)
+                0x000000001c003c30                __d2b
+ .text._calloc_r
+                0x000000001c003d22       0x36 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-callocr.o)
+                0x000000001c003d22                _calloc_r
+ .text._free_r  0x000000001c003d58       0xa6 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-freer.o)
+                0x000000001c003d58                _free_r
+ .text._malloc_r
+                0x000000001c003dfe       0xde /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-mallocr.o)
+                0x000000001c003dfe                _malloc_r
+ .text.__sfputc_r
+                0x000000001c003edc       0x28 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-vfprintf.o)
+ .text.__sfputs_r
+                0x000000001c003f04       0x42 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-vfprintf.o)
+                0x000000001c003f04                __sfputs_r
+ .text._vfprintf_r
+                0x000000001c003f46      0x29c /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-vfprintf.o)
+                0x000000001c003f46                _vfiprintf_r
+                0x000000001c003f46                _vfprintf_r
+ .text._sbrk_r  0x000000001c0041e2       0x30 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-sbrkr.o)
+                0x000000001c0041e2                _sbrk_r
+ .text.__sread  0x000000001c004212       0x30 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-stdio.o)
+                0x000000001c004212                __sread
+ .text.__swrite
+                0x000000001c004242       0x4e /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-stdio.o)
+                0x000000001c004242                __swrite
+ .text.__sseek  0x000000001c004290       0x36 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-stdio.o)
+                0x000000001c004290                __sseek
+ .text.__sclose
+                0x000000001c0042c6        0x6 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-stdio.o)
+                0x000000001c0042c6                __sclose
+ .text.__swbuf_r
+                0x000000001c0042cc       0xc2 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-wbuf.o)
+                0x000000001c0042cc                __swbuf_r
+ .text._write_r
+                0x000000001c00438e       0x34 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-writer.o)
+                0x000000001c00438e                _write_r
+ .text.__swsetup_r
+                0x000000001c0043c2      0x10e /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-wsetup.o)
+                0x000000001c0043c2                __swsetup_r
+ .text.__assert_func
+                0x000000001c0044d0       0x3a /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-assert.o)
+                0x000000001c0044d0                __assert_func
+ .text._close_r
+                0x000000001c00450a       0x30 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-closer.o)
+                0x000000001c00450a                _close_r
+ .text.__sflush_r
+                0x000000001c00453a      0x148 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-fflush.o)
+                0x000000001c00453a                __sflush_r
+ .text._fflush_r
+                0x000000001c004682       0x66 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-fflush.o)
+                0x000000001c004682                _fflush_r
+ .text.fprintf  0x000000001c0046e8       0x2a /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-fprintf.o)
+                0x000000001c0046e8                fprintf
+                0x000000001c0046e8                fiprintf
+ .text._lseek_r
+                0x000000001c004712       0x34 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-lseekr.o)
+                0x000000001c004712                _lseek_r
+ .text.__swhatbuf_r
+                0x000000001c004746       0x5a /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-makebuf.o)
+                0x000000001c004746                __swhatbuf_r
+ .text.__smakebuf_r
+                0x000000001c0047a0       0x9e /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-makebuf.o)
+                0x000000001c0047a0                __smakebuf_r
+ .text.__ascii_mbtowc
+                0x000000001c00483e       0x3a /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-mbtowc_r.o)
+                0x000000001c00483e                __ascii_mbtowc
+ .text.__malloc_lock
+                0x000000001c004878        0x2 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-mlock.o)
+                0x000000001c004878                __malloc_lock
+ .text.__malloc_unlock
+                0x000000001c00487a        0x2 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-mlock.o)
+                0x000000001c00487a                __malloc_unlock
+ .text._read_r  0x000000001c00487c       0x34 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-readr.o)
+                0x000000001c00487c                _read_r
+ .text          0x000000001c0048b0      0x11e /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-strcmp.o)
+                0x000000001c0048b0                strcmp
+ .text.__ascii_wctomb
+                0x000000001c0049ce       0x20 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-wctomb_r.o)
+                0x000000001c0049ce                __ascii_wctomb
+ .text.abort    0x000000001c0049ee        0xe /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-abort.o)
+                0x000000001c0049ee                abort
+ .text._fstat_r
+                0x000000001c0049fc       0x32 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-fstatr.o)
+                0x000000001c0049fc                _fstat_r
+ .text._isatty_r
+                0x000000001c004a2e       0x30 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-isattyr.o)
+                0x000000001c004a2e                _isatty_r
+ .text._raise_r
+                0x000000001c004a5e       0x62 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-signal.o)
+                0x000000001c004a5e                _raise_r
+ .text.raise    0x000000001c004ac0        0xc /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-signal.o)
+                0x000000001c004ac0                raise
+ .text._kill_r  0x000000001c004acc       0x32 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-signalr.o)
+                0x000000001c004acc                _kill_r
+ .text._getpid_r
+                0x000000001c004afe        0x4 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-signalr.o)
+                0x000000001c004afe                _getpid_r
+ .text.__trunctfdf2
+                0x000000001c004b02      0x386 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/rv32imafdc/ilp32d/libgcc.a(trunctfdf2.o)
+                0x000000001c004b02                __trunctfdf2
+ *(.gnu.linkonce.t.*)
+                0x000000001c004e88                . = ALIGN (0x8)
+ *fill*         0x000000001c004e88        0x0 
+ *(.srodata.cst16)
+ *(.srodata.cst8)
+ .srodata.cst8  0x000000001c004e88        0x8 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-vfprintf_float.o)
+ .srodata.cst8  0x000000001c004e90       0x48 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-dtoa.o)
+ *(.srodata.cst4)
+ .srodata.cst4  0x000000001c004ed8       0x34 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *(.srodata.cst2)
+ *(.srodata .srodata.*)
+ .srodata._global_impure_ptr
+                0x000000001c004f0c        0x4 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-impure.o)
+                0x000000001c004f0c                _global_impure_ptr
+ *(.rdata)
+ *(.rodata .rodata.*)
+ .rodata.Exception_DumpFrame.str1.4
+                0x000000001c004f10       0xe3 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c004ff3        0x1 
+ .rodata.system_default_exception_handler.str1.4
+                0x000000001c004ff4       0x4d /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c005041        0x3 
+ .rodata.main.str1.4
+                0x000000001c005044      0x61b /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+                                        0x61f (size before relaxing)
+ *fill*         0x000000001c00565f        0x1 
+ .rodata._printf_float.str1.4
+                0x000000001c005660       0x12 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-vfprintf_float.o)
+ *fill*         0x000000001c005672        0x2 
+ .rodata._printf_i.str1.4
+                0x000000001c005674       0x25 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-vfprintf_i.o)
+ *fill*         0x000000001c005699        0x3 
+ .rodata._printf_i
+                0x000000001c00569c       0x58 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-vfprintf_i.o)
+ .rodata._dtoa_r.str1.4
+                0x000000001c0056f4       0x8d /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-dtoa.o)
+                                         0x91 (size before relaxing)
+ *fill*         0x000000001c005781        0x3 
+ .rodata.__sf_fake_stderr
+                0x000000001c005784       0x20 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-findfp.o)
+                0x000000001c005784                __sf_fake_stderr
+ .rodata.__sf_fake_stdin
+                0x000000001c0057a4       0x20 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-findfp.o)
+                0x000000001c0057a4                __sf_fake_stdin
+ .rodata.__sf_fake_stdout
+                0x000000001c0057c4       0x20 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-findfp.o)
+                0x000000001c0057c4                __sf_fake_stdout
+ .rodata._Balloc.str1.4
+                0x000000001c0057e4       0x53 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-mprec.o)
+                                         0x6b (size before relaxing)
+ .rodata.__multadd.str1.4
+                0x000000001c005837       0x11 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-mprec.o)
+ *fill*         0x000000001c005837        0x1 
+ .rodata.__mprec_bigtens
+                0x000000001c005838       0x28 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-mprec.o)
+                0x000000001c005838                __mprec_bigtens
+ .rodata.__mprec_tens
+                0x000000001c005860       0xc8 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-mprec.o)
+                0x000000001c005860                __mprec_tens
+ .rodata.p05.0  0x000000001c005928        0xc /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-mprec.o)
+ .rodata._vfprintf_r.str1.4
+                0x000000001c005934       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-vfprintf.o)
+ *fill*         0x000000001c005947        0x1 
+ .rodata.__assert_func.str1.4
+                0x000000001c005948       0x3f /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-assert.o)
+                                         0x43 (size before relaxing)
+ *fill*         0x000000001c005987        0x1 
+ .rodata._setlocale_r.str1.4
+                0x000000001c005988        0xa /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-locale.o)
+                                          0xd (size before relaxing)
+ *fill*         0x000000001c005992        0x2 
+ .rodata.str1.4
+                0x000000001c005994        0x2 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-locale.o)
+ *fill*         0x000000001c005996        0x2 
+ .rodata._ctype_
+                0x000000001c005998      0x101 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-ctype_.o)
+                0x000000001c005998                _ctype_
+ *(.gnu.linkonce.r.*)
+                0x000000001c005a9c                . = ALIGN (0x4)
+ *fill*         0x000000001c005a99        0x3 
+                0x000000001c005a9c                __rt_init_start = .
+ *(SORT_BY_NAME(.rti_fn*))
+                0x000000001c005a9c                __rt_init_end = .
+                0x000000001c005a9c                . = ALIGN (0x4)
+                0x000000001c005a9c                __fsymtab_start = .
+ *(FSymTab)
+                0x000000001c005a9c                __fsymtab_end = .
+                0x000000001c005a9c                . = ALIGN (0x4)
+                0x000000001c005a9c                __vsymtab_start = .
+ *(VSymTab)
+                0x000000001c005a9c                __vsymtab_end = .
+
+.rela.dyn       0x000000001c005a9c        0x0
+ .rela.init     0x000000001c005a9c        0x0 ../../../../SoC/ns_core0/Common/Source/GCC/intexc_ns_core0.S.o
+ .rela.text.__libc_fini_array
+                0x000000001c005a9c        0x0 ../../../../SoC/ns_core0/Common/Source/GCC/intexc_ns_core0.S.o
+ .rela.text.__libc_init_array
+                0x000000001c005a9c        0x0 ../../../../SoC/ns_core0/Common/Source/GCC/intexc_ns_core0.S.o
+ .rela.text.__register_exitproc
+                0x000000001c005a9c        0x0 ../../../../SoC/ns_core0/Common/Source/GCC/intexc_ns_core0.S.o
+ .rela.text._vfprintf_r
+                0x000000001c005a9c        0x0 ../../../../SoC/ns_core0/Common/Source/GCC/intexc_ns_core0.S.o
+ .rela.text._sbrk
+                0x000000001c005a9c        0x0 ../../../../SoC/ns_core0/Common/Source/GCC/intexc_ns_core0.S.o
+ .rela.sdata.curbrk.0
+                0x000000001c005a9c        0x0 ../../../../SoC/ns_core0/Common/Source/GCC/intexc_ns_core0.S.o
+
+.fini
+ *(SORT_NONE(.fini))
+
+.preinit_array  0x000000001c005a9c        0x0
+                0x000000001c005a9c                PROVIDE (__preinit_array_start = .)
+ *(.preinit_array)
+                0x000000001c005a9c                PROVIDE (__preinit_array_end = .)
+
+.init_array     0x000000001c005a9c        0x0
+                0x000000001c005a9c                PROVIDE (__init_array_start = .)
+ *(SORT_BY_INIT_PRIORITY(.init_array.*) SORT_BY_INIT_PRIORITY(.ctors.*))
+ *(.init_array EXCLUDE_FILE(*crtend?.o *crtend.o *crtbegin?.o *crtbegin.o) .ctors)
+                0x000000001c005a9c                PROVIDE (__init_array_end = .)
+
+.fini_array     0x000000001c005a9c        0x0
+                0x000000001c005a9c                PROVIDE (__fini_array_start = .)
+ *(SORT_BY_INIT_PRIORITY(.fini_array.*) SORT_BY_INIT_PRIORITY(.dtors.*))
+ *(.fini_array EXCLUDE_FILE(*crtend?.o *crtend.o *crtbegin?.o *crtbegin.o) .dtors)
+                0x000000001c005a9c                PROVIDE (__fini_array_end = .)
+
+.ctors
+ *crtbegin.o(.ctors)
+ *crtbegin?.o(.ctors)
+ *(EXCLUDE_FILE(*crtend?.o *crtend.o) .ctors)
+ *(SORT_BY_NAME(.ctors.*))
+ *(.ctors)
+
+.dtors
+ *crtbegin.o(.dtors)
+ *crtbegin?.o(.dtors)
+ *(EXCLUDE_FILE(*crtend?.o *crtend.o) .dtors)
+ *(SORT_BY_NAME(.dtors.*))
+ *(.dtors)
+                0x000000001c0003c0                PROVIDE (_ilm_lma = LOADADDR (.text))
+                0x000000001c0003c0                PROVIDE (_ilm = ADDR (.text))
+                0x000000001c005a9c                PROVIDE (_eilm = .)
+                [!provide]                        PROVIDE (_text_lma = LOADADDR (.text))
+                [!provide]                        PROVIDE (_text = ADDR (.text))
+                [!provide]                        PROVIDE (_etext = .)
+                [!provide]                        PROVIDE (__etext = .)
+                [!provide]                        PROVIDE (etext = .)
+
+.data           0x000000001c020000      0x1e0 load address 0x000000001c005aa0
+ *(.data.ctest*)
+ *(.data .data.*)
+ .data.impure_data
+                0x000000001c020000       0x60 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-impure.o)
+ .data.__global_locale
+                0x000000001c020060      0x16c /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-locale.o)
+                0x000000001c020060                __global_locale
+ *(.gnu.linkonce.d.*)
+                0x000000001c0201d0                . = ALIGN (0x8)
+ *fill*         0x000000001c0201cc        0x4 
+                0x000000001c0209d0                PROVIDE (__global_pointer$ = (. + 0x800))
+ *(.sdata .sdata.* .sdata*)
+ .sdata.SystemCoreClock
+                0x000000001c0201d0        0x4 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ .sdata.curbrk.0
+                0x000000001c0201d4        0x4 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ .sdata._impure_ptr
+                0x000000001c0201d8        0x4 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-impure.o)
+                0x000000001c0201d8                _impure_ptr
+ *(.gnu.linkonce.s.*)
+                0x000000001c0201e0                . = ALIGN (0x8)
+ *fill*         0x000000001c0201dc        0x4 
+
+.tdata          0x000000001c0201e0        0x0 load address 0x000000001c005c80
+                0x000000001c0201e0                PROVIDE (__tls_base = .)
+ *(.tdata .tdata.* .gnu.linkonce.td.*)
+                0x000000001c005aa0                PROVIDE (_data_lma = LOADADDR (.data))
+                0x000000001c020000                PROVIDE (_data = ADDR (.data))
+                0x000000001c0201e0                PROVIDE (_edata = .)
+                [!provide]                        PROVIDE (edata = .)
+                [!provide]                        PROVIDE (_fbss = .)
+                0x000000001c0201e0                PROVIDE (__bss_start = .)
+
+.tbss           0x000000001c0201e0        0x0
+ *(.tbss .tbss.* .gnu.linkonce.tb.*)
+ *(.tcommon)
+                [!provide]                        PROVIDE (__tls_end = .)
+
+.tbss_space     0x000000001c0201e0        0x0
+                0x000000001c0201e0                . = (. + SIZEOF (.tbss))
+
+.bss            0x000000001c0201e0     0x28e4
+ *(.sbss*)
+ .sbss.Begin_Cycle
+                0x000000001c0201e0        0x4 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ .sbss.Begin_Instret
+                0x000000001c0201e4        0x4 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ .sbss.Begin_Time
+                0x000000001c0201e8        0x4 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ .sbss.Bool_Glob
+                0x000000001c0201ec        0x4 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ .sbss.Ch_1_Glob
+                0x000000001c0201f0        0x1 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ .sbss.Ch_2_Glob
+                0x000000001c0201f1        0x1 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ *fill*         0x000000001c0201f2        0x2 
+ .sbss.DMIPS_MHZ
+                0x000000001c0201f4        0x4 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ .sbss.End_Cycle
+                0x000000001c0201f8        0x4 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ .sbss.End_Instret
+                0x000000001c0201fc        0x4 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ .sbss.End_Time
+                0x000000001c020200        0x4 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ .sbss.Int_Glob
+                0x000000001c020204        0x4 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ .sbss.Next_Ptr_Glob
+                0x000000001c020208        0x4 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ .sbss.Ptr_Glob
+                0x000000001c02020c        0x4 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ .sbss.User_Cycle
+                0x000000001c020210        0x4 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ .sbss.hart_id  0x000000001c020214        0x4 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ .sbss.str.0    0x000000001c020218        0x4 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ .sbss.errno    0x000000001c02021c        0x4 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-reent.o)
+                0x000000001c02021c                errno
+ .sbss._global_atexit
+                0x000000001c020220        0x4 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-__call_atexit.o)
+                0x000000001c020220                _global_atexit
+ .sbss.__malloc_free_list
+                0x000000001c020224        0x4 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-mallocr.o)
+                0x000000001c020224                __malloc_free_list
+ .sbss.__malloc_sbrk_start
+                0x000000001c020228        0x4 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-mallocr.o)
+                0x000000001c020228                __malloc_sbrk_start
+ *(.gnu.linkonce.sb.*)
+ *(.bss .bss.*)
+ .bss.Arr_1_Glob
+                0x000000001c02022c       0xc8 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ .bss.Arr_2_Glob
+                0x000000001c0202f4     0x2710 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ .bss.SystemExceptionHandlers
+                0x000000001c022a04       0x34 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ .bss._global_atexit0
+                0x000000001c022a38       0x8c /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-__atexit.o)
+ *(.gnu.linkonce.b.*)
+ *(COMMON)
+                0x000000001c022ac4                . = ALIGN (0x4)
+                0x000000001c022ac4                PROVIDE (_end = .)
+                [!provide]                        PROVIDE (end = .)
+
+.heap           0x000000001c022ad0      0x800
+                0x000000001c022ad0                . = ALIGN (0x10)
+                0x000000001c022ad0                PROVIDE (__heap_start = .)
+                0x000000001c0232d0                . = (. + __HEAP_SIZE)
+ *fill*         0x000000001c022ad0      0x800 
+                0x000000001c0232d0                . = ALIGN (0x10)
+                [!provide]                        PROVIDE (__heap_limit = .)
+
+.stack          0x000000001c03f800      0x800 load address 0x000000001c0232d0
+                0x000000001c03f800                . = ALIGN (0x10)
+                [!provide]                        PROVIDE (_heap_end = .)
+                0x000000001c03f800                PROVIDE (__heap_end = .)
+                [!provide]                        PROVIDE (__StackLimit = .)
+                [!provide]                        PROVIDE (__StackBottom = .)
+                0x000000001c040000                . = (. + __TOT_STACK_SIZE)
+ *fill*         0x000000001c03f800      0x800 
+                0x000000001c040000                . = ALIGN (0x10)
+                [!provide]                        PROVIDE (__StackTop = .)
+                0x000000001c040000                PROVIDE (_sp = .)
+OUTPUT(dhrystone.elf elf32-littleriscv)
+
+.riscv.attributes
+                0x0000000000000000       0x39
+ .riscv.attributes
+                0x0000000000000000       0x37 ../../../../SoC/ns_core0/Common/Source/GCC/intexc_ns_core0.S.o
+ .riscv.attributes
+                0x0000000000000037       0x37 ../../../../SoC/ns_core0/Common/Source/GCC/startup_ns_core0.S.o
+ .riscv.attributes
+                0x000000000000006e       0x39 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ .riscv.attributes
+                0x00000000000000a7       0x35 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-atexit.o)
+ .riscv.attributes
+                0x00000000000000dc       0x35 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-fini.o)
+ .riscv.attributes
+                0x0000000000000111       0x35 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-init.o)
+ .riscv.attributes
+                0x0000000000000146       0x35 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-vfprintf_float.o)
+ .riscv.attributes
+                0x000000000000017b       0x35 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-vfprintf_i.o)
+ .riscv.attributes
+                0x00000000000001b0       0x35 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-printf.o)
+ .riscv.attributes
+                0x00000000000001e5       0x35 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-reent.o)
+ .riscv.attributes
+                0x000000000000021a       0x35 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-strlen.o)
+ .riscv.attributes
+                0x000000000000024f       0x35 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-sysisatty.o)
+ .riscv.attributes
+                0x0000000000000284       0x35 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-__atexit.o)
+ .riscv.attributes
+                0x00000000000002b9       0x35 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-__call_atexit.o)
+ .riscv.attributes
+                0x00000000000002ee       0x35 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-dtoa.o)
+ .riscv.attributes
+                0x0000000000000323       0x35 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-findfp.o)
+ .riscv.attributes
+                0x0000000000000358       0x35 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-fwalk.o)
+ .riscv.attributes
+                0x000000000000038d       0x35 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-impure.o)
+ .riscv.attributes
+                0x00000000000003c2       0x35 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-localeconv.o)
+ .riscv.attributes
+                0x00000000000003f7       0x35 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-malloc.o)
+ .riscv.attributes
+                0x000000000000042c       0x35 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-memchr.o)
+ .riscv.attributes
+                0x0000000000000461       0x35 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-memcpy.o)
+ .riscv.attributes
+                0x0000000000000496       0x33 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-memset.o)
+ .riscv.attributes
+                0x00000000000004c9       0x35 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-mprec.o)
+ .riscv.attributes
+                0x00000000000004fe       0x35 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-callocr.o)
+ .riscv.attributes
+                0x0000000000000533       0x35 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-freer.o)
+ .riscv.attributes
+                0x0000000000000568       0x35 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-mallocr.o)
+ .riscv.attributes
+                0x000000000000059d       0x35 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-vfprintf.o)
+ .riscv.attributes
+                0x00000000000005d2       0x35 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-sbrkr.o)
+ .riscv.attributes
+                0x0000000000000607       0x35 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-stdio.o)
+ .riscv.attributes
+                0x000000000000063c       0x35 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-wbuf.o)
+ .riscv.attributes
+                0x0000000000000671       0x35 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-writer.o)
+ .riscv.attributes
+                0x00000000000006a6       0x35 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-wsetup.o)
+ .riscv.attributes
+                0x00000000000006db       0x35 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-assert.o)
+ .riscv.attributes
+                0x0000000000000710       0x35 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-closer.o)
+ .riscv.attributes
+                0x0000000000000745       0x35 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-fflush.o)
+ .riscv.attributes
+                0x000000000000077a       0x35 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-fprintf.o)
+ .riscv.attributes
+                0x00000000000007af       0x35 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-locale.o)
+ .riscv.attributes
+                0x00000000000007e4       0x35 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-lseekr.o)
+ .riscv.attributes
+                0x0000000000000819       0x35 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-makebuf.o)
+ .riscv.attributes
+                0x000000000000084e       0x35 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-mbtowc_r.o)
+ .riscv.attributes
+                0x0000000000000883       0x35 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-mlock.o)
+ .riscv.attributes
+                0x00000000000008b8       0x35 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-readr.o)
+ .riscv.attributes
+                0x00000000000008ed       0x33 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-strcmp.o)
+ .riscv.attributes
+                0x0000000000000920       0x35 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-wctomb_r.o)
+ .riscv.attributes
+                0x0000000000000955       0x35 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-abort.o)
+ .riscv.attributes
+                0x000000000000098a       0x35 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-ctype_.o)
+ .riscv.attributes
+                0x00000000000009bf       0x35 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-fstatr.o)
+ .riscv.attributes
+                0x00000000000009f4       0x35 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-isattyr.o)
+ .riscv.attributes
+                0x0000000000000a29       0x35 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-signal.o)
+ .riscv.attributes
+                0x0000000000000a5e       0x35 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-signalr.o)
+ .riscv.attributes
+                0x0000000000000a93       0x39 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/rv32imafdc/ilp32d/libgcc.a(trunctfdf2.o)
+
+.comment        0x0000000000000000       0x12
+ .comment       0x0000000000000000       0x13 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ .comment       0x0000000000000000       0x12 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-atexit.o)
+                                         0x13 (size before relaxing)
+ .comment       0x0000000000000012       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-fini.o)
+ .comment       0x0000000000000012       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-init.o)
+ .comment       0x0000000000000012       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-vfprintf_float.o)
+ .comment       0x0000000000000012       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-vfprintf_i.o)
+ .comment       0x0000000000000012       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-printf.o)
+ .comment       0x0000000000000012       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-reent.o)
+ .comment       0x0000000000000012       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-strlen.o)
+ .comment       0x0000000000000012       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-sysisatty.o)
+ .comment       0x0000000000000012       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-__atexit.o)
+ .comment       0x0000000000000012       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-__call_atexit.o)
+ .comment       0x0000000000000012       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-dtoa.o)
+ .comment       0x0000000000000012       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-findfp.o)
+ .comment       0x0000000000000012       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-fwalk.o)
+ .comment       0x0000000000000012       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-impure.o)
+ .comment       0x0000000000000012       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-localeconv.o)
+ .comment       0x0000000000000012       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-malloc.o)
+ .comment       0x0000000000000012       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-memchr.o)
+ .comment       0x0000000000000012       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-memcpy.o)
+ .comment       0x0000000000000012       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-mprec.o)
+ .comment       0x0000000000000012       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-callocr.o)
+ .comment       0x0000000000000012       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-freer.o)
+ .comment       0x0000000000000012       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-mallocr.o)
+ .comment       0x0000000000000012       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-nano-vfprintf.o)
+ .comment       0x0000000000000012       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-sbrkr.o)
+ .comment       0x0000000000000012       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-stdio.o)
+ .comment       0x0000000000000012       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-wbuf.o)
+ .comment       0x0000000000000012       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-writer.o)
+ .comment       0x0000000000000012       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-wsetup.o)
+ .comment       0x0000000000000012       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-assert.o)
+ .comment       0x0000000000000012       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-closer.o)
+ .comment       0x0000000000000012       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-fflush.o)
+ .comment       0x0000000000000012       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-fprintf.o)
+ .comment       0x0000000000000012       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-locale.o)
+ .comment       0x0000000000000012       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-lseekr.o)
+ .comment       0x0000000000000012       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-makebuf.o)
+ .comment       0x0000000000000012       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-mbtowc_r.o)
+ .comment       0x0000000000000012       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-mlock.o)
+ .comment       0x0000000000000012       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-readr.o)
+ .comment       0x0000000000000012       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-wctomb_r.o)
+ .comment       0x0000000000000012       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-abort.o)
+ .comment       0x0000000000000012       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-ctype_.o)
+ .comment       0x0000000000000012       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-fstatr.o)
+ .comment       0x0000000000000012       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-isattyr.o)
+ .comment       0x0000000000000012       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-signal.o)
+ .comment       0x0000000000000012       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/../../../../riscv-nuclei-elf/lib/rv32imafdc/ilp32d/libg_nano.a(lib_a-signalr.o)
+ .comment       0x0000000000000012       0x13 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/rv32imafdc/ilp32d/libgcc.a(trunctfdf2.o)
+
+.debug_line     0x0000000000000000     0x51cd
+ .debug_line    0x0000000000000000       0xd3 ../../../../SoC/ns_core0/Common/Source/GCC/intexc_ns_core0.S.o
+ .debug_line    0x00000000000000d3      0x23d ../../../../SoC/ns_core0/Common/Source/GCC/startup_ns_core0.S.o
+ .debug_line    0x0000000000000310     0x31ca /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ .debug_line    0x00000000000034da      0x13d /tmp/ccWaDakx.debug.temp.o
+ .debug_line    0x0000000000003617      0x16a /tmp/cckL2gP4.debug.temp.o
+ .debug_line    0x0000000000003781      0x15b /tmp/ccM0TzkA.debug.temp.o
+ .debug_line    0x00000000000038dc       0x5d /tmp/ccnFWh6l.debug.temp.o
+ .debug_line    0x0000000000003939      0x145 /tmp/ccpyCVBR.debug.temp.o
+ .debug_line    0x0000000000003a7e      0x141 /tmp/ccD8nE7m.debug.temp.o
+ .debug_line    0x0000000000003bbf       0x5e /tmp/ccw2IxS7.debug.temp.o
+ .debug_line    0x0000000000003c1d       0x5e /tmp/ccEaSloD.debug.temp.o
+ .debug_line    0x0000000000003c7b       0x5c /tmp/cc9q4j9n.debug.temp.o
+ .debug_line    0x0000000000003cd7       0x5d /tmp/ccDrUhFT.debug.temp.o
+ .debug_line    0x0000000000003d34      0x202 /tmp/ccLGwkbp.debug.temp.o
+ .debug_line    0x0000000000003f36       0xba /tmp/ccoEClW9.debug.temp.o
+ .debug_line    0x0000000000003ff0      0x203 /tmp/cc4tFtsF.debug.temp.o
+ .debug_line    0x00000000000041f3      0x155 /tmp/ccDvDzdq.debug.temp.o
+ .debug_line    0x0000000000004348      0x1ba /tmp/ccQicJYa.debug.temp.o
+ .debug_line    0x0000000000004502       0xe7 /tmp/ccpG4QJV.debug.temp.o
+ .debug_line    0x00000000000045e9       0x42 /tmp/ccCwi1uG.debug.temp.o
+ .debug_line    0x000000000000462b      0x12f /tmp/ccXXTegr.debug.temp.o
+ .debug_line    0x000000000000475a      0xa73 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/rv32imafdc/ilp32d/libgcc.a(trunctfdf2.o)
+
+.debug_info     0x0000000000000000     0x81ed
+ .debug_info    0x0000000000000000       0x22 ../../../../SoC/ns_core0/Common/Source/GCC/intexc_ns_core0.S.o
+ .debug_info    0x0000000000000022       0x26 ../../../../SoC/ns_core0/Common/Source/GCC/startup_ns_core0.S.o
+ .debug_info    0x0000000000000048     0x2237 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ .debug_info    0x000000000000227f      0x92c /tmp/ccWaDakx.debug.temp.o
+                0x000000000000227f                ns_misc.c.34ae2751
+ .debug_info    0x0000000000002bab     0x1c7a /tmp/cckL2gP4.debug.temp.o
+                0x0000000000002bab                ns_sdmmc.c.53715096
+ .debug_info    0x0000000000004825      0x8af /tmp/ccM0TzkA.debug.temp.o
+                0x0000000000004825                ns_usart.c.d2c93598
+ .debug_info    0x00000000000050d4       0xa4 /tmp/ccnFWh6l.debug.temp.o
+                0x00000000000050d4                close.c.c9b95b6b
+ .debug_info    0x0000000000005178       0xe3 /tmp/ccpyCVBR.debug.temp.o
+                0x0000000000005178                exit.c.94545ecf
+ .debug_info    0x000000000000525b      0x2be /tmp/ccD8nE7m.debug.temp.o
+                0x000000000000525b                fstat.c.bd64ce98
+ .debug_info    0x0000000000005519       0x8c /tmp/ccw2IxS7.debug.temp.o
+                0x0000000000005519                getpid.c.12d111c8
+ .debug_info    0x00000000000055a5       0x98 /tmp/ccEaSloD.debug.temp.o
+                0x00000000000055a5                isatty.c.cd3c1107
+ .debug_info    0x000000000000563d       0xb1 /tmp/cc9q4j9n.debug.temp.o
+                0x000000000000563d                kill.c.02d8b2af
+ .debug_info    0x00000000000056ee       0xb1 /tmp/ccDrUhFT.debug.temp.o
+                0x00000000000056ee                lseek.c.bd5d4acc
+ .debug_info    0x000000000000579f      0x304 /tmp/ccLGwkbp.debug.temp.o
+                0x000000000000579f                read.c.f5a03cfb
+ .debug_info    0x0000000000005aa3       0xdc /tmp/ccoEClW9.debug.temp.o
+                0x0000000000005aa3                sbrk.c.f611a800
+ .debug_info    0x0000000000005b7f      0x30e /tmp/cc4tFtsF.debug.temp.o
+                0x0000000000005b7f                write.c.0432de5c
+ .debug_info    0x0000000000005e8d      0x312 /tmp/ccDvDzdq.debug.temp.o
+                0x0000000000005e8d                ns_common.c.17fbb468
+ .debug_info    0x000000000000619f      0xf69 /tmp/ccQicJYa.debug.temp.o
+                0x000000000000619f                system_ns.c.af27df0a
+ .debug_info    0x0000000000007108      0x5c6 /tmp/ccpG4QJV.debug.temp.o
+                0x0000000000007108                dhry_1.c.7b80cd88
+ .debug_info    0x00000000000076ce      0x286 /tmp/ccCwi1uG.debug.temp.o
+                0x00000000000076ce                dhry_2.c.66bae3a9
+ .debug_info    0x0000000000007954      0x32c /tmp/ccXXTegr.debug.temp.o
+                0x0000000000007954                dhry_stubs.c.b7c06576
+ .debug_info    0x0000000000007c80      0x56d /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/rv32imafdc/ilp32d/libgcc.a(trunctfdf2.o)
+
+.debug_abbrev   0x0000000000000000     0x16b0
+ .debug_abbrev  0x0000000000000000       0x12 ../../../../SoC/ns_core0/Common/Source/GCC/intexc_ns_core0.S.o
+ .debug_abbrev  0x0000000000000012       0x14 ../../../../SoC/ns_core0/Common/Source/GCC/startup_ns_core0.S.o
+ .debug_abbrev  0x0000000000000026      0x1e3 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ .debug_abbrev  0x0000000000000209      0x10e /tmp/ccWaDakx.debug.temp.o
+ .debug_abbrev  0x0000000000000317      0x28d /tmp/cckL2gP4.debug.temp.o
+ .debug_abbrev  0x00000000000005a4      0x1ba /tmp/ccM0TzkA.debug.temp.o
+ .debug_abbrev  0x000000000000075e       0x5b /tmp/ccnFWh6l.debug.temp.o
+ .debug_abbrev  0x00000000000007b9       0x95 /tmp/ccpyCVBR.debug.temp.o
+ .debug_abbrev  0x000000000000084e       0xb8 /tmp/ccD8nE7m.debug.temp.o
+ .debug_abbrev  0x0000000000000906       0x39 /tmp/ccw2IxS7.debug.temp.o
+ .debug_abbrev  0x000000000000093f       0x48 /tmp/ccEaSloD.debug.temp.o
+ .debug_abbrev  0x0000000000000987       0x5b /tmp/cc9q4j9n.debug.temp.o
+ .debug_abbrev  0x00000000000009e2       0x48 /tmp/ccDrUhFT.debug.temp.o
+ .debug_abbrev  0x0000000000000a2a       0xfa /tmp/ccLGwkbp.debug.temp.o
+ .debug_abbrev  0x0000000000000b24       0x97 /tmp/ccoEClW9.debug.temp.o
+ .debug_abbrev  0x0000000000000bbb       0xfd /tmp/cc4tFtsF.debug.temp.o
+ .debug_abbrev  0x0000000000000cb8      0x181 /tmp/ccDvDzdq.debug.temp.o
+ .debug_abbrev  0x0000000000000e39      0x31c /tmp/ccQicJYa.debug.temp.o
+ .debug_abbrev  0x0000000000001155      0x1bc /tmp/ccpG4QJV.debug.temp.o
+ .debug_abbrev  0x0000000000001311       0xc2 /tmp/ccCwi1uG.debug.temp.o
+ .debug_abbrev  0x00000000000013d3      0x12e /tmp/ccXXTegr.debug.temp.o
+ .debug_abbrev  0x0000000000001501      0x1af /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/rv32imafdc/ilp32d/libgcc.a(trunctfdf2.o)
+
+.debug_aranges  0x0000000000000000      0x2c8
+ .debug_aranges
+                0x0000000000000000       0x28 ../../../../SoC/ns_core0/Common/Source/GCC/intexc_ns_core0.S.o
+ .debug_aranges
+                0x0000000000000028       0x20 ../../../../SoC/ns_core0/Common/Source/GCC/startup_ns_core0.S.o
+ .debug_aranges
+                0x0000000000000048      0x260 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ .debug_aranges
+                0x00000000000002a8       0x20 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/rv32imafdc/ilp32d/libgcc.a(trunctfdf2.o)
+
+.debug_str      0x0000000000000000     0x3e09
+ .debug_str     0x0000000000000000       0xb9 ../../../../SoC/ns_core0/Common/Source/GCC/intexc_ns_core0.S.o
+ .debug_str     0x00000000000000b9       0x3e ../../../../SoC/ns_core0/Common/Source/GCC/startup_ns_core0.S.o
+                                         0xba (size before relaxing)
+ .debug_str     0x00000000000000f7      0x1e4 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+                                        0x266 (size before relaxing)
+ .debug_str     0x00000000000002db      0x6b9 /tmp/ccWaDakx.debug.temp.o
+                                        0x7e8 (size before relaxing)
+ .debug_str     0x0000000000000994     0x146e /tmp/cckL2gP4.debug.temp.o
+                                       0x179d (size before relaxing)
+ .debug_str     0x0000000000001e02      0x4f3 /tmp/ccM0TzkA.debug.temp.o
+                                        0x79e (size before relaxing)
+ .debug_str     0x00000000000022f5       0x49 /tmp/ccnFWh6l.debug.temp.o
+                                        0x269 (size before relaxing)
+ .debug_str     0x000000000000233e       0x5d /tmp/ccpyCVBR.debug.temp.o
+                                        0x291 (size before relaxing)
+ .debug_str     0x000000000000239b      0x13d /tmp/ccD8nE7m.debug.temp.o
+                                        0x3ba (size before relaxing)
+ .debug_str     0x00000000000024d8       0x45 /tmp/ccw2IxS7.debug.temp.o
+                                        0x265 (size before relaxing)
+ .debug_str     0x000000000000251d       0x45 /tmp/ccEaSloD.debug.temp.o
+                                        0x265 (size before relaxing)
+ .debug_str     0x0000000000002562       0x41 /tmp/cc9q4j9n.debug.temp.o
+                                        0x267 (size before relaxing)
+ .debug_str     0x00000000000025a3       0x4a /tmp/ccDrUhFT.debug.temp.o
+                                        0x276 (size before relaxing)
+ .debug_str     0x00000000000025ed       0x5a /tmp/ccLGwkbp.debug.temp.o
+                                        0x394 (size before relaxing)
+ .debug_str     0x0000000000002647       0x6f /tmp/ccoEClW9.debug.temp.o
+                                        0x28f (size before relaxing)
+ .debug_str     0x00000000000026b6       0x54 /tmp/cc4tFtsF.debug.temp.o
+                                        0x397 (size before relaxing)
+ .debug_str     0x000000000000270a      0x176 /tmp/ccDvDzdq.debug.temp.o
+                                        0x3ed (size before relaxing)
+ .debug_str     0x0000000000002880      0xd93 /tmp/ccQicJYa.debug.temp.o
+                                       0x1237 (size before relaxing)
+ .debug_str     0x0000000000003613      0x2a3 /tmp/ccpG4QJV.debug.temp.o
+                                        0x4f1 (size before relaxing)
+ .debug_str     0x00000000000038b6       0xe9 /tmp/ccCwi1uG.debug.temp.o
+                                        0x36d (size before relaxing)
+ .debug_str     0x000000000000399f       0x2d /tmp/ccXXTegr.debug.temp.o
+                                        0x32b (size before relaxing)
+ .debug_str     0x00000000000039cc      0x43d /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/rv32imafdc/ilp32d/libgcc.a(trunctfdf2.o)
+                                        0x484 (size before relaxing)
+
+.debug_ranges   0x0000000000000000      0x548
+ .debug_ranges  0x0000000000000000       0x20 ../../../../SoC/ns_core0/Common/Source/GCC/intexc_ns_core0.S.o
+ .debug_ranges  0x0000000000000020      0x3d0 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ .debug_ranges  0x00000000000003f0      0x158 /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/rv32imafdc/ilp32d/libgcc.a(trunctfdf2.o)
+
+.debug_loc      0x0000000000000000     0x19aa
+ .debug_loc     0x0000000000000000     0x103d /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ .debug_loc     0x000000000000103d      0x96d /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/rv32imafdc/ilp32d/libgcc.a(trunctfdf2.o)
+
+.debug_frame    0x0000000000000000      0x660
+ .debug_frame   0x0000000000000000      0x624 /tmp/dhrystone.elf.4nSkDu.ltrans0.ltrans.o
+ .debug_frame   0x0000000000000624       0x3c /home/share/tools/nucleisys/gcc/2023.5.22/bin/../lib/gcc/riscv-nuclei-elf/10.2.0/rv32imafdc/ilp32d/libgcc.a(trunctfdf2.o)

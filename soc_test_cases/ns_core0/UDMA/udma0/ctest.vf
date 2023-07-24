@@ -1,0 +1,15 @@
+$PROJ_SRC_ROOT/soc_verif/udma/ctests/M2m/main.c
+
+$PROJ_SRC_ROOT/soc_verif/udma/ctests/M2m_burst/main.c
+
+$PROJ_SRC_ROOT/soc_verif/udma/ctests/M2m_int/main.c
+
+$PROJ_SRC_ROOT/soc_verif/udma/ctests/M2m_repeat_mode/main.c
+
+$PROJ_SRC_ROOT/soc_verif/udma/ctests/M2m_continue_mode/main.c
+
+$PROJ_SRC_ROOT/soc_verif/udma/ctests/M2m_fixed_addr/main.c
+
+$PROJ_SRC_ROOT/soc_verif/udma/ctests/M2m_src_c_dst_f/main.c
+
+$PROJ_SRC_ROOT/soc_verif/udma/ctests/M2m_src_f_dst_c/main.c

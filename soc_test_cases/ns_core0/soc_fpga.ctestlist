@@ -1,0 +1,10 @@
+helloworld
+coremark
+dhrystone
+jtag_dbg_2line
+jtag_dbg_4line
+sram_cpu_mode_test
+big_sram_internal_test
+full_addr_scan
+tb_sram_scan
+sram_dma_mode_test

@@ -1,0 +1,2 @@
++TEST_LOOPBACK=sdio0_emmc_connect
++BLOCKSIZE=113

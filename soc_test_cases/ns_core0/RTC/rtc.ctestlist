@@ -1,0 +1,6 @@
+RTC_rtc0_reg_test
+RTC_rtc0_alarm_int
+RTC_rtc0_overwrite_int
+RTC_rtc0_second_int
+RTC_rtc0_counter_get
+RTC_rtc0_div_get

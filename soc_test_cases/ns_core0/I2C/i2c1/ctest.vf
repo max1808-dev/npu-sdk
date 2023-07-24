@@ -1,0 +1,12 @@
+
+$PROJ_SRC_ROOT/soc_verif/i2c/ctests/I2C_24LC04B/main.c
+$PROJ_SRC_ROOT/soc_verif/i2c/ctests/I2C_24LC04B/main.simargs
+$PROJ_SRC_ROOT/soc_verif/i2c/ctests/I2C_24LC04B/README.TXT
+
+$PROJ_SRC_ROOT/soc_verif/i2c/ctests/I2C_AT24C02/main.c
+$PROJ_SRC_ROOT/soc_verif/i2c/ctests/I2C_AT24C02/main.simargs
+$PROJ_SRC_ROOT/soc_verif/i2c/ctests/I2C_AT24C02/README.TXT
+
+$PROJ_SRC_ROOT/soc_verif/i2c/ctests/I2C_eeprom_padma/main.c
+$PROJ_SRC_ROOT/soc_verif/i2c/ctests/I2C_eeprom_padma/main.simargs
+$PROJ_SRC_ROOT/soc_verif/i2c/ctests/I2C_eeprom_padma/README.TXT
