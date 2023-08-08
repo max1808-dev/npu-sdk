@@ -28,7 +28,8 @@ ENTRY( _start )
 MEMORY
 {
   ilm (rxa!w) : ORIGIN = 0x08000000, LENGTH = 1M
-  ram (wxa!r) : ORIGIN = 0x09000000, LENGTH = 1M
+  ram (wxa!r) : ORIGIN = 0x08100000, LENGTH = 1M
+  sram  (wxa!r) : ORIGIN = 0x30000000, LENGTH = 1M
 }
 
 REGION_ALIAS("ROM", ilm)
@@ -49,6 +50,11 @@ SECTIONS
     KEEP (*(SORT_NONE(.init)))
     . = ALIGN(4);
   } >ROM AT>ROM
+
+  .pic_data_array  :
+  {
+    . = ALIGN(2);
+  } >sram AT>sram
 
   .text           :
   {

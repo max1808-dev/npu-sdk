@@ -986,24 +986,28 @@ typedef struct {
   * @{
   */
 /* Peripheral and SRAM base address */
-#define QSPI_FLASH_BASE                           (0x20000000UL)     /*!< (FLASH     ) Base Address */
-#define ONCHIP_ILM_BASE                       (0x08000000UL)          /*!< (ILM       ) Base Address */
+#define QSPI_FLASH_BASE                       (0x20000000UL)     /*!< (FLASH     ) Base Address */
+#define ONCHIP_ILM_BASE                       (0x08000000UL)     /*!< (ILM       ) Base Address */
 #define ONCHIP_ILM_SIZE                       (0x100000)
-#define ONCHIP_DLM_BASE                       (0x09000000UL)          /*!< (DLM       ) Base Address */
+#define ONCHIP_DLM_BASE                       (0x08100000UL)     /*!< (DLM       ) Base Address */
 #define ONCHIP_DLM_SIZE                       (0x100000)
 
 /* Peripheral memory map */
 
 #define MISC_CTL_BASE                             (0x18100000UL)
-#define UDMA0_BASE                                (0x10020000UL)
-#define USART0_BASE                               (0x11010000UL)
+#define CORE0_SLV_LM_BASE                         (0x8000000UL) 
+// #define UDMA0_BASE                                (0x10020000UL)
+// #define USART0_BASE                               (0x11010000UL)
+#define UDMA0_BASE                                (0x10100000UL)
+#define USART0_BASE                               (0x10120000UL)
 #define I2C0_BASE                                 (0x11020000UL)
 #define I2C1_BASE                                 (0x11022000UL)
 #define QSPI_XIP0_BASE                            (0x11040000UL)
 #define QSPI1_BASE                                (0x11050000UL)
 #define QSPI2_BASE                                (0x11052000UL)
 #define ADVANCED_TIMER0_BASE                      (0x11060000UL)
-#define RTC0_BASE                                 (0x18130000UL)
+#define RTC0_BASE                                 (0x110d0000UL)
+// #define RTC0_BASE                                 (0x18130000UL)
 #define LGPIO0_BASE                               (0x11090000UL)
 #define SDIO0_BASE                                (0x10030000UL)
 #define SDIO0_DMA_BASE                            (0x10031000UL)
