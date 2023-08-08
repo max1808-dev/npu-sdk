@@ -2,11 +2,12 @@
 #include "nuclei_sdk_hal.h"
 
 #define WIDTH_IN_BYTE   1
-#define TEST_LENGTH     16
+#define TEST_LENGTH     64
 #define TEST_ADDR_RANGE TEST_LENGTH*WIDTH_IN_BYTE
 /* model: 16MB*2 16bits union to 32bit width, Memory Data Width is 8bit, the max avaliable address range is 16MB */
-#define MID_MEM_BASE    (8 * 1024 * 1024 - TEST_ADDR_RANGE)
-#define LAST_MEM_BASE   (16 * 1024 * 1024 - TEST_ADDR_RANGE)  
+/* SDRAM childcard v2.1: 32MB*4 8bits union to 32bit width, Memory Data Width is 8bit, the max avaliable address range is 32MB*/
+#define MID_MEM_BASE    (16 * 1024 * 1024 - TEST_ADDR_RANGE)
+#define LAST_MEM_BASE   (32 * 1024 * 1024 - TEST_ADDR_RANGE)  
 
 #define SDRAM_REFRESH_PERIOD_ROW_MAX    (64000 / 4096 * 1000)   
 #define SYS_CLK                         10                      
@@ -218,7 +219,8 @@ int main(void)
 
     /* gmc SDRAM initial */
     GMC_SDRAM_InitTypeDef sdram_init_t;
-    sdram_init_t.ColumnBitsNumber     = GMC_SDCR0_NC_9BITS;            /*the address bit width of col configured with SDRAM is 9bit*/
+    /* model configure 9bits */
+    sdram_init_t.ColumnBitsNumber     = GMC_SDCR0_NC_10BITS;            /*the address bit width of col configured with SDRAM is 10bit*/
     sdram_init_t.RowBitsNumber        = GMC_SDCR0_NR_13BITS;              /*the address bit width of row configured with SDRAM is 13bit*/    
     sdram_init_t.MemoryDataWidth      = GMC_SDCR0_MWID_8BITS;              /*Configure the data bit width of SDRAM to be 8bit*/
     sdram_init_t.InternalBankNumber   = GMC_SDCR0_NB_4_INTERNAL_BANKS;            /*all four banks are enabled*/

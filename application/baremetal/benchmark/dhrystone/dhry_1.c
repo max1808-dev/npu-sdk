@@ -305,8 +305,7 @@ int main(void)
     printf("%ld \n", User_Cycle);
     printf("       So the DMIPS/MHz can be calculated by: \n");
     printf("       1000000/(User_Cycle/Number_Of_Runs)/1757 = %2.6f DMIPS/MHz\n", DMIPS_MHZ);
-
-      simulation_pass();    printf("\n");
+    printf("\n");
 
     uint32_t dhry_dmips = (uint32_t)(DMIPS_MHZ * 1000);
     char *pstr = dec2str(dhry_dmips);

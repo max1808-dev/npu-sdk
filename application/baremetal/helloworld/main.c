@@ -113,6 +113,6 @@ int main(void)
         printf("%d: Hello World From Nuclei RISC-V Processor!\r\n", i);
     }
 
-
-      simulation_pass();}
+    return 0;
+}
 

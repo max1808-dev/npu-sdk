@@ -1,0 +1,26 @@
+../../../../SoC/evalsoc/Common/Source/Stubs/newlib/read.c.o: \
+ ../../../../SoC/evalsoc/Common/Source/Stubs/newlib/read.c \
+ ../../../../SoC/evalsoc/Board/nuclei_fpga_eval/Include/nuclei_sdk_hal.h \
+ ../../../../SoC/evalsoc/Board/nuclei_fpga_eval/Include/board_nuclei_fpga_eval.h \
+ ../../../../SoC/evalsoc/Common/Include/nuclei_sdk_soc.h \
+ ../../../../SoC/evalsoc/Common/Include/evalsoc.h \
+ ../../../../NMSIS/Core/Include/nmsis_core.h \
+ ../../../../NMSIS/Core/Include/nmsis_version.h \
+ ../../../../NMSIS/Core/Include/nmsis_compiler.h \
+ ../../../../NMSIS/Core/Include/nmsis_gcc.h \
+ ../../../../NMSIS/Core/Include/riscv_encoding.h \
+ ../../../../NMSIS/Core/Include/riscv_bits.h \
+ ../../../../NMSIS/Core/Include/core_feature_base.h \
+ ../../../../NMSIS/Core/Include/core_feature_fpu.h \
+ ../../../../NMSIS/Core/Include/core_feature_dsp.h \
+ ../../../../NMSIS/Core/Include/core_feature_vector.h \
+ ../../../../NMSIS/Core/Include/core_feature_bitmanip.h \
+ ../../../../NMSIS/Core/Include/core_feature_pmp.h \
+ ../../../../NMSIS/Core/Include/core_compatiable.h \
+ ../../../../NMSIS/Core/Include/core_feature_spmp.h \
+ ../../../../NMSIS/Core/Include/core_feature_cache.h \
+ ../../../../NMSIS/Core/Include/core_feature_cidu.h \
+ ../../../../NMSIS/Core/Include/core_feature_eclic.h \
+ ../../../../NMSIS/Core/Include/core_feature_timer.h \
+ ../../../../SoC/evalsoc/Common/Include/system_evalsoc.h \
+ ../../../../SoC/evalsoc/Common/Include/evalsoc_uart.h

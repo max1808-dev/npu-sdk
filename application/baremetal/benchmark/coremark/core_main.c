@@ -410,8 +410,7 @@ MAIN_RETURN_TYPE main(int argc, char* argv[])
     ee_printf(" (*) Assume the core running at 1 MHz\n");
     ee_printf("     So the CoreMark/MHz can be calculated by: \n");
     ee_printf("     (Iterations*1000000/total_ticks) = %2.6f CoreMark/MHz\n", coremark_dmips);
-
-      simulation_pass();    ee_printf("\n");
+    ee_printf("\n");
 #endif
 
     uint32_t cmk_dmips = (uint32_t)(coremark_dmips * 1000);
