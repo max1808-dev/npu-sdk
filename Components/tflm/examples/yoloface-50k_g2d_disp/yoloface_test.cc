@@ -148,9 +148,8 @@ int main(int argc, char* argv[]) {
                                    G2D0_IRQHandler);
     LCD_Init(ONE_LAYER);
     DISP_ProgramLineEvent(&DISP_Handler, HEIGHT);          // set line interrupt
-    Clear_Layer();
     g2d_config(FORE_SRC_FORM, BACK_SRC_FORM, DES_FORM);
-    G2D_BlendingStart(&hg2d,(uint32_t )(image_data_tmp),(uint32_t )(g2d_subtitle_data),(uint32_t )(framebufferaddr),WIDTH,HEIGHT);
+    // G2D_BlendingStart(&hg2d,(uint32_t )(image_data_tmp),(uint32_t )(g2d_subtitle_data),(uint32_t )(framebufferaddr),WIDTH,HEIGHT);
   // Get image from provider.
   if (kTfLiteOk != GetImage(H, W, C, input->data.int8)) {
     MicroPrintf("Image capture failed.");
@@ -246,11 +245,16 @@ int main(int argc, char* argv[]) {
     // Apply scaling and print bounding boxes
     for (int i = 0; i < sizeof(boxes) / sizeof(boxes[0]); i += 5) {
         if (boxes[i + 4] > conf_thres) {
+          // __disable_irq();
+          // __HAL_G2D_DISABLE(&hg2d);
+          // __HAL_DISP_DISABLE(&DISP_Handler);
           apply_scale(&boxes[i], w_scale, h_scale);
           printf("Detected bounding box: \r\n");
           printf("x_min: %d, y_min: %d, x_max: %d, y_max: %d, prediction = %0.2f\r\n",
                  (int32_t)boxes[i], (int32_t)boxes[i + 1], (int32_t)boxes[i + 2], (int32_t)boxes[i + 3], boxes[i + 4]);
-          Draw_Rectangle((uint16_t)boxes[i + 1], (uint16_t)boxes[i], (uint16_t)boxes[i + 2], (uint16_t)boxes[i + 2], RED, 0);
+          Draw_Rectangle((uint16_t)boxes[i + 1], (uint16_t)boxes[i], (uint16_t)boxes[i + 3], (uint16_t)boxes[i + 2], RED, 0);
+          G2D_BlendingStart(&hg2d,(uint32_t )(image_data_tmp),(uint32_t )(g2d_subtitle_data),(uint32_t )(framebufferaddr),WIDTH,HEIGHT);
+          break;
         }
     }
   return kTfLiteOk;

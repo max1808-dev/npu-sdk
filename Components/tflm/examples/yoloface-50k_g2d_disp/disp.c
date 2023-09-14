@@ -4,7 +4,7 @@
 #include "image_provider.h"
 
 DISP_HandleTypeDef  DISP_Handler;         //DISP句柄
-uint8_t framebufferaddr[REAL_SHOW_BUFFER_RGB565] __attribute__((section(".pic_data_array")));
+uint8_t framebufferaddr[REAL_SHOW_BUFFER_RGB888];
 
 void DISP0_IRQHandler(void) 
 {
@@ -83,7 +83,7 @@ void LCD_Init(uint32_t layernum)
         pLayerCfg.PixelFormat = LCD_LAYER2_PIXFORMAT;
         pLayerCfg.Alpha = 100;
         pLayerCfg.FBStartAddress = framebufferaddr1;
-        DISP_Layer1WindowConfig(&DISP_Handler,&pLayerCfg,TWO_LAYER);
+        DISP_Layer1WindowConfig(&DISP_Handler,&pLayerCfgs);
     }
     */
 }

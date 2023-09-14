@@ -1,7 +1,13 @@
 #ifndef _DISP_H
 #define _DISP_H
 
+#ifdef __cplusplus
 #include "ns_disp.h"
+extern "C" {
+#else
+#include "ns_disp.h"
+#endif
+
 
 #define RGB565_INPUT_FRAME    0
 #define RGB888_INPUT_FRAME    1
@@ -12,7 +18,7 @@
 #define AL44_INPUT_FRAME      6
 #define AL88_INPUT_FRAME      7
 
-#define INPUT_FRAME    RGB565_INPUT_FRAME
+#define INPUT_FRAME    RGB888_INPUT_FRAME
 #define FRAME_ALL_SCALE       0
 
 //LCD DISP重要参数集
@@ -32,12 +38,14 @@ typedef struct
     uint16_t height;		//LCD高度
     uint32_t pixsize;		//每个像素所占字节数
 }_disp_dev;
-
-#define DISP_SRAM_BASE   (0x1f440000UL)  
+ 
 #define LAYER1_SRAM      DISP0_RAM_BASE  
 #define LAYER2_SRAM      (DISP_SRAM_BASE + 0x400)
-#define INNER_SRAM       (0X10440000)
 
+//用户修改配置部分:
+
+//定义颜色像素格式
+#if (INPUT_FRAME == RGB565_INPUT_FRAME)
 //画笔颜色
 #define WHITE         	 0xFFFF
 #define BLACK         	 0x0000
@@ -53,13 +61,9 @@ typedef struct
 #define BROWN 			 0XBC40 //棕色
 #define BRRED 			 0XFC07 //棕红色
 #define GRAY  			 0X8430 //灰色
-
-//用户修改配置部分:
-
-//定义颜色像素格式
-#if (INPUT_FRAME == RGB565_INPUT_FRAME)
 #define LCD_LAYER1_PIXFORMAT        DISP_L0PFCR_PF_RGB565
 #elif (INPUT_FRAME == RGB888_INPUT_FRAME)
+#define RED           	 0xFF0000
 #define LCD_LAYER1_PIXFORMAT        DISP_L0PFCR_PF_RGB888
 #elif (INPUT_FRAME == ARGB4444_INPUT_FRAME)
 #define LCD_LAYER1_PIXFORMAT        DISP_L0PFCR_PF_ARGB4444
@@ -105,10 +109,14 @@ typedef struct
 
 // extern _disp_dev lcddisp;		            //管理LCD DISP参数
 extern DISP_HandleTypeDef DISP_Handler;
-extern uint8_t framebufferaddr[REAL_SHOW_BUFFER_RGB565] __attribute__((section(".pic_data_array")));
+extern uint8_t framebufferaddr[REAL_SHOW_BUFFER_RGB888];
 
 
 extern void LCD_Init(uint32_t layernum);
 extern void DISP0_IRQHandler(void);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif
