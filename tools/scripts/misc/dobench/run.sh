@@ -7,7 +7,7 @@
 SIMU_OPTS=${SIMU_OPTS-"SIMULATION=1 SIMU=xlspike"}
 RUNTARGET=${RUNTARGET-xlspike}
 DATALOC=${DATALOC:-dlm}
-SOC=${SOC:-demosoc}
+SOC=${SOC:-evalsoc}
 
 SCRIPTDIR=$(dirname $(readlink -f $BASH_SOURCE))
 SCRIPTDIR=$(readlink -f $SCRIPTDIR)
@@ -54,7 +54,7 @@ function runbench_for_allcores {
     pushd $NSDK_ROOT
     echo "Run benchmark on different CORE"
     local runlogdir=$logdir/barebench
-    for core in n200 n300 n600 n900 nx600 nx900
+    for core in n200 n300 n600 n900 nx600 nx900 ux1000
     do
         echo "Build for CORE: $core"
         local appcfg=${DOBENCH_CONFLOC}/app.json
@@ -72,7 +72,7 @@ function rundhry_for_allcores {
     pushd $NSDK_ROOT
     echo "Run for dhrystone different modes"
     local runlogdir=$logdir/dhrystone
-    for core in n200 n300 n600 n900 nx600 nx900
+    for core in n200 n300 n600 n900 nx600 nx900 ux1000
     do
         for dhrymode in ground inline best
         do
@@ -91,6 +91,8 @@ function rundhry_for_allcores {
 
 function run_for_allmodes {
     local logdir=${1:-$LOGDIR}
+    local gldownload=$DOWNLOAD
+
     echo "Generate for all run modes"
     for runmode in "" lm icdlm dcilm cache bus clm
     do
@@ -99,19 +101,43 @@ function run_for_allmodes {
         if [ "x$RUNMODE" == "x" ] ; then
             runmode=default
         fi
+        if [ "x$gldownload" != "x" ] ; then
+            export DOWNLOAD=$gldownload
+            echo "Using global DOWNLOAD=$DOWNLOAD"
+        fi
+        # for runmode=cache, need to run on sram area
+        if [ "x$RUNMODE" == "xcache" ] ; then
+            export DOWNLOAD=sram
+            echo "Override DOWNLOAD=$DOWNLOAD for cache run mode"
+        fi
         runbench_for_allcores $logdir/$runmode
         rundhry_for_allcores $logdir/$runmode
-        unset RUNMODE
+        unset RUNMODE DOWNLOAD
     done
 }
 
 function run_for_one {
     echo "Generate only for run mode=$RUNMODE"
     export RUNMODE=$RUNMODE
-    local logdir=${1:-$LOGDIR}
-    runbench_for_allcores $logdir/$RUNMODE
-    rundhry_for_allcores $logdir/$RUNMODE
+    local gldownload=$DOWNLOAD
 
+    # for runmode=cache, need to run on sram area
+    if [ "x$gldownload" != "x" ] ; then
+        export DOWNLOAD=$gldownload
+        echo "Using global DOWNLOAD=$DOWNLOAD"
+    fi
+    if [ "x$RUNMODE" == "xcache" ] ; then
+        export DOWNLOAD=sram
+        echo "Override DOWNLOAD=$DOWNLOAD for cache run mode"
+    fi
+    runmode=$RUNMODE
+    if [ "x$RUNMODE" == "x" ] ; then
+        runmode=default
+    fi
+    local logdir=${1:-$LOGDIR}
+    runbench_for_allcores $logdir
+    rundhry_for_allcores $logdir
+    unset RUNMODE DOWNLOAD
 }
 
 function prebench {

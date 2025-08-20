@@ -15,14 +15,18 @@
   * See the License for the specific language governing permissions and
   * limitations under the License.
   */
-
 #include <stdio.h>
 #include <string.h>
 #include "ns_sdk_hal.h"
 
 #define  sFLASH_ID              0XEF7019    
-#ifndef QSPI_FLASH_BASE
-#define QSPI_FLASH_BASE 0x20000000
+
+#ifndef QSPI_XIP0_MEM_BASE
+#ifdef QSPI_XIP0_FRTDEC_XIP_BASE
+#define QSPI_XIP0_MEM_BASE QSPI_XIP0_FRTDEC_XIP_BASE
+#else
+#define QSPI_XIP0_MEM_BASE QSPI_FLASH_BASE
+#endif
 #endif
 
 /* flash operation cmd instruction */
@@ -57,8 +61,9 @@
 #define SPI_CS_ON  (QSPI_XIP_CSModeConfig(QSPI_XIP0, QSPI_XIP_CSMODE_MODE_HOLD))
 #define SPI_CS_OFF (QSPI_XIP_CSModeConfig(QSPI_XIP0, QSPI_XIP_CSMODE_MODE_OFF))
 
-uint8_t write[256] = {0};
-uint8_t read[256] = {0};
+#define PAGESIZE 256
+uint8_t write[PAGESIZE] = {0};
+uint8_t read[PAGESIZE] = {0};
 /**
   * \brief configure the SPI peripheral
   */
@@ -159,7 +164,7 @@ void SPI_PageWrite(uint8_t cmd, uint8_t* buf, uint32_t addr)
     SPI_WriteByte(addr >> 16);
     SPI_WriteByte(addr >> 8);
     SPI_WriteByte(addr);
-    for (int i = 0; i < 256; i++) {
+    for (int i = 0; i < PAGESIZE; i++) {
         SPI_WriteByte(buf[i]);
     }
     SPI_CS_OFF;
@@ -182,109 +187,87 @@ void SPI_PageRead(uint8_t cmd, uint8_t* buf, uint32_t addr)
     if (FLASH_FastReadQuad == cmd) {
         QSPI_XIP0->FMT = value | QSPI_XIP_FMT_PROTO_QUAD;
     }
-    for (int i = 0; i < 256; i++) {
+    for (int i = 0; i < PAGESIZE; i++) {
         buf[i] = SPI_ReadByte();
     }
     SPI_CS_OFF;
 }
 
-void SPI_XIPTx(uint32_t cmd_code, uint32_t proto)
+void Xip_RxTimingConfig(uint32_t cmd_code, uint32_t data_proto)
 {
-    QSPI_XIP_WriteStruct write_struct = {0};
-    write_struct.WCMD_CODE = cmd_code;
-    write_struct.WPAD_CNT = 0;
-    write_struct.PAD_CNT_H = 0;
-    write_struct.DDR_EN = 0;
-    write_struct.MODE_PROTO = 0;
-    write_struct.MODE_CODE = 0;
-    write_struct.MODE_CNT = 0;
-    write_struct.XIPRX.DATA_PROTO = proto;
-    write_struct.XIPRX.ADDR_PROTO = 0;
-    write_struct.XIPRX.CMD_PROTO = 0;
-    write_struct.XIPRX.ADDR_LEN = 0;
-    write_struct.XIPRX.ENDINA = 0;
-    write_struct.XIPRX.CMD_EN = 1;
-    write_struct.XIPRX.ADDR_LEN = 3;
-    write_struct.XIPRX.CMD_CODE = 3;
-    QSPI_XIP_WRConfig(QSPI_XIP0, &write_struct);
-    QSPI_XIP_Enable(QSPI_XIP0, ENABLE);
-    QSPI_XIP0->FCTRL |= QSPI_XIP_FCTRL_FLASHW_ENABLE;
-}
+    QSPI_XIP_TimingTypedef xip_timing;
+    xip_timing.QSPI_XIP_FFMT_u.reg_ffmt = 0;
+    xip_timing.QSPI_XIP_FFMT1_u.reg_ffmt1 = 0;
 
-void SPI_XIPRx(uint32_t cmd_code, uint32_t proto)
-{
-    QSPI_XIP_ReadStruct read_struct = {0};
-    
-    read_struct.PAD_CODE = 0x00;
-    read_struct.CMD_CODE = cmd_code;
-    read_struct.DATA_PROTO = proto;
-    read_struct.ADDR_PROTO = 0;
-    read_struct.CMD_PROTO = 0;
-    read_struct.PAD_CNT = 8;
-    read_struct.ADDR_LEN = 3;
-    read_struct.ENDINA = 0;
-    read_struct.CMD_EN = 1;
+    xip_timing.QSPI_XIP_FFMT_u.bit_ffmt.spi_cmd_en = ENABLE;
+    xip_timing.QSPI_XIP_FFMT_u.bit_ffmt.spi_endina_f = QSPI_XIP_ENDIAN_MSB;
+    xip_timing.QSPI_XIP_FFMT_u.bit_ffmt.spi_addr_len = QSPI_XIP_3BYTE_MODE;
+    xip_timing.QSPI_XIP_FFMT_u.bit_ffmt.spi_cmd_proto = QSPI_XIP_SINGLE_LINE;
+    xip_timing.QSPI_XIP_FFMT_u.bit_ffmt.spi_addr_proto = QSPI_XIP_SINGLE_LINE;
+    xip_timing.QSPI_XIP_FFMT_u.bit_ffmt.spi_data_proto = data_proto;
+    xip_timing.QSPI_XIP_FFMT_u.bit_ffmt.spi_cmd_code = cmd_code;
+    xip_timing.QSPI_XIP_FFMT_u.bit_ffmt.spi_pad_code = 0x00;
+    xip_timing.QSPI_XIP_FFMT_u.bit_ffmt.spi_pad_cnt = 8;
 
-    QSPI_XIP_RDConfig(QSPI_XIP0, &read_struct);
-    QSPI_XIP_Enable(QSPI_XIP0, ENABLE);
+    QSPI_XIP_TimingConfig(QSPI_XIP0, &xip_timing);
 }
 
 void print_data(uint8_t* data)
 {
     for (int i = 0; i < 16; i++) {
-        printf("%#x ", data[i]);
+        printf("0x%x ", data[i]);
     }
-    printf("\n");
+    printf("\r\n");
 }
 
 /* spi xip read-write flash via normal mode */
 void spi_normal_mode_test(void){
-    for (int i = 0; i < 256; i++) {
+    for (int i = 0; i < PAGESIZE; i++) {
         write[i] = i;
     }
 
     SPI_Erase(FLASH_SectorErase, 0x0);
     SPI_PageWrite(FLASH_PageProgram, write, 0x0);
     SPI_PageRead(FLASH_FastReadData, read, 0x0);
-    if (0 == memcmp(write, read, 256)) {
+    if (0 == memcmp(write, read, PAGESIZE)) {
         printf("1 line data cmp pass\n");
     } else {
         printf("1 line data cmp error\n");
         simulation_fail();
-        printf("write\n");
+        printf("write : ");
         print_data(write);
-        printf("read\n");
+        printf("read  : ");
         print_data(read);
         while (1) {}
     }
 
-    memset(read, 0x00, 256);
+    memset(read, 0x00, PAGESIZE);
 
     SPI_PageRead(FLASH_FastReadDual, read, 0x0);
-    if (0 == memcmp(write, read, 256)) {
+    if (0 == memcmp(write, read, PAGESIZE)) {
         printf("2 line data cmp pass\n");
     } else {
         printf("2 line data cmp error\n");
         simulation_fail();
-        printf("write\n");
+        printf("write : ");
         print_data(write);
-        printf("read\n");
+        printf("read  : ");
         print_data(read);
         while (1) {}
     }
 
-    memset(read, 0x00, 256);
+    memset(read, 0x00, PAGESIZE);
     SPI_Quad();
     QSPI_XIP0->FORCE &= ~(QSPI_XIP_FORCE_EN | QSPI_XIP_FORCE_WP);
     SPI_PageRead(FLASH_FastReadQuad, read, 0x0);
-    if (0 == memcmp(write, read, 256)) {
+    if (0 == memcmp(write, read, PAGESIZE)) {
         printf("4 line data cmp pass\n");
     } else {
         printf("4 line data cmp error\n");
         simulation_fail();
-        printf("write\n");
+        printf("write : ");
         print_data(write);
-        printf("read\n");
+        printf("read  : ");
         print_data(read);
         while (1) {}
     }
@@ -292,49 +275,34 @@ void spi_normal_mode_test(void){
 
 /* spi xip read-write flash via xip mode */
 void spi_xip_mode_test(void){
-    for (int i = 0; i < 4; i++) {
-        write[i] = 0x55 + i;
-    }
-    
-    QSPI_XIP_Enable(QSPI_XIP0, DISABLE);
-    memset(read, 0x00, 4);
-    QSPI_XIP0->FORCE = 3;
-    SPI_Erase(FLASH_SectorErase, 0x0);
-    SPI_WriteEnable();
-    
-    SPI_XIPTx(FLASH_PageProgram, 0);
-    
-    memcpy((void*)QSPI_FLASH_BASE, write, 4);
-
-    QSPI_XIP_Enable(QSPI_XIP0, DISABLE);
-    SPI_Wip();
-
-    SPI_XIPRx(FLASH_FastReadData, 0);
-    memcpy(read, (void*)QSPI_FLASH_BASE, 4);
-    if (0 == memcmp(write, read, 4)) {
+    Xip_RxTimingConfig(FLASH_FastReadData, QSPI_XIP_SINGLE_LINE);
+    QSPI_XIP_Enable(QSPI_XIP0, ENABLE);
+    memcpy(read, (void*)QSPI_XIP0_MEM_BASE, PAGESIZE);
+    if (0 == memcmp(write, read, PAGESIZE)) {
         printf("1 line XIP read data cmp pass\n");
     } else {
         printf("1 line XIP read data cmp error\n");
         simulation_fail();
-        printf("write\n");
+        printf("write : ");
         print_data(write);
-        printf("read\n");
+        printf("read  : ");
         print_data(read);
         while (1) {}
     }
 
-    memset(read, 0x00, 4);
+    memset(read, 0x00, PAGESIZE);
     QSPI_XIP0->FORCE = 3;
-    SPI_XIPRx(FLASH_FastReadDual, 1);
-    memcpy(read, (void*)QSPI_FLASH_BASE, 4);
-    if (0 == memcmp(write, read, 4)) {
+    Xip_RxTimingConfig(FLASH_FastReadDual, QSPI_XIP_DUAL_LINE);
+    QSPI_XIP_Enable(QSPI_XIP0, ENABLE);
+    memcpy(read, (void*)QSPI_XIP0_MEM_BASE, PAGESIZE);
+    if (0 == memcmp(write, read, PAGESIZE)) {
         printf("2 line XIP read data cmp pass\n");
     } else {
         printf("2 line XIP read data cmp error\n");
         simulation_fail();
-        printf("write\n");
+        printf("write : ");
         print_data(write);
-        printf("read\n");
+        printf("read  : ");
         print_data(read);
         while (1) {}
     }
@@ -343,18 +311,19 @@ void spi_xip_mode_test(void){
     QSPI_XIP_Enable(QSPI_XIP0, DISABLE);
     SPI_Quad();
     QSPI_XIP0->FORCE &= ~(QSPI_XIP_FORCE_EN | QSPI_XIP_FORCE_WP);
-    memset(read, 0x00, 0);
+    memset(read, 0x00, PAGESIZE);
 
-    SPI_XIPRx(FLASH_FastReadQuad, 2);
-    memcpy(read, (void*)QSPI_FLASH_BASE, 0);
-    if (0 == memcmp(write, read, 0)) {
+    Xip_RxTimingConfig(FLASH_FastReadQuad, QSPI_XIP_QUAD_LINE);
+    QSPI_XIP_Enable(QSPI_XIP0, ENABLE);
+    memcpy(read, (void*)QSPI_XIP0_MEM_BASE, PAGESIZE);
+    if (0 == memcmp(write, read, PAGESIZE)) {
         printf("4 line XIP read data cmp pass\n");
     } else {
         printf("4 line XIP read data cmp error\n");
         simulation_fail();
-        printf("write\n");
+        printf("write : ");
         print_data(write);
-        printf("read\n");
+        printf("read  : ");
         print_data(read);
         while (1) {}
     }
@@ -362,10 +331,13 @@ void spi_xip_mode_test(void){
     QSPI_XIP_Enable(QSPI_XIP0, DISABLE);
 }
 
-int main(void)
+void main(void)
 {
 #ifdef MISC_HAS_QSPI_XIP0_HAS_CLK
     qspi_xip0_clk_en(ENABLE);
+#endif
+#ifdef MISC_HAS_QSPI_XIP0_CLK_DIV
+    qspi_xip0_clk_div(0);
 #endif
 #ifdef MISC_HAS_QSPI_XIP0_RST
     qspi_xip0_set_rst(DISABLE);
@@ -379,9 +351,9 @@ int main(void)
     SPI_Init();
     SPI_ReadJEDEC();
 
-    spi_xip_mode_test();
-
     spi_normal_mode_test();
+
+    spi_xip_mode_test();
 
     SPI_Init();
     simulation_pass();

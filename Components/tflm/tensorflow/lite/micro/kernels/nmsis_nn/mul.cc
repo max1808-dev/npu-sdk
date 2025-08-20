@@ -25,7 +25,7 @@ limitations under the License.
 #include "tensorflow/lite/micro/kernels/mul.h"
 #include "tensorflow/lite/micro/memory_helpers.h"
 #include "tensorflow/lite/micro/micro_log.h"
-
+#include <iostream>
 namespace tflite {
 namespace {
 
@@ -46,50 +46,118 @@ void EvalQuantized(TfLiteContext* context, TfLiteNode* node,
   bool need_broadcast = reference_ops::ProcessBroadcastShapes(
       tflite::micro::GetTensorShape(input1),
       tflite::micro::GetTensorShape(input2), &op_params);
+  if (input1->type == kTfLiteInt8) {
+    int32_t broadcast_flag = 0; // no broadcast
+    RuntimeShape shape0 = tflite::micro::GetTensorShape(input1);
+    RuntimeShape shape1 = tflite::micro::GetTensorShape(input2);
+    const int dims_count = 4; // [n, h, w, c]
 
-  if (need_broadcast) {
-    if (input1->type == kTfLiteInt8) {
-      reference_integer_ops::BroadcastMul4DSlow(
-          op_params, tflite::micro::GetTensorShape(input1),
-          tflite::micro::GetTensorData<int8_t>(input1),
-          tflite::micro::GetTensorShape(input2),
-          tflite::micro::GetTensorData<int8_t>(input2),
-          tflite::micro::GetTensorShape(output),
-          tflite::micro::GetTensorData<int8_t>(output));
-    } else if (input1->type == kTfLiteInt16) {
-      reference_integer_ops::BroadcastMul4DSlow(
-          op_params, tflite::micro::GetTensorShape(input1),
-          tflite::micro::GetTensorData<int16_t>(input1),
-          tflite::micro::GetTensorShape(input2),
-          tflite::micro::GetTensorData<int16_t>(input2),
-          tflite::micro::GetTensorShape(output),
-          tflite::micro::GetTensorData<int16_t>(output));
+    RuntimeShape scalar_shape(dims_count, 1);
+
+    auto extended_shape0 = RuntimeShape::ExtendedShape(dims_count, shape0);
+    auto extended_shape1 = RuntimeShape::ExtendedShape(dims_count, shape1);
+    if (need_broadcast) {
+
+      if (extended_shape0.Dims(3) == extended_shape1.Dims(3)) {
+        broadcast_flag = 1; // broadcast ch
+        if (extended_shape0.Dims(2) == extended_shape1.Dims(2)) {
+          broadcast_flag = 2; // broadcast w_ch
+        } else {
+          if (extended_shape0.Dims(1) == extended_shape1.Dims(1)) {
+            broadcast_flag = 3; // broadcast h_ch
+          }
+        }
+      }
+
+      if (tflite::micro::GetTensorShape(input2).FlatSize() == 1) {
+        broadcast_flag = 4; // broadcast fix_data
+      }
+
+      if (op_params.broadcast_category ==
+            BroadcastableOpCategory::kFirstInputBroadcastsFast) {
+        broadcast_flag = -1;
+      }
     }
+  
+    std::array<int32_t, 5> input1_dims;
+    for (int i = 0; i < 4; i++) {
+      input1_dims[i] = extended_shape0.Dims(i);
+    }
+    std::array<int32_t, 5> input2_dims;
+    for (int i = 0; i < 4; i++) {
+      input2_dims[i] = extended_shape1.Dims(i);
+  }
 
-  } else {
-    if (input1->type == kTfLiteInt8) {
-      riscv_elementwise_mul_s8(
-          tflite::micro::GetTensorData<int8_t>(input1),
-          tflite::micro::GetTensorData<int8_t>(input2), op_params.input1_offset,
-          op_params.input2_offset, tflite::micro::GetTensorData<int8_t>(output),
-          op_params.output_offset, op_params.output_multiplier,
-          op_params.output_shift, op_params.quantized_activation_min,
-          op_params.quantized_activation_max,
-          MatchingElementsSize(tflite::micro::GetTensorShape(input1),
-                               tflite::micro::GetTensorShape(input2),
-                               tflite::micro::GetTensorShape(output)));
-    } else if (input1->type == kTfLiteInt16) {
-      riscv_elementwise_mul_s16(
-          tflite::micro::GetTensorData<int16_t>(input1),
-          tflite::micro::GetTensorData<int16_t>(input2),
-          op_params.input1_offset, op_params.input2_offset,
-          tflite::micro::GetTensorData<int16_t>(output),
-          op_params.output_offset, op_params.output_multiplier,
-          op_params.output_shift, op_params.quantized_activation_min,
-          op_params.quantized_activation_max,
-          MatchingElementsSize(tflite::micro::GetTensorShape(input1),
-                               tflite::micro::GetTensorShape(input2),
-                               tflite::micro::GetTensorShape(output)));
+    if (0) {
+        reference_integer_ops::BroadcastMul4DSlow(
+            op_params, tflite::micro::GetTensorShape(input1),
+            tflite::micro::GetTensorData<int8_t>(input1),
+            tflite::micro::GetTensorShape(input2),
+            tflite::micro::GetTensorData<int8_t>(input2),
+            tflite::micro::GetTensorShape(output),
+            tflite::micro::GetTensorData<int8_t>(output));
+    } else {
+    riscv_elementwise_mul_s8(
+        tflite::micro::GetTensorData<int8_t>(input1),
+        tflite::micro::GetTensorData<int8_t>(input2), op_params.input1_offset,
+        op_params.input2_offset, tflite::micro::GetTensorData<int8_t>(output),
+        op_params.output_offset, op_params.output_multiplier,
+        op_params.output_shift, op_params.quantized_activation_min,
+        op_params.quantized_activation_max,
+        extended_shape0.DimensionsCount(),
+        reinterpret_cast<const int32_t*>(input1_dims.data()),
+        reinterpret_cast<const int32_t*>(input2_dims.data()),
+        broadcast_flag);
+    }
+  }
+
+  if (input1->type == kTfLiteInt16) {
+    if (need_broadcast) {
+      if (input1->type == kTfLiteInt8) {
+        reference_integer_ops::BroadcastMul4DSlow(
+            op_params, tflite::micro::GetTensorShape(input1),
+            tflite::micro::GetTensorData<int8_t>(input1),
+            tflite::micro::GetTensorShape(input2),
+            tflite::micro::GetTensorData<int8_t>(input2),
+            tflite::micro::GetTensorShape(output),
+            tflite::micro::GetTensorData<int8_t>(output));
+      } else if (input1->type == kTfLiteInt16) {
+        reference_integer_ops::BroadcastMul4DSlow(
+            op_params, tflite::micro::GetTensorShape(input1),
+            tflite::micro::GetTensorData<int16_t>(input1),
+            tflite::micro::GetTensorShape(input2),
+            tflite::micro::GetTensorData<int16_t>(input2),
+            tflite::micro::GetTensorShape(output),
+            tflite::micro::GetTensorData<int16_t>(output));
+      }
+
+    } else {
+      if (input1->type == kTfLiteInt8) {
+        #if 0
+        riscv_elementwise_mul_s8(
+            tflite::micro::GetTensorData<int8_t>(input1),
+            tflite::micro::GetTensorData<int8_t>(input2), op_params.input1_offset,
+            op_params.input2_offset, tflite::micro::GetTensorData<int8_t>(output),
+            op_params.output_offset, op_params.output_multiplier,
+            op_params.output_shift, op_params.quantized_activation_min,
+            op_params.quantized_activation_max,
+            MatchingElementsSize(tflite::micro::GetTensorShape(input1),
+                                tflite::micro::GetTensorShape(input2),
+                                tflite::micro::GetTensorShape(output)));
+        #endif
+      } else if (input1->type == kTfLiteInt16) {
+        riscv_elementwise_mul_s16(
+            tflite::micro::GetTensorData<int16_t>(input1),
+            tflite::micro::GetTensorData<int16_t>(input2),
+            op_params.input1_offset, op_params.input2_offset,
+            tflite::micro::GetTensorData<int16_t>(output),
+            op_params.output_offset, op_params.output_multiplier,
+            op_params.output_shift, op_params.quantized_activation_min,
+            op_params.quantized_activation_max,
+            MatchingElementsSize(tflite::micro::GetTensorShape(input1),
+                                tflite::micro::GetTensorShape(input2),
+                                tflite::micro::GetTensorShape(output)));
+      }
     }
   }
 }
@@ -169,15 +237,15 @@ TfLiteStatus EvalInt16(TfLiteContext* context, TfLiteNode* node) {
   return kTfLiteOk;
 }
 
-TfLiteRegistration_V1 Register_MUL() {
+TFLMRegistration Register_MUL() {
   return tflite::micro::RegisterOp(MulInit, MulPrepare, Eval);
 }
 
-TfLiteRegistration_V1 Register_MUL_INT8() {
+TFLMRegistration Register_MUL_INT8() {
   return tflite::micro::RegisterOp(MulInit, MulPrepare, EvalInt8);
 }
 
-TfLiteRegistration_V1 Register_MUL_INT16() {
+TFLMRegistration Register_MUL_INT16() {
   return tflite::micro::RegisterOp(MulInit, MulPrepare, EvalInt16);
 }
 

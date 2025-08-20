@@ -2,7 +2,7 @@
 name: app-nsdk_helloworld
 owner: nuclei
 version:
-description: Helloworld
+description: Simple Helloworld Demo
 type: app
 keywords:
   - baremetal
@@ -19,7 +19,7 @@ dependencies:
 ## Package Configurations
 configuration:
   app_commonflags:
-    value: -O2
+    value: -O0
     type: text
     description: Application Compile Flags
 
@@ -39,16 +39,6 @@ codemanage:
 
 ## Build Configuration
 buildconfig:
-  - type: gcc
+  - type: common
     common_flags: # flags need to be combined together across all packages
       - flags: ${app_commonflags}
-    ldflags:
-    cflags:
-    asmflags:
-    cxxflags:
-    prebuild_steps: # could be override by app/bsp type
-      command:
-      description:
-    postbuild_steps: # could be override by app/bsp type
-      command:
-      description:

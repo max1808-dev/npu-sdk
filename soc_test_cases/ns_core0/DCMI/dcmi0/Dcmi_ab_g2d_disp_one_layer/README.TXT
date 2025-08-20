@@ -7,7 +7,7 @@ Function description:
     This demo shows the function of using model to generate source data as DCMI input, then output RGB565 data by A/B channel as 
 G2D input, after DISP receiving the G2D output without pixel convertion as input, finally, DISP output without pixel convertion.
 Test result:
-    if DCMI & G2D output data stored in SRAM is same as the golden data, then print pass, if not print fail.
+    if DCMI & G2D output data are same as the golden data, then print pass, if not print fail.
 IO connection information:
     for ku060 FPGA board
     pad_disp0_disp_hs:

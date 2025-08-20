@@ -2,7 +2,7 @@
 name: app-nsdk_demo_dsp
 owner: nuclei
 version:
-description: RISC-V DSP Demo
+description: Nuclei NMSIS DSP Library Demo
 type: app
 keywords:
   - baremetal
@@ -38,20 +38,13 @@ codemanage:
     - path: ["./"]
   libdirs:
   ldlibs:
+    # only link with math library when using newlib library
+    # no need for libncrt library
     - libs: ["m"]
+      condition: $( startswith(${stdclib}, "newlib") )
 
 ## Build Configuration
 buildconfig:
-  - type: gcc
+  - type: common
     common_flags: # flags need to be combined together across all packages
       - flags: ${app_commonflags}
-    ldflags:
-    cflags:
-    asmflags:
-    cxxflags:
-    prebuild_steps: # could be override by app/bsp type
-      command:
-      description:
-    postbuild_steps: # could be override by app/bsp type
-      command:
-      description:

@@ -26,6 +26,11 @@
 
 #include "riscv_encoding.h"
 
+/* If BOOT_HARTID is not defined, default value is 0 */
+#ifndef BOOT_HARTID
+    .equ BOOT_HARTID,    0
+#endif
+
 .macro DECLARE_INT_HANDLER  INT_HDL_NAME
 #if defined(__riscv_xlen) && (__riscv_xlen == 32)
     .word \INT_HDL_NAME
@@ -34,14 +39,11 @@
 #endif
 .endm
 
-    /*
-     * Put the interrupt vectors in this section
-     */
-
-    .section .vtable
+    .section .text.vtable
 
     .weak  eclic_msip_handler
     .weak  eclic_mtip_handler
+    .weak  eclic_inter_core_int_handler
 
     .weak  INTER_CORE_IRQHandler
     .weak  UDMA0_IRQHandler
@@ -49,21 +51,20 @@
     .weak  I2C0_IRQHandler
     .weak  I2C1_IRQHandler
     .weak  QSPI_XIP0_IRQHandler
-    .weak  QSPI1_IRQHandler
-    .weak  QSPI2_IRQHandler
-    .weak  ADVANCED_TIMER0_IRQHandler
     .weak  RTC0_IRQHandler
-    .weak  LGPIO0_IRQHandler
-    .weak  SDIO0_IRQHandler
-    .weak  SDIO0_DMA_IRQHandler
-    .weak  SAI0_SAI0_A_INTR_IRQHandler
-    .weak  SAI0_SAI0_B_INTR_IRQHandler
+    .weak  SDIO0_SDIO_IRQ_IRQHandler
+    .weak  SDIO0_UDMA_IRQ_IRQHandler
     .weak  DISP0_IRQHandler
     .weak  DCMI0_IRQHandler
     .weak  G2D0_IRQHandler
+    .weak  SAI0_SAI0_A_INTR_IRQHandler
+    .weak  SAI0_SAI0_B_INTR_IRQHandler
+    .weak  NACC0_IRQHandler
 
     .globl vector_base
     .type vector_base, @object
+    .option push
+    .option norelax
 vector_base:
 #ifndef VECTOR_TABLE_REMAPPED
     j _start                                                /* 0: Reserved, Jump to _start when reset for vector table not remapped cases.*/
@@ -90,7 +91,7 @@ vector_base:
     DECLARE_INT_HANDLER     default_intexc_handler          /* 14: Reserved */
     DECLARE_INT_HANDLER     default_intexc_handler          /* 15: Reserved */
 
-    DECLARE_INT_HANDLER     default_intexc_handler          /* 16: Reserved */
+    DECLARE_INT_HANDLER     eclic_inter_core_int_handler    /* 16: Reserved */
     DECLARE_INT_HANDLER     default_intexc_handler          /* 17: Reserved */
     DECLARE_INT_HANDLER     default_intexc_handler          /* 18: Reserved */
     
@@ -100,18 +101,17 @@ vector_base:
     DECLARE_INT_HANDLER     I2C0_IRQHandler             /* 22: Interrupt 22 */
     DECLARE_INT_HANDLER     I2C1_IRQHandler             /* 23: Interrupt 23 */
     DECLARE_INT_HANDLER     QSPI_XIP0_IRQHandler             /* 24: Interrupt 24 */
-    DECLARE_INT_HANDLER     QSPI1_IRQHandler             /* 25: Interrupt 25 */
-    DECLARE_INT_HANDLER     QSPI2_IRQHandler             /* 26: Interrupt 26 */
-    DECLARE_INT_HANDLER     ADVANCED_TIMER0_IRQHandler             /* 27: Interrupt 27 */
-    DECLARE_INT_HANDLER     RTC0_IRQHandler             /* 28: Interrupt 28 */
-    DECLARE_INT_HANDLER     LGPIO0_IRQHandler             /* 29: Interrupt 29 */
-    DECLARE_INT_HANDLER     SDIO0_IRQHandler             /* 30: Interrupt 30 */
-    DECLARE_INT_HANDLER     SDIO0_DMA_IRQHandler             /* 31: Interrupt 31 */
-    DECLARE_INT_HANDLER     SAI0_SAI0_A_INTR_IRQHandler             /* 32: Interrupt 32 */
-    DECLARE_INT_HANDLER     SAI0_SAI0_B_INTR_IRQHandler             /* 33: Interrupt 33 */
-    DECLARE_INT_HANDLER     DISP0_IRQHandler             /* 34: Interrupt 34 */
-    DECLARE_INT_HANDLER     DCMI0_IRQHandler             /* 35: Interrupt 35 */
-    DECLARE_INT_HANDLER     G2D0_IRQHandler             /* 36: Interrupt 36 */
+    DECLARE_INT_HANDLER     RTC0_IRQHandler             /* 25: Interrupt 25 */
+    DECLARE_INT_HANDLER     SDIO0_SDIO_IRQ_IRQHandler             /* 26: Interrupt 26 */
+    DECLARE_INT_HANDLER     SDIO0_UDMA_IRQ_IRQHandler             /* 27: Interrupt 27 */
+    DECLARE_INT_HANDLER     DISP0_IRQHandler             /* 28: Interrupt 28 */
+    DECLARE_INT_HANDLER     DCMI0_IRQHandler             /* 29: Interrupt 29 */
+    DECLARE_INT_HANDLER     G2D0_IRQHandler             /* 30: Interrupt 30 */
+    DECLARE_INT_HANDLER     SAI0_SAI0_A_INTR_IRQHandler             /* 31: Interrupt 31 */
+    DECLARE_INT_HANDLER     SAI0_SAI0_B_INTR_IRQHandler             /* 32: Interrupt 32 */
+    DECLARE_INT_HANDLER     NACC0_IRQHandler             /* 33: Interrupt 33 */
+    DECLARE_INT_HANDLER     default_intexc_handler          /* 35: Reserved */
+    DECLARE_INT_HANDLER     default_intexc_handler          /* 36: Reserved */
     DECLARE_INT_HANDLER     default_intexc_handler          /* 37: Reserved */
     DECLARE_INT_HANDLER     default_intexc_handler          /* 38: Reserved */
     DECLARE_INT_HANDLER     default_intexc_handler          /* 39: Reserved */
@@ -203,6 +203,25 @@ vector_base:
     DECLARE_INT_HANDLER     default_intexc_handler          /* 125: Reserved */
     DECLARE_INT_HANDLER     default_intexc_handler          /* 126: Reserved */
     DECLARE_INT_HANDLER     default_intexc_handler          /* 127: Reserved */
+    DECLARE_INT_HANDLER     default_intexc_handler          /* 128: Reserved */
+    DECLARE_INT_HANDLER     default_intexc_handler          /* 129: Reserved */
+    DECLARE_INT_HANDLER     default_intexc_handler          /* 130: Reserved */
+    DECLARE_INT_HANDLER     default_intexc_handler          /* 131: Reserved */
+    DECLARE_INT_HANDLER     default_intexc_handler          /* 132: Reserved */
+    DECLARE_INT_HANDLER     default_intexc_handler          /* 133: Reserved */
+    DECLARE_INT_HANDLER     default_intexc_handler          /* 134: Reserved */
+    DECLARE_INT_HANDLER     default_intexc_handler          /* 135: Reserved */
+    DECLARE_INT_HANDLER     default_intexc_handler          /* 136: Reserved */
+    DECLARE_INT_HANDLER     default_intexc_handler          /* 137: Reserved */
+    DECLARE_INT_HANDLER     default_intexc_handler          /* 138: Reserved */
+    DECLARE_INT_HANDLER     default_intexc_handler          /* 139: Reserved */
+    DECLARE_INT_HANDLER     default_intexc_handler          /* 140: Reserved */
+    DECLARE_INT_HANDLER     default_intexc_handler          /* 141: Reserved */
+    DECLARE_INT_HANDLER     default_intexc_handler          /* 142: Reserved */
+    DECLARE_INT_HANDLER     default_intexc_handler          /* 143: Reserved */
+    DECLARE_INT_HANDLER     default_intexc_handler          /* 144: Reserved */
+    DECLARE_INT_HANDLER     default_intexc_handler          /* 145: Reserved */
+    DECLARE_INT_HANDLER     default_intexc_handler          /* 146: Reserved */
     .section .init
 
     .globl _start
@@ -216,29 +235,38 @@ _start:
     /* Disable Global Interrupt */
     csrc CSR_MSTATUS, MSTATUS_MIE
 
-    /* Initialize GP and Stack Pointer SP */
+    /* Initialize GP and TP and jump table base when zcmt enabled */
     .option push
     .option norelax
     la gp, __global_pointer$
     la tp, __tls_base
+#if defined(__riscv_zcmt)
+    la t0, __jvt_base$
+    csrw CSR_JVT, t0
+#endif
     .option pop
 
+#if defined(SMP_CPU_CNT) && (SMP_CPU_CNT > 1)
     /* Set correct sp for each cpu
      * each stack size is __STACK_SIZE
      * defined in linker script */
-    la t0, _sp
-    la t1, __STACK_SIZE
+    lui t0, %hi(__STACK_SIZE)
+    addi t0, t0, %lo(__STACK_SIZE)
     la sp, _sp
-#if defined(SMP_CPU_CNT) && SMP_CPU_CNT>1 
     csrr a0, CSR_MHARTID
+    andi a0, a0, 0xFF
     li a1, 0
 1:
-    beq a0, a1, 1f
-    sub sp, sp, t1
+    beq a0, a1, 2f
+    sub sp, sp, t0
     addi a1, a1, 1
     j 1b
-1:
+2:
+#else
+    /* Set correct sp for current cpu */
+    la sp, _sp
 #endif
+
     /*
      * Set the the NMI base mnvec to share
      * with mtvec by setting CSR_MMISC_CTL
@@ -246,8 +274,14 @@ _start:
      */
     li t0, MMISC_CTL_NMI_CAUSE_FFF
     csrs CSR_MMISC_CTL, t0
-    li t0, MMISC_CTL_BPU
+
+    /*
+     * Enable Zc feature when compiled zcmp & zcmt
+     */
+#if defined(__riscv_zcmp) || defined(__riscv_zcmt)
+    li t0, MMISC_CTL_ZC
     csrs CSR_MMISC_CTL, t0
+#endif
 
     /*
      * Intialize ECLIC vector interrupt
@@ -282,34 +316,44 @@ _start:
     csrs CSR_MTVEC, 0x3
     /* ===== Startup Stage 2 ===== */
 
+    /* Enable FPU and Vector Unit if f/d/v exist in march */
 #if defined(__riscv_flen) && __riscv_flen > 0
-    /* Enable FPU */
+    /* Enable FPU, and set state to initial */
     li t0, MSTATUS_FS
+    csrc mstatus, t0
+    li t0, MSTATUS_FS_INITIAL
     csrs mstatus, t0
-    csrw fcsr, x0
+#endif
+
+#if defined(__riscv_vector)
+    /* Enable Vector, and set state to initial */
+    li t0, MSTATUS_VS
+    csrc mstatus, t0
+    li t0, MSTATUS_VS_INITIAL
+    csrs mstatus, t0
 #endif
 
     /* Enable mcycle and minstret counter */
     csrci CSR_MCOUNTINHIBIT, 0x5
 
+#if defined(SMP_CPU_CNT) && (SMP_CPU_CNT > 1)
     csrr a0, CSR_MHARTID
-    /* TODO: make boot hard id configurable */
-#if defined(SMP_CPU_CNT) && SMP_CPU_CNT>1
-    li a1, 0
+    li a1, BOOT_HARTID
     bne a0, a1, __skip_init
 #endif
 
 __init_common:
     /* ===== Startup Stage 3 ===== */
     /*
-     * Load code section from FLASH to ILM
-     * when code LMA is different with VMA
+     * Load text section from CODE ROM to CODE RAM
+     * when text LMA is different with VMA
      */
-    la a0, _ilm_lma
-    la a1, _ilm
-    /* If the ILM phy-address same as the logic-address, then quit */
+    la a0, _text_lma
+    la a1, _text
+    /* If text LMA and VMA are equal
+     * then no need to copy text section */
     beq a0, a1, 2f
-    la a2, _eilm
+    la a2, _etext
     bgeu a1, a2, 2f
 
 1:
@@ -354,10 +398,13 @@ _start_premain:
      */
     call SystemInit
 
-    /* Call global constructors */
-    la a0, __libc_fini_array
-    call atexit
-    /* Call C/C++ constructor start up code */
+    /*
+     * Call C/C++ constructor start up code,
+     * __libc_fini is defined in linker script,
+     * so register_fini function will be called
+     * and will run atexit (__libc_fini_array)
+     * to do previous call atexit function
+     */
     call __libc_init_array
 
 __skip_init:
@@ -384,19 +431,35 @@ __skip_init:
     csrc CSR_MTVEC, t0
     csrs CSR_MTVEC, 0x3
 
+    /* BPU cold bringup need time, so enable BPU before enter to main */
+    li t0, MMISC_CTL_BPU
+    csrs CSR_MMISC_CTL, t0
+
     /* ===== Call SMP Main Function  ===== */
     /* argc = argv = 0 */
     li a0, 0
     li a1, 0
+#if defined(SMP_CPU_CNT) && (SMP_CPU_CNT > 1)
 /* The weak implementation of smp_main is in this file */
     call smp_main
+#else
+#ifdef RTOS_RTTHREAD
+    
+    call entry
+#else
+    call main
+#endif
+#endif
     /* do post-main steps after main
      * this function will be called by each cpu */
     call _postmain_fini
 
+__amp_wait:
 1:
+    wfi
     j 1b
 
+#if defined(SMP_CPU_CNT) && (SMP_CPU_CNT > 1)
 /*
  * You can re-implement smp_main function in your code
  * to do smp boot process and handle multi harts
@@ -406,14 +469,10 @@ __skip_init:
 smp_main:
     addi sp, sp, -2*REGBYTES
     STORE ra, 0*REGBYTES(sp)
-#if defined(SMP_CPU_CNT) && SMP_CPU_CNT>1
     /* only boot hart goto main, other harts do wfi */
-    csrr t0, mhartid
-    li t1, 0
+    csrr t0, CSR_MHARTID
+    li t1, BOOT_HARTID
     beq t0, t1, 2f
-#else
-    j 2f
-#endif 
 1:
     wfi
     j 1b
@@ -427,6 +486,7 @@ smp_main:
     LOAD ra, 0*REGBYTES(sp)
     addi sp, sp, 2*REGBYTES
     ret
+#endif
 
 /* Early boot exception entry before main */
 .align 6

@@ -1,9 +1,9 @@
 #include "disp.h"
 
-DISP_HandleTypeDef  DISP_Handler;
-DISP_LayerCfgTypeDef pLayerCfg;
-_disp_dev lcddisp;
-uint32_t *framebufferaddr;
+DISP_HandleTypeDef  DISP_Handler = {0};
+DISP_LayerCfgTypeDef pLayerCfg = {0};
+_disp_dev lcddisp = {0};
+uint32_t framebufferaddr;
 void LCD_Init(uint32_t layernum)
 {
     lcddisp.pwidth = WIDTH;
@@ -15,7 +15,7 @@ void LCD_Init(uint32_t layernum)
     lcddisp.hfp = HFP;
     lcddisp.vfp = VFP;
 
-    /*disp basic configure*/
+    /* disp basic configure */
     DISP_Handler.Instance = DISP0;
     DISP_Handler.Init.HSPolarity = DISP_GCR_HSPOL_ACTIVE_LOW;
     DISP_Handler.Init.VSPolarity = DISP_GCR_VSPOL_ACTIVE_LOW;
@@ -44,13 +44,13 @@ void LCD_Init(uint32_t layernum)
     pLayerCfg.AlphaConfig = CONFIG_ALPHA;
     pLayerCfg.BlendingFactor1 = 4 << 8;
     pLayerCfg.BlendingFactor2 = 5;
-    pLayerCfg.FBStartAddress = ADDR32(framebufferaddr);
+    pLayerCfg.FBStartAddress = (uint32_t)(framebufferaddr);
     pLayerCfg.ImageWidth = lcddisp.pwidth;
     pLayerCfg.ImageHeight = lcddisp.pheight;
     pLayerCfg.Backcolor.Red = 0x3f;
     pLayerCfg.Backcolor.Green = 0x3f;
     pLayerCfg.Backcolor.Blue = 0x3f;
 
-    /*configure layer 1*/
+    /* configure layer 0 */
     DISP_Layer0WindowConfig(&DISP_Handler, &pLayerCfg);
 }

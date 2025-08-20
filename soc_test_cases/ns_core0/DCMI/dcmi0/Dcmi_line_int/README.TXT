@@ -5,7 +5,7 @@
 */
 Function description:
     This demo shows the function of transforming the input RGB565 data to RGB565, RGB888, Gray data and single R/G/B, 
-single Hist R/G/B channel data stored in external SRAM0, and enable line interrupt.
+single Hist R/G/B channel output, and enable line interrupt.
 Test result:
     use model to generate source data as DCMI input, then start DCMI transfer, if trigger the enabled line interrupt in transfering, then 
 print pass, or print fail.

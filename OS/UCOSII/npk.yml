@@ -2,7 +2,7 @@
 name: osp-nsdk_ucosii
 owner: nuclei
 version: 2.93.00
-description: UCOS/II
+description: UCOS/II Port Package for Nuclei SDK
 type: osp
 keywords:
   - rtos
@@ -22,12 +22,12 @@ configuration:
 codemanage:
   installdir: UCOSII
   copyfiles:
-    - path: ["source", "arch"]
+    - path: ["source", "arch/gcc", "arch/*.h", "arch/*.c"]
   incdirs:
     - path: ["source", "arch"]
 
 ## Build Configuration
 buildconfig:
-  - type: gcc
+  - type: common
     common_defines:
       - defines: RTOS_UCOSII

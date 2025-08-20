@@ -1,27 +1,30 @@
 // See LICENSE for license details.
 #include <stdio.h>
 #include "nuclei_sdk_soc.h"
+
+#if defined(__ECLIC_PRESENT) && (__ECLIC_PRESENT == 1)
+#else
+#error "This example require CPU ECLIC feature"
+#endif
+
+#if defined(__SYSTIMER_PRESENT) && (__SYSTIMER_PRESENT == 1)
+#else
+#error "This example require CPU System Timer feature"
+#endif
+
 /* Define the interrupt handler name same as vector table in case download mode is flashxip. */
 #define mtimer_irq_handler     eclic_mtip_handler
 #define mtimer_sw_irq_handler  eclic_msip_handler
 
-static uint32_t int0_cnt = 0;    /* msip timer interrupt test counter */
-static uint32_t int1_cnt = 0;    /* mtip timer interrupt test counter */
-unsigned int msip_trig_flag = 1; /* sw trigger mtimer sw interrupt flag */
+static volatile uint32_t int0_cnt = 0;    /* mtip timer interrupt test counter */
+static volatile uint32_t int1_cnt = 0;    /* msip timer interrupt test counter */
+volatile unsigned int msip_trig_flag = 1; /* sw trigger mtimer sw interrupt flag */
 
-void wait_mseconds(size_t n)
-{
-    uint64_t start_mtime, delta_mtime;
-
-    uint64_t tmp = SysTimer_GetLoadValue();
-    do {
-        start_mtime = SysTimer_GetLoadValue();
-    } while (start_mtime == tmp);
-
-    do {
-        delta_mtime = SysTimer_GetLoadValue() - start_mtime;
-    } while (delta_mtime < (n * (SOC_TIMER_FREQ / 1000)));
-}
+#ifdef CFG_SIMULATION
+#define LOOP_COUNT      2
+#else
+#define LOOP_COUNT      5
+#endif
 
 void mtimer_irq_handler(void)
 {
@@ -53,27 +56,27 @@ int main(void)
 
     returnCode = ECLIC_Register_IRQ(
                      SysTimer_IRQn, ECLIC_NON_VECTOR_INTERRUPT, ECLIC_LEVEL_TRIGGER, 1, 0,
-                     mtimer_irq_handler); /* register system timer interrupt */
+                     (void *)mtimer_irq_handler); /* register system timer interrupt */
 
     __enable_irq(); /* enable global interrupt */
 
     setup_timer(); /* initialize timer */
 
-    while (int0_cnt < 10);
+    while (int0_cnt < LOOP_COUNT);
     ECLIC_DisableIRQ(SysTimer_IRQn); /* Disable MTIP iterrupt */
 
     returnCode = ECLIC_Register_IRQ(
                      SysTimerSW_IRQn, ECLIC_NON_VECTOR_INTERRUPT,
                      ECLIC_POSTIVE_EDGE_TRIGGER, 2, 0,
-                     mtimer_sw_irq_handler); /* register system timer SW interrupt */
+                     (void *)mtimer_sw_irq_handler); /* register system timer SW interrupt */
 
     do {
         if (msip_trig_flag == 1) {
             msip_trig_flag = 0;
             SysTimer_SetSWIRQ(); /* trigger timer sw interrupt */
-            wait_mseconds(100);
+            delay_1ms(10);
         }
-    } while (int1_cnt < 10); /* check test end condition */
+    } while (int1_cnt < LOOP_COUNT); /* check test end condition */
 
     printf("MTimer msip and mtip interrupt test finish and pass\r\n");
 

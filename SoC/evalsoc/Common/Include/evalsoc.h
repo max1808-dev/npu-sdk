@@ -32,6 +32,9 @@
 extern "C" {
 #endif
 
+// NOTE: this cpufeature.h header file is introduced in Nuclei SDK 0.6.0
+#include "cpufeature.h"
+
 /** @addtogroup Nuclei
   * @{
   */
@@ -52,22 +55,16 @@ typedef enum {
     DOWNLOAD_MODE_FLASH = 1,            /*!< Flash download mode */
     DOWNLOAD_MODE_ILM = 2,              /*!< ilm download mode */
     DOWNLOAD_MODE_DDR = 3,              /*!< ddr download mode */
+    DOWNLOAD_MODE_SRAM = 4,             /*!< sram download mode */
+    DOWNLOAD_MODE_SRAMXIP = 5,          /*!< sramxip download mode */
     DOWNLOAD_MODE_MAX,
 } DownloadMode_Type;
 
-/** \brief CPU Internal Region Information */
-typedef struct IRegion_Info {
-    unsigned long iregion_base;         /*!< Internal region base address */
-    unsigned long eclic_base;           /*!< eclic base address */
-    unsigned long systimer_base;        /*!< system timer base address */
-    unsigned long smp_base;             /*!< smp base address */
-    unsigned long idu_base;             /*!< idu base address */
-} IRegion_Info_Type;
+// IRegion_Info_Type structure is removed in Nuclei SDK 0.6.0 release
 
 /* Simulation mode macros */
 #define SIMULATION_MODE_XLSPIKE   0     /*!< xlspike simulation mode */
 #define SIMULATION_MODE_QEMU      1     /*!< qemu simulation mode */
-
 
 /* =========================================================================================================================== */
 /* ================                                Interrupt Number Definition                                ================ */
@@ -83,13 +80,13 @@ typedef enum IRQn {
     /* =======================================  Nuclei Core Specific Interrupt Numbers  ======================================== */
 
     Reserved0_IRQn            =   0,              /*!<  Internal reserved */
-    Reserved1_IRQn            =   1,              /*!<  Internal reserved */
+    SysTimerSW_S_IRQn         =   1,              /*!<  System Timer supervisor mode SW interrupt triggered by ssip  */
     Reserved2_IRQn            =   2,              /*!<  Internal reserved */
-    SysTimerSW_IRQn           =   3,              /*!<  System Timer SW interrupt */
+    SysTimerSW_IRQn           =   3,              /*!<  System Timer machine mode SW interrupt triggered by msip */
     Reserved3_IRQn            =   4,              /*!<  Internal reserved */
-    Reserved4_IRQn            =   5,              /*!<  Internal reserved */
+    SysTimer_S_IRQn           =   5,              /*!<  System Timer supervisor mode interrupt triggered by stimecmp csr */
     Reserved5_IRQn            =   6,              /*!<  Internal reserved */
-    SysTimer_IRQn             =   7,              /*!<  System Timer Interrupt */
+    SysTimer_IRQn             =   7,              /*!<  System Timer machine mode interrupt triggered by mtimecmp */
     Reserved6_IRQn            =   8,              /*!<  Internal reserved */
     Reserved7_IRQn            =   9,              /*!<  Internal reserved */
     Reserved8_IRQn            =  10,              /*!<  Internal reserved */
@@ -151,20 +148,90 @@ typedef enum IRQn {
     SOC_INT61_IRQn           = 61,                /*!< Device Interrupt */
     SOC_INT62_IRQn           = 62,                /*!< Device Interrupt */
     SOC_INT63_IRQn           = 63,                /*!< Device Interrupt */
-    SOC_INT64_IRQn           = 64,                /*!< Device Interrupt */
-    SOC_INT65_IRQn           = 65,                /*!< Device Interrupt */
-    SOC_INT66_IRQn           = 66,                /*!< Device Interrupt */
-    SOC_INT67_IRQn           = 67,                /*!< Device Interrupt */
-    SOC_INT68_IRQn           = 68,                /*!< Device Interrupt */
+#if defined(CFG_IRQ_NUM)
+    SOC_INT_MAX              = CFG_IRQ_NUM + SOC_EXTERNAL_MAP_TO_ECLIC_IRQn_OFFSET,
+#else
     SOC_INT_MAX,
+#endif
+
+    PLIC_INT0_IRQn           = 0,
+    PLIC_INT1_IRQn           = 1,
+    PLIC_INT2_IRQn           = 2,
+    PLIC_INT3_IRQn           = 3,
+    PLIC_INT4_IRQn           = 4,
+    PLIC_INT5_IRQn           = 5,
+    PLIC_INT6_IRQn           = 6,
+    PLIC_INT7_IRQn           = 7,
+    PLIC_INT8_IRQn           = 8,
+    PLIC_INT9_IRQn           = 9,
+    PLIC_INT10_IRQn           = 10,
+    PLIC_INT11_IRQn           = 11,
+    PLIC_INT12_IRQn           = 12,
+    PLIC_INT13_IRQn           = 13,
+    PLIC_INT14_IRQn           = 14,
+    PLIC_INT15_IRQn           = 15,
+    PLIC_INT16_IRQn           = 16,
+    PLIC_INT17_IRQn           = 17,
+    PLIC_INT18_IRQn           = 18,
+    PLIC_INT19_IRQn           = 19,
+    PLIC_INT20_IRQn           = 20,
+    PLIC_INT21_IRQn           = 21,
+    PLIC_INT22_IRQn           = 22,
+    PLIC_INT23_IRQn           = 23,
+    PLIC_INT24_IRQn           = 24,
+    PLIC_INT25_IRQn           = 25,
+    PLIC_INT26_IRQn           = 26,
+    PLIC_INT27_IRQn           = 27,
+    PLIC_INT28_IRQn           = 28,
+    PLIC_INT29_IRQn           = 29,
+    PLIC_INT30_IRQn           = 30,
+    PLIC_INT31_IRQn           = 31,
+    PLIC_INT32_IRQn           = 32,
+    PLIC_INT33_IRQn           = 33,
+    PLIC_INT34_IRQn           = 34,
+    PLIC_INT35_IRQn           = 35,
+    PLIC_INT36_IRQn           = 36,
+    PLIC_INT37_IRQn           = 37,
+    PLIC_INT38_IRQn           = 38,
+    PLIC_INT39_IRQn           = 39,
+    PLIC_INT40_IRQn           = 40,
+    PLIC_INT41_IRQn           = 41,
+    PLIC_INT42_IRQn           = 42,
+    PLIC_INT43_IRQn           = 43,
+#if defined(CFG_IRQ_NUM)
+    PLIC_INIT_MAX             = CFG_IRQ_NUM + 1,
+#else
+    PLIC_INIT_MAX,
+#endif
 } IRQn_Type;
 
+#if defined(CFG_IRQ_NUM) && (CFG_IRQ_NUM > 38)
+#define IRQn_OFFSET             0
+#else
+#define IRQn_OFFSET             32
+#endif
+
+#ifdef CFG_HAS_CLIC
 /* UART0 Interrupt */
-#define UART0_IRQn                                 SOC_INT51_IRQn
+/* NOTE: Take care the external uart irq may not work, it require a correct evalsoc cpu configuration */
+/* NOTE: For latest 200/300 cpu, this UART0_IRQn maybe SOC_INT19_IRQn */
+/* Please check Interrupts of Eval_SoC section in Nuclei_Processor_Integration_Guide.pdf */
+#define UART0_IRQn                                 (SOC_INT51_IRQn - IRQn_OFFSET)
 /* QSPI Interrupt */
-#define QSPI0_IRQn                                 SOC_INT53_IRQn
-#define QSPI1_IRQn                                 SOC_INT54_IRQn
-#define QSPI2_IRQn                                 SOC_INT55_IRQn
+#define QSPI0_IRQn                                 (SOC_INT53_IRQn - IRQn_OFFSET)
+#define QSPI1_IRQn                                 (SOC_INT54_IRQn - IRQn_OFFSET)
+#define QSPI2_IRQn                                 (SOC_INT55_IRQn - IRQn_OFFSET)
+#else
+/* UART0 Interrupt */
+#define UART0_IRQn                                 (PLIC_INT33_IRQn - IRQn_OFFSET)
+/* QSPI Interrupt */
+#define QSPI0_IRQn                                 (PLIC_INT35_IRQn - IRQn_OFFSET)
+#define QSPI1_IRQn                                 (PLIC_INT36_IRQn - IRQn_OFFSET)
+#define QSPI2_IRQn                                 (PLIC_INT37_IRQn - IRQn_OFFSET)
+#endif
+
+#define PLIC_UART0_IRQn                            (PLIC_INT33_IRQn - IRQn_OFFSET)
+
 
 /* =========================================================================================================================== */
 /* ================                                  Exception Code Definition                                ================ */
@@ -186,46 +253,18 @@ typedef enum EXCn {
     InsPageFault_EXCn        =  12,              /*!<  Instruction page fault */
     LdPageFault_EXCn         =  13,              /*!<  Load page fault */
     StPageFault_EXCn         =  15,              /*!<  Store or AMO page fault */
+    StackOverflow_EXCn       =  24,              /*!<  Stack overflow fault */
+    StackUnderflow_EXCn      =  25,              /*!<  Stack underflow fault */
     NMI_EXCn                 =  0xfff,           /*!<  NMI interrupt */
 } EXCn_Type;
 
 /* =========================================================================================================================== */
 /* ================                           Processor and Core Peripheral Section                           ================ */
 /* =========================================================================================================================== */
+// NOTE: macros __NUCLEI_CORE_REV/__NUCLEI_N_REV/__NUCLEI_NX_REV are removed now
 
-/* ToDo: set the defines according your Device */
-/* ToDo: define the correct core revision */
-#if __riscv_xlen == 32
-
-#ifndef __NUCLEI_CORE_REV
-#define __NUCLEI_N_REV            0x0104    /*!< Core Revision r1p4 */
-#else
-#define __NUCLEI_N_REV            __NUCLEI_CORE_REV
-#endif
-
-#elif __riscv_xlen == 64
-
-#ifndef __NUCLEI_CORE_REV
-#define __NUCLEI_NX_REV           0x0100    /*!< Core Revision r1p0 */
-#else
-#define __NUCLEI_NX_REV           __NUCLEI_CORE_REV
-#endif
-
-#endif /* __riscv_xlen == 64 */
-
-extern volatile IRegion_Info_Type SystemIRegionInfo;
-
-/* ToDo: define the correct core features for the evalsoc */
-#define __ECLIC_PRESENT           1                     /*!< Set to 1 if ECLIC is present */
-#define __ECLIC_BASEADDR          SystemIRegionInfo.eclic_base          /*!< Set to ECLIC baseaddr of your device */
-
-//#define __ECLIC_INTCTLBITS        3                     /*!< Set to 1 - 8, the number of hardware bits are actually implemented in the clicintctl registers. */
-#define __ECLIC_INTNUM            51                    /*!< Set to 1 - 1024, total interrupt number of ECLIC Unit */
-#define __SYSTIMER_PRESENT        1                     /*!< Set to 1 if System Timer is present */
-#define __SYSTIMER_BASEADDR       SystemIRegionInfo.systimer_base          /*!< Set to SysTimer baseaddr of your device */
-
-#define __CIDU_PRESENT            0                     /*!< Set to 1 if CIDU is present */
-#define __CIDU_BASEADDR           SystemIRegionInfo.idu_base              /*!< Set to cidu baseaddr of your device */
+// NOTE: __FPU_PRESENT/__BITMANIP_PRESENT/__DSP_PRESENT/__VECTOR_PRESENT can be probed by compiler's -march= option
+// See https://gcc.gnu.org/onlinedocs/gcc/RISC-V-Options.html
 
 /*!< Set to 0, 1, or 2, 0 not present, 1 single floating point unit present, 2 double floating point unit present */
 #if !defined(__riscv_flen)
@@ -236,13 +275,6 @@ extern volatile IRegion_Info_Type SystemIRegionInfo;
 #define __FPU_PRESENT             2
 #endif
 
-/* __riscv_bitmanip/__riscv_dsp/__riscv_vector is introduced
- * in nuclei gcc 10.2 when b/p/v extension compiler option is selected.
- * For example:
- * -march=rv32imacb -mabi=ilp32 : __riscv_bitmanip macro will be defined
- * -march=rv32imacp -mabi=ilp32 : __riscv_dsp macro will be defined
- * -march=rv64imacv -mabi=lp64 : __riscv_vector macro will be defined
- */
 #if defined(__riscv_bitmanip)
 #define __BITMANIP_PRESENT        1                     /*!< Set to 1 if Bitmainpulation extension is present */
 #else
@@ -259,78 +291,265 @@ extern volatile IRegion_Info_Type SystemIRegionInfo;
 #define __VECTOR_PRESENT          0                     /*!< Set to 1 if Vector extension is present */
 #endif
 
-#define __PMP_PRESENT             1                     /*!< Set to 1 if PMP is present */
-#define __PMP_ENTRY_NUM           16                    /*!< Set to 8 or 16, the number of PMP entries */
 
-#define __SPMP_PRESENT            1                     /*!< Set to 1 if SPMP is present */
-#define __SPMP_ENTRY_NUM          16                    /*!< Set to 8 or 16, the number of SPMP entries */
+// CPU IREGION Private Peripherals Offset against IREGION base specified by mirgb_info CSR
+// These offset information can be found in selected cpu series databook's IREGION section.
+// mirgb_info CSR can be found in Nuclei RISC-V ISA Spec
+// You can also probe the cpu information using the general application/baremetal/cpuinfo case
+// You can find the offset macros(IREGION_*_OFS) in riscv_encoding.h via search IREGION Offsets
 
-#ifndef __TEE_PRESENT
-#define __TEE_PRESENT             0                     /*!< Set to 1 if TEE is present */
-#endif
+// NORMAL CPU Configuration: From Nuclei SDK 0.6.0, we recommend you to update the CPU configuration macros defined in cpufeature.h
+// Please don't modify the macros below directly
 
-#ifndef RUNMODE_CONTROL
-#define __ICACHE_PRESENT          1                     /*!< Set to 1 if I-Cache is present */
-#define __DCACHE_PRESENT          1                     /*!< Set to 1 if D-Cache is present */
-#define __CCM_PRESENT             0                     /*!< Set to 1 if Cache Control and Mantainence Unit is present */
-#else // RUNMODE_CONTROL is defined in SoC/evalsoc/runmode.mk, for internal usage not intend for widely usage
-#ifdef RUNMODE_IC_EN
-#define __ICACHE_PRESENT          RUNMODE_IC_EN         /*!< Set to 1 if I-Cache is present */
+// NOTE: We use macros defined in cpufeature.h
+// WARNING: Please dont modify macros directly below, you can change in cpufeature.h
+
+// CPU Series and Version Configuration
+// To set CPU REV and SERIES, just define CFG_CPU_VER/CFG_CPU_SERIES macros in cpufeature.h
+#define __NUCLEI_CPU_REV            CFG_CPU_VER           /*!< Nuclei CPU Core Revision, version X.Y.Z, this is for the CPU Core Version, you get from Nuclei, eg. N300 v3.10.1, it should be 0x030A01 */
+#define __NUCLEI_CPU_SERIES         CFG_CPU_SERIES        /*!< Nuclei CPU Series, such as 200/300/600/900, eg. 900 will be 0x0900 */
+
+// CPU IREGION Base Address
+// To set IREGION base, just define macro CFG_IREGION_BASE_ADDR in cpufeature.h
+#ifndef CFG_IREGION_BASE_ADDR
+// it is defined in system_evalsoc.c, you should not use this variable CpuIRegionBase
+// SystemIRegionInfo variable in previous release is removed, you should avoid to use it
+// you should use macro __IREGION_BASEADDR defined in evalsoc.h
+extern volatile unsigned long CpuIRegionBase;
+#define CPU_IREGION_BASE            CpuIRegionBase
 #else
-#define __ICACHE_PRESENT          0                     /*!< Set to 1 if I-Cache is present */
+#define CPU_IREGION_BASE            CFG_IREGION_BASE_ADDR
 #endif
-#ifdef RUNMODE_DC_EN
-#define __DCACHE_PRESENT          RUNMODE_DC_EN         /*!< Set to 1 if D-Cache is present */
+#define __IREGION_BASEADDR          (CPU_IREGION_BASE)
+#define __IINFO_BASEADDR            (__IREGION_BASEADDR + IREGION_IINFO_OFS)
+#define __IINFO_MPASIZE_OFS         0
+#define __IINFO_MPASIZE_ADDR        (__IINFO_BASEADDR + __IINFO_MPASIZE_OFS)
+
+// ECLIC Configuration
+// To enable ECLIC, just define macro CFG_HAS_CLIC/CFG_CLICINTCTLBITS/CFG_IRQ_NUM in cpufeature.h
+#ifdef CFG_HAS_CLIC
+#define __ECLIC_PRESENT             1
+#ifdef CFG_CLICINTCTLBITS
+#define __ECLIC_INTCTLBITS          CFG_CLICINTCTLBITS
+#endif
+#define __ECLIC_INTNUM              (CFG_IRQ_NUM + SOC_EXTERNAL_MAP_TO_ECLIC_IRQn_OFFSET)
 #else
-#define __DCACHE_PRESENT          0                     /*!< Set to 1 if D-Cache is present */
+#define __ECLIC_PRESENT             0
 #endif
-#ifdef RUNMODE_CCM_EN
-#define __CCM_PRESENT             RUNMODE_CCM_EN        /*!< Set to 1 if Cache Control and Mantainence Unit is present */
+#define __ECLIC_BASEADDR            (__IREGION_BASEADDR + IREGION_ECLIC_OFS)
+
+// PLIC Configuration
+// To enable PLIC, just define macro CFG_HAS_PLIC/CFG_IRQ_NUM in cpufeature.h
+#ifdef CFG_HAS_PLIC
+#define __PLIC_PRESENT              1
+#define __PLIC_INTNUM               (CFG_IRQ_NUM + 1)
 #else
-#define __CCM_PRESENT             0                     /*!< Set to 1 if Cache Control and Mantainence Unit is present */
+#define __PLIC_PRESENT              0
 #endif
+#define __PLIC_BASEADDR             (__IREGION_BASEADDR + IREGION_PLIC_OFS)
+
+// CPU System Timer Configuration
+// To enable CPU System Timer, just define macro CFG_TMR_PRIVATE in cpufeature.h
+#if defined(CFG_TMR_PRIVATE) || defined(CFG_TMR_BASE_ADDR)
+#define __SYSTIMER_PRESENT          1
+#else
+#define __SYSTIMER_PRESENT          0
+#endif
+#ifdef CFG_TMR_BASE_ADDR    // Maybe using timer out of cpu for evalsoc
+#define __SYSTIMER_BASEADDR         (CFG_TMR_BASE_ADDR)
+#else
+#define __SYSTIMER_BASEADDR         (__IREGION_BASEADDR + IREGION_TIMER_OFS)
+#endif
+#define __CLINT_TIMER_BASEADDR      (__SYSTIMER_BASEADDR + 0x1000)
+
+// CPU System Timer SSTC Configuration
+#if defined(CFG_HAS_ISA_SSTC)
+#define __SSTC_PRESENT              1
+#else
+#define __SSTC_PRESENT              0
 #endif
 
-/* TEE feature depends on PMP */
-#if defined(__TEE_PRESENT) && (__TEE_PRESENT == 1)
-#if !defined(__PMP_PRESENT) || (__PMP_PRESENT != 1)
-#error "__PMP_PRESENT must be defined as 1!"
-#endif /* !defined(__PMP_PRESENT) || (__PMP_PRESENT != 1) */
-#if !defined(__SPMP_PRESENT) || (__SPMP_PRESENT != 1)
-#error "__SPMP_PRESENT must be defined as 1!"
-#endif /* !defined(__SPMP_PRESENT) || (__SPMP_PRESENT != 1) */
-#endif /* defined(__TEE_PRESENT) && (__TEE_PRESENT == 1) */
+// CIDU Configuration
+// To enable CIDU, just define macro CFG_HAS_IDU in cpufeature.h
+#ifdef CFG_HAS_IDU
+#define __CIDU_PRESENT              1
+#else
+#define __CIDU_PRESENT              0
+#endif
+
+#define __CIDU_BASEADDR             (__IREGION_BASEADDR + IREGION_IDU_OFS)
+
+// SMP & CC Configuration
+// To enable SMP & CC, just define macro CFG_HAS_SMP in cpufeature.h
+#ifdef CFG_HAS_SMP
+#define __SMPCC_PRESENT             1
+#else
+#define __SMPCC_PRESENT             0
+#endif
+
+#define __SMPCC_BASEADDR            (__IREGION_BASEADDR + IREGION_SMP_OFS)
+
+// PMP Configuration
+// To enable PMP, just define macro CFG_HAS_PMP/__PMP_ENTRY_NUM in cpufeature.h
+#ifdef CFG_HAS_PMP
+#define __PMP_PRESENT               1
+#define __PMP_ENTRY_NUM             CFG_PMP_ENTRY_NUM
+#else
+#define __PMP_PRESENT               0
+#define __PMP_ENTRY_NUM             0
+#endif
+
+// TEE/sPMP Configuration
+// To enable TEE, just define macro CFG_HAS_TEE in cpufeature.h
+// TEE required PMP, please also make sure CFG_HAS_PMP defined
+#ifdef CFG_HAS_TEE
+#define __TEE_PRESENT               1
+#define __SPMP_PRESENT              1
+#define __SPMP_ENTRY_NUM            CFG_PMP_ENTRY_NUM
+#ifdef CFG_HAS_SMPU
+#define __SMPU_PRESENT              1
+#define __SMPU_ENTRY_NUM            __SPMP_ENTRY_NUM
+#endif
+#else
+#define __TEE_PRESENT               0
+#define __SPMP_PRESENT              0
+#define __SMPU_PRESENT              0
+#define __SPMP_ENTRY_NUM            0
+#endif
+
+// ICache Configuration
+// To enable ICACHE, just define macro CFG_HAS_ICACHE in cpufeature.h
+#ifdef CFG_HAS_ICACHE
+#define __ICACHE_PRESENT            1
+#else
+#define __ICACHE_PRESENT            0
+#endif
+
+// DCache Configuration
+// To enable DCACHE, just define macro CFG_HAS_DCACHE in cpufeature.h
+#ifdef CFG_HAS_DCACHE
+#define __DCACHE_PRESENT            1
+#else
+#define __DCACHE_PRESENT            0
+#endif
+
+// CCM Configuration
+// To enable CCM, just define macro CFG_HAS_IOCC in cpufeature.h
+#ifdef CFG_HAS_IOCC
+#define __CCM_PRESENT               1
+#else
+#define __CCM_PRESENT               0
+#endif
+
+// PMA Configuration
+// To enable PMA, just define macro CFG_HAS_PMA in cpufeature.h
+#ifdef CFG_HAS_PMA
+#define __PMA_PRESENT               1
+#define __PMA_CSR_NUM               CFG_PMA_CSR_NUM
+#define __PMA_SEC_CSR_NUM           CFG_PMA_SEC_CSR_NUM
+
+#ifdef CFG_HAS_PMA_MACRO
+#define __PMA_MACRO_PRESENT         1
+#else
+#define __PMA_MACRO_PRESENT         0
+#endif
+#else
+#define __PMA_PRESENT               0
+#define __PMA_MACRO_PRESENT         0
+#endif
+
+// HPM Configuration
+// To enable HPM, just define macro CFG_HAS_HPM in cpufeature.h
+#ifdef CFG_HAS_HPM
+#define __HPM_PRESENT               1
+#define __HPM_VER                   CFG_HPM_VER
+#endif
+
+// SMODE Configuration
+// To enable S-Mode, just define macro CFG_HAS_SMODE in cpufeature.h
+#ifdef CFG_HAS_SMODE
+#define __SMODE_PRESENT             1
+#endif
+
+// NICE Configuration
+// To enable NICE, just define macro CFG_HAS_NICE in cpufeature.h
+#ifdef CFG_HAS_NICE
+#define __NICE_PRESENT              1
+#else
+#define __NICE_PRESENT              0
+#endif
+
+// VNICE Configuration
+// To enable Vector NICE, just define macro CFG_HAS_VNICE in cpufeature.h
+#ifdef CFG_HAS_VNICE
+#define __VNICE_PRESENT             1
+#else
+#define __VNICE_PRESENT             0
+#endif
 
 #ifndef __INC_INTRINSIC_API
-#define __INC_INTRINSIC_API       0                     /*!< Set to 1 if intrinsic api header files need to be included */
+#define __INC_INTRINSIC_API         0                     /*!< Set to 1 if intrinsic api header files need to be included */
 #endif
 
-#define __Vendor_SysTickConfig    0                     /*!< Set to 1 if different SysTick Config is used */
-#define __Vendor_EXCEPTION        0                     /*!< Set to 1 if vendor exception hander is present */
+#define __Vendor_SysTickConfig      0                     /*!< Set to 1 if different SysTick Config is used */
+#define __Vendor_EXCEPTION          0                     /*!< Set to 1 if vendor exception hander is present */
 
-/** @} */ /* End of group Configuration_of_NMSIS */
+
+/*!< Set this timer hartid if you have only 1 hart in your cpu, and you know the timer hartid, just set it */
+//#define __SYSTIMER_HARTID           0
+
+
+#ifndef __HARTID_OFFSET
+/**
+ * If your hart index is different to your hartid, you must define this __HARTID_OFFSET macro.
+ * For example, if your cpu has 4 harts, and hartid start from 3, so the __HARTID_OFFSET should set to 3.
+ * Which means hartid 3-6 means hart index 0-3, this is useful for the timer software interrupt and timer interrupt trigger register location
+ */
+#define __HARTID_OFFSET             0
+#endif
 
 /* Define boot hart id */
 #ifndef BOOT_HARTID
-#define BOOT_HARTID               0                     /*!< Choosen boot hart id in current cluster when in soc system, need to align with the value defined in startup_<Device>.S, should start from 0, taken the mhartid bit 0-7 value */
+/**
+ * Choosen boot hart id in current cluster when in soc system, need to align with the value defined in startup_<Device>.S,
+ * should start from 0, taken the mhartid bit 0-7 value
+ */
+#define BOOT_HARTID                 0
+#endif
+
+/** @} */ /* End of group Configuration_of_NMSIS */
+
+// NOTE: Run Mode Control internally used Nuclei
+// RUNMODE_* macros are defined in SoC/evalsoc/runmode.mk, for internal usage not intend for widely usage
+#ifdef RUNMODE_IC_EN
+#undef __ICACHE_PRESENT
+#define __ICACHE_PRESENT            RUNMODE_IC_EN         /*!< Controlled by macro RUNMODE_IC_EN */
+#endif
+
+#ifdef RUNMODE_DC_EN
+#undef __DCACHE_PRESENT
+#define __DCACHE_PRESENT            RUNMODE_DC_EN         /*!< Controlled by macro RUNMODE_DC_EN */
+#endif
+
+#ifdef RUNMODE_CCM_EN
+#undef __CCM_PRESENT
+#define __CCM_PRESENT               RUNMODE_CCM_EN        /*!< Controlled by macro RUNMODE_CCM_EN */
 #endif
 
 #include <nmsis_core.h>                         /*!< Nuclei N/NX class processor and core peripherals */
-/* ToDo: include your system_evalsoc.h file
-         replace 'Device' with your device name */
-#include "system_evalsoc.h"                    /*!< evalsoc System */
-
+#include "system_evalsoc.h"                     /*!< evalsoc System */
 
 /* ========================================  Start of section using anonymous unions  ======================================== */
-#if   defined (__GNUC__)
-/* anonymous unions are enabled by default */
-#else
-#warning Not supported compiler type
-#endif
 
+#ifdef EVALSOC_RTC_FREQ
+#define RTC_FREQ                    EVALSOC_RTC_FREQ
+#else
 #define RTC_FREQ                    32768
+#endif
 // The TIMER frequency is just the RTC frequency
 #define SOC_TIMER_FREQ              RTC_FREQ
+
+
 /* =========================================================================================================================== */
 /* ================                            Device Specific Peripheral Section                             ================ */
 /* =========================================================================================================================== */
@@ -343,8 +562,8 @@ extern volatile IRegion_Info_Type SystemIRegionInfo;
 /****************************************************************************
  * Platform definitions
  *****************************************************************************/
-// Interrupt Numbers
-#define SOC_ECLIC_NUM_INTERRUPTS    32
+// Interrupt Numbers, will be removed in future, please use SOC_INT_MAX - SOC_EXTERNAL_MAP_TO_ECLIC_IRQn_OFFSET
+#define SOC_ECLIC_NUM_INTERRUPTS    (SOC_INT_MAX - SOC_EXTERNAL_MAP_TO_ECLIC_IRQn_OFFSET)
 
 // Interrupt Handler Definitions
 #define SOC_MTIMER_HANDLER          eclic_mtip_handler
@@ -399,11 +618,6 @@ typedef struct {
 
 
 /* =========================================  End of section using anonymous unions  ========================================= */
-#if defined (__GNUC__)
-/* anonymous unions are enabled by default */
-#else
-#warning Not supported compiler type
-#endif
 
 /* Macros for memory access operations */
 #define _REG8P(p, i)                        ((volatile uint8_t *) ((uintptr_t)((p) + (i))))
@@ -471,12 +685,36 @@ typedef struct {
 /** @addtogroup Device_Peripheral_peripheralAddr
   * @{
   */
-/* Peripheral and SRAM base address */
-#define QSPI_FLASH_BASE         (0x20000000UL)      /*!< (FLASH     ) Base Address */
-#define ONCHIP_ROM_BASE         (0x00001000UL)      /*!< (ROM       ) Base Address */
-#define ONCHIP_ILM_BASE         (0x80000000UL)      /*!< (ILM       ) Base Address */
-#define ONCHIP_DLM_BASE         (0x90000000UL)      /*!< (DLM       ) Base Address */
-#define EVALSOC_PERIPH_BASE     (0x10000000UL)      /*!< (Peripheral) Base Address */
+/* ILM/DLM/FLASHXIP and Peripheral base address */
+#ifndef EVALSOC_FLASH_XIP_BASE
+#define QSPI_FLASH_BASE         (0x20000000UL)                /*!< (FLASH     ) Base Address */
+#else
+#define QSPI_FLASH_BASE         (EVALSOC_FLASH_XIP_BASE)      /*!< (FLASH     ) Base Address */
+#endif
+
+#ifndef CFG_ILM_BASE_ADDR
+#define ONCHIP_ILM_BASE         (0x80000000UL)                /*!< (ILM       ) Base Address */
+#else
+#define ONCHIP_ILM_BASE         (CFG_ILM_BASE_ADDR)           /*!< (ILM       ) Base Address */
+#endif
+
+#ifndef CFG_DLM_BASE_ADDR
+#define ONCHIP_DLM_BASE         (0x90000000UL)                /*!< (DLM       ) Base Address */
+#else
+#define ONCHIP_DLM_BASE         (CFG_DLM_BASE_ADDR)           /*!< (DLM       ) Base Address */
+#endif
+
+#ifndef EVALSOC_SYSMEM_BASE
+#define ONCHIP_SRAM_BASE         (0xA0000000UL)                /*!< (SRAM       ) Base Address */
+#else
+#define ONCHIP_SRAM_BASE         (EVALSOC_SYSMEM_BASE)          /*!< (SRAM       ) Base Address */
+#endif
+
+#ifndef EVALSOC_PERIPS_BASE
+#define EVALSOC_PERIPH_BASE     (0x10000000UL)                /*!< (Peripheral) Base Address */
+#else
+#define EVALSOC_PERIPH_BASE     (EVALSOC_PERIPS_BASE)         /*!< (Peripheral) Base Address */
+#endif
 
 /* Peripheral memory map */
 #define UART0_BASE              (EVALSOC_PERIPH_BASE + 0x13000)          /*!< (UART0) Base Address */
@@ -511,6 +749,11 @@ typedef struct {
 #define UART1_REG(offset)       _REG32(UART1_BASE, offset)
 
 // Misc
+
+// Only used by Nuclei Internally, please dont use it
+#define SIMULATION_EXIT(ret)    { __WMB(); UART0->RXFIFO = (ret);       \
+                                    while (UART0->TXFIFO & (1<<31));    \
+                                    UART0->TXFIFO = 4; }
 
 extern uint32_t get_cpu_freq(void);
 extern void delay_1ms(uint32_t count);

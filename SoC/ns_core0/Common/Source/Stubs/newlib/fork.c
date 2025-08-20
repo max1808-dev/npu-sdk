@@ -7,6 +7,6 @@ extern int errno;
 
 __WEAK int _fork(void)
 {
-    errno = EAGAIN;
+    errno = ENOSYS;
     return -1;
 }

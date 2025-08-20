@@ -4,23 +4,20 @@
 #include "array_data.h"
 #include "disp.h"
 
-DCMI_HandleTypeDef  DCMI_Handler;
+#define DCMI_BUF_A_ACC_ADDR_BASE           (0x8000000 + 1048576 - 0x1400)
+#define DCMI_BUF_B_ACC_ADDR_BASE           (0x8000000 + 1048576 - 0xa00)
+
+DCMI_HandleTypeDef  DCMI_Handler = {0};
 extern _disp_dev lcddisp;
 extern DISP_HandleTypeDef  DISP_Handler;
 extern DISP_LayerCfgTypeDef pLayerCfg;
-extern uint32_t *framebufferaddr;
+extern uint32_t framebufferaddr;
+uint32_t rgb565_addr;          /* store the address A of RGB565 channel */
+uint32_t rgb565_addr_b;
 
-uint32_t input_mode;            /* DCMI_CTL_TO422888_ENABLE,DCMI_CTL_TO565888_ENABLE,DCMI_CTL_RAWM_ENABLE,DCMI_JPEG_ENABLE */
-uint32_t overflowcnt = 0;       /* FIFO overflow error count */
-uint32_t i = 0;
-uint32_t *rgb565_addr;          /* point to the address A of RGB565 channel */
-uint32_t *rgb565_addr_b;
-uint32_t rgb565_buffer[FRAME_PIX/2] = {0};
-uint32_t rgb565_buffer_b[FRAME_PIX/2] = {0};
-uint16_t frameCnt;              /* count the frame completed */
-uint16_t dispframeCnt;
-
-uint8_t state = 1;
+volatile uint32_t overflowcnt = 0;       /* FIFO overflow error count */
+volatile uint16_t frameCnt = 0;              /* count the frame completed */
+volatile uint16_t dispframeCnt = 0;
 
 void DCMI0_IRQHandler(void)
 {
@@ -40,9 +37,9 @@ void DCMI0_IRQHandler(void)
         if (frameCnt >= 3) {
             DCMI_XCLK_Config(&DCMI_Handler, DISABLE);    
         }
-        DISP_Handler.Instance->L0CFBAR = ADDR32(framebufferaddr);
-        
-        __HAL_DISP_RELOAD_CONFIG(&DISP_Handler);
+        DISP_Layer0CFBAddrConfig(&DISP_Handler, (uint32_t)(framebufferaddr));
+        /* reload register immediately and enable DISP */
+        __HAL_DISP_RELOAD_IM_CONFIG(&DISP_Handler);
         __HAL_DISP_ENABLE(&DISP_Handler);
     }
 }
@@ -62,13 +59,13 @@ void DISP0_IRQHandler(void)
     } else if(__HAL_DISP_GET_IT_SOURCE(&DISP_Handler,DISP_ISR_LIF) == DISP_ISR_LIF) {
         __HAL_DISP_CLEAR_FLAG(&DISP_Handler,DISP_ICR_CLIF);
         
-        DISP_Handler.Instance->SRCR = DISP_SRCR_VBR_VB_RELOAD;
+        __HAL_DISP_RELOAD_VB_CONFIG(&DISP_Handler);
     }
 }
 
 void dcmi_config(void)
 {
-    input_mode = DCMI_CTL_TO565888_ENABLE;
+    uint32_t input_mode = DCMI_CTL_TO565888_ENABLE;
 
     DCMI_Handler.Instance = DCMI0;	
     DCMI_Handler.Instance->CAMDIV = 2;  
@@ -83,12 +80,31 @@ void dcmi_config(void)
     DCMI_Handler.Init.OutputFmt = DCMI_CTL_OFMT_RGB;
     DCMI_Handler.OutCrl.RGB565EN = DCMI_OUT_CTL_RGB565EN_ENABLE; 
     DCMI_Handler.OutCrl.RGB565ABEN = DCMI_OUT_CTL_RGB565ABEN_ENABLE;     
-    DCMI_Handler.OutLowAddr.RGB565LowAAddr = ADDR32(rgb565_addr);
-    DCMI_Handler.OutLowAddr.RGB565LowBAddr = ADDR32(rgb565_addr_b);
+    DCMI_Handler.OutLowAddr.RGB565LowAAddr = (uint32_t)(rgb565_addr);
+    DCMI_Handler.OutLowAddr.RGB565LowBAddr = (uint32_t)(rgb565_addr_b);
     DCMI_Init(&DCMI_Handler);
 }
 
-int main(void)
+/**
+  * \brief memory compare function
+  *
+  * \param src: source data pointer
+  * \param dst: destination data pointer
+  * \param length: the compare data length
+  *
+  * \retval ErrStatus: ERROR or SUCCESS
+  */
+ErrStatus MemoryCompare(uint32_t* src, uint32_t* dst, uint32_t length)
+{
+    while (length--) {
+        if(*src++ != *dst++) {
+            return ERROR;
+        }
+    }
+    return SUCCESS;
+}
+
+void main(void)
 {
     #ifdef MISC_HAS_DCMI0_HAS_CLK
     dcmi0_clk_en(ENABLE);
@@ -112,7 +128,7 @@ int main(void)
     disp0_set_rst(ENABLE);
     #endif
     #ifdef MISC_HAS_DISP_PIX_CLK_DIV
-    disp_pix_clk_div(2);
+    disp_pix_clk_div(60);
     #endif
 
     #if defined(__CCM_PRESENT) && __CCM_PRESENT == 1
@@ -124,93 +140,91 @@ int main(void)
     int32_t retVal = 0;
     uint8_t state = 1;
 
+    /* enable global interrupt */
     __enable_irq();
     retVal = ECLIC_Register_IRQ(DCMI0_IRQn, ECLIC_NON_VECTOR_INTERRUPT,
                                                   ECLIC_LEVEL_TRIGGER, 1, 1,
                                                   DCMI0_IRQHandler);
     if (retVal == -1) {
         simulation_fail();
-        return 0;
+        while (1);
     }
     retVal = ECLIC_Register_IRQ(DISP0_IRQn, ECLIC_NON_VECTOR_INTERRUPT,
                                             ECLIC_LEVEL_TRIGGER, 1, 1,
                                             DISP0_IRQHandler);
     if (retVal == -1) {
         simulation_fail();
-        return 0;
+        while (1);
     }
-    
-    rgb565_addr = ADDR32P(rgb565_buffer);
-    rgb565_addr_b = ADDR32P(rgb565_buffer_b);
-    framebufferaddr = ADDR32P(rgb565_buffer);
+    /* dcmi initial */
+    rgb565_addr = (uint32_t)(CAL_ADDR(DCMI_BUF_A_ACC_ADDR_BASE));
+    rgb565_addr_b = (uint32_t)(CAL_ADDR(DCMI_BUF_B_ACC_ADDR_BASE));
+    framebufferaddr = (uint32_t)(CAL_ADDR(DCMI_BUF_A_ACC_ADDR_BASE));
     dcmi_config();
-    
+    /* enable Vs synchronization interrupt */
     DCMI_ITConfig(&DCMI_Handler, DCMI_INTEN_VSIE, ENABLE);
-    
+    /* enable FIFO overflow interrupt */
     DCMI_ITConfig(&DCMI_Handler, DCMI_INTEN_OVRIE, ENABLE);
-    
+    /* initial foreground layer */
     LCD_Init(ONE_LAYER);
-    
+    /* enable reload interrupt */
     __HAL_DISP_ENABLE_IT(&DISP_Handler, DISP_IER_RRIE);    
-    
+    /* enable line interrupt */
     DISP_ProgramLineEvent(&DISP_Handler, HEIGHT);
 
+    /* start transfer */
     __HAL_DCMI_CAPTURE_ON(&DCMI_Handler);
     __HAL_DCMI_ENABLE(&DCMI_Handler);
     DCMI_XCLK_Config(&DCMI_Handler, ENABLE);
     
     while(frameCnt < 1) {};    /* compare after the first frame interrupt */
 
-    for (i = 0; i < 640; i++) {
-        if (arr_rgb565[i] != rgb565_buffer[i]) {
-            state = 0;
-            printf("a0 index:%d data is not same, source_buffer: %x des_buffer: %x\r\n", i, arr_rgb565[i], rgb565_buffer[i]);
-            break;
-        }    
+    if (ERROR == MemoryCompare(arr_rgb565, (uint32_t*)CAL_ADDR(DCMI_BUF_A_ACC_ADDR_BASE), 640)) {
+        state = 0;
+    }
+    if (!state) {
+        simulation_fail();
+        while (1);
     }
 
-    for (i = 0; i < 640; i++) {
-        if (arr_rgb565[i] == rgb565_buffer_b[i]) {
-            state = 0;
-            printf("a1 index:%d data is not same, source_buffer: %x des_buffer: %x\r\n", i, arr_rgb565[i], rgb565_buffer_b[i]);
-            break;
-        }    
+    if (SUCCESS == MemoryCompare(arr_rgb565, (uint32_t*)CAL_ADDR(DCMI_BUF_B_ACC_ADDR_BASE), 640)) {
+        state = 0;
+    }
+    if (!state) {
+        simulation_fail();
+        while (1);
     }
 
     while(frameCnt < 2) {};    /* compare after the second frame interrupt */
 
-    for (i = 0; i < 640; i++) {
-        if (arr_rgb565_1[i] == rgb565_buffer[i]) {
-            state = 0;
-            printf("b0 index:%d data is not same, source_buffer: %x des_buffer: %x\r\n", i, arr_rgb565_1[i], rgb565_buffer[i]);
-            break;
-        }    
+    if (SUCCESS == MemoryCompare(arr_rgb565_1, (uint32_t*)CAL_ADDR(DCMI_BUF_A_ACC_ADDR_BASE), 640)) {
+        state = 0;    
+    }
+    if (!state) {
+        simulation_fail();
+        while (1);
     }
 
-    for (i = 0; i < 640; i++) {
-        if (arr_rgb565_1[i] != rgb565_buffer_b[i]) {
-            state = 0;
-            printf("b1 index:%d data is not same, source_buffer: %x des_buffer: %x\r\n", i, arr_rgb565_1[i], rgb565_buffer_b[i]);
-            break;
-        }    
+    if (ERROR == MemoryCompare(arr_rgb565_1, (uint32_t*)CAL_ADDR(DCMI_BUF_B_ACC_ADDR_BASE), 640)) {
+        state = 0;
+    }
+    if (!state) {
+        simulation_fail();
+        while (1);
     }
 
     while(frameCnt < 3) {};    /* compare after the third frame interrupt */
 
-    for (i = 0; i < 640; i++) {
-        if (arr_rgb565_2[i] != rgb565_buffer[i]) {
-            state = 0;
-            printf("c0 index:%d data is not same, source_buffer: %x des_buffer: %x\r\n", i, arr_rgb565_2[i], rgb565_buffer[i]);
-            break;
-        }    
+    if (ERROR == MemoryCompare(arr_rgb565_2, (uint32_t*)CAL_ADDR(DCMI_BUF_A_ACC_ADDR_BASE), 640)) {
+        state = 0;    
+    }
+    if (!state) {
+        simulation_fail();
+        while (1);
     }
 
-    for (i = 0; i < 640; i++) {
-        if (arr_rgb565_2[i] == rgb565_buffer_b[i]) {
-            state = 0;
-            printf("c1 index:%d data is not same, source_buffer: %x des_buffer: %x\r\n", i, arr_rgb565_2[i], rgb565_buffer_b[i]);
-            break;
-        }    
+    if (SUCCESS == MemoryCompare(arr_rgb565_2, (uint32_t*)CAL_ADDR(DCMI_BUF_B_ACC_ADDR_BASE), 640)) {
+        state = 0;
     }
     
     if (state && (overflowcnt == 0)) {
@@ -219,5 +233,5 @@ int main(void)
         simulation_fail();
     }
 
-    return 0;
+    while (1);
 }

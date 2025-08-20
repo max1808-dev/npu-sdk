@@ -1,17 +1,21 @@
 variables:
   DOC_SERVER: doc
+  GIT_DEPTH: "3"
   DOC_CENTER: /home/xl_ci/doc_center
   SHAREENVLOC: /home/share/devtools
   IMAGE: rego.corp.nucleisys.com/software/sdkbuild
-  IMAGE_TAG: "2022.12"
+  IMAGE_TAG: "2025.02"
+  JOBCTRL: "RUN"
 
 workflow:
   rules:
     - if: $CI_COMMIT_MESSAGE =~ /draft|wip|stash/i
       when: never
+    - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME =~ /master|develop/ && $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
     - if: $CI_COMMIT_BRANCH =~ /master|develop/
     - if: $CI_COMMIT_BRANCH == "master" && $CI_COMMIT_TAG
-    - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME =~ /master|develop/ && $CI_PIPELINE_SOURCE == "merge_request_event"
 
 default:
   tags:
@@ -20,12 +24,13 @@ default:
   image: $IMAGE:$IMAGE_TAG
 
 stages:
+  - check
   - build
   - deploy
 
 ## Job for build document
 build_doc:
-  stage: build
+  stage: check
   interruptible: true
   only:
     changes:
@@ -91,20 +96,26 @@ deploy_website:
     - host::whss1
 
 ## Job template
-.build_job_template: &build_job_template_default
+.job_template: &job_template_default
   image: $IMAGE:$IMAGE_TAG
   interruptible: true
-  #when: manual
   stage: build
   before_script:
     - apt update
-    - apt install -y python3 make python3-pip
+    # install libncursesw5 for ubuntu 20.04 and later for libtinfo.so.5 missing
+    - apt install -y python3 make python3-pip libncursesw5
     - pip3 config set global.index-url https://pypi.tuna.tsinghua.edu.cn/simple
     - python3 -m pip install --upgrade pip
     - pip3 install -r tools/scripts/requirements.txt
-    - which riscv-nuclei-elf-gcc && riscv-nuclei-elf-gcc --version
+    - which riscv64-unknown-elf-gcc && riscv64-unknown-elf-gcc --version
+    - which riscv64-unknown-elf-clang && riscv64-unknown-elf-clang --version
+    - which qemu-system-riscv32 && qemu-system-riscv32 --version
     - which make && make --version
     - which python3 && python3 --version
+    - rm -rf logs
+    # CI_JOB_NAME_SLUG is introduced >=15.4 gitlab release
+    - export CI_JOB_NAME_SHORT=${CI_JOB_NAME/[\[ :\/ ]*}
+    - echo "CI_JOB_NAME_SHORT=${CI_JOB_NAME_SHORT}"
   artifacts:
     when: always
     name: "nsdkcli_logs-job${CI_JOB_ID}-${CI_COMMIT_SHA::8}"
@@ -112,53 +123,78 @@ deploy_website:
       - logs
     expire_in: 2 day
 
-sdk_build_job_gd32vf103c_longan_nano:
-  <<: *build_job_template_default
+.job_ctrl_template: &job_ctrl_template_default
+  <<: *job_template_default
+  rules:
+    - if: $JOBCTRL == "RUN"
+
+build_gd32vf103:
+  <<: *job_template_default
+  stage: check
   variables:
     APPCFG: tools/scripts/nsdk_cli/configs/application.json
-    HWCFG: tools/scripts/nsdk_cli/configs/gd32vf103c_longan_nano.json
-    LOGDIR: logs/gd32vf103c_longan_nano
+  parallel:
+    matrix:
+      - HWCFG:
+        - tools/scripts/nsdk_cli/configs/gd32vf103v_rvstar.json
+        - tools/scripts/nsdk_cli/configs/gd32vf103v_eval.json
+        - tools/scripts/nsdk_cli/configs/gd32vf103c_longan_nano.json
+        - tools/scripts/nsdk_cli/configs/gd32vf103c_dlink.json
+        - tools/scripts/nsdk_cli/configs/gd32vf103c_t_display.json
+        TOOLCHAIN:
+        - "nuclei_gnu"
+        - "nuclei_llvm"
   script:
-    - python3 tools/scripts/nsdk_cli/nsdk_bench.py --appcfg $APPCFG --hwcfg $HWCFG --parallel="-j" --logdir $LOGDIR
+    - export LOGDIR=logs/${CI_JOB_NAME_SHORT}/$TOOLCHAIN/$(basename ${HWCFG%.json})
+    - python3 tools/scripts/nsdk_cli/nsdk_bench.py --appcfg $APPCFG --hwcfg $HWCFG --parallel="-j" --make_options "TOOLCHAIN=$TOOLCHAIN" --logdir $LOGDIR
 
-sdk_build_job_gd32vf103c_t_display:
-  <<: *build_job_template_default
+build_gd32vw55x:
+  <<: *job_template_default
+  stage: check
   variables:
     APPCFG: tools/scripts/nsdk_cli/configs/application.json
-    HWCFG: tools/scripts/nsdk_cli/configs/gd32vf103c_t_display.json
-    LOGDIR: logs/gd32vf103c_t_display
+  parallel:
+    matrix:
+      - HWCFG:
+        - tools/scripts/nsdk_cli/configs/gd32vw55h_eval.json
+        TOOLCHAIN:
+        - "nuclei_gnu"
+        - "nuclei_llvm"
   script:
-    - python3 tools/scripts/nsdk_cli/nsdk_bench.py --appcfg $APPCFG --hwcfg $HWCFG --parallel="-j" --logdir $LOGDIR
+    - export LOGDIR=logs/${CI_JOB_NAME_SHORT}/$TOOLCHAIN/$(basename ${HWCFG%.json})
+    - python3 tools/scripts/nsdk_cli/nsdk_bench.py --appcfg $APPCFG --hwcfg $HWCFG --parallel="-j" --make_options "TOOLCHAIN=$TOOLCHAIN" --logdir $LOGDIR
 
-sdk_build_job_gd32vf103v_eval:
-  <<: *build_job_template_default
+build_evalsoc:
+  <<: *job_template_default
+  stage: check
   variables:
     APPCFG: tools/scripts/nsdk_cli/configs/application.json
-    HWCFG: tools/scripts/nsdk_cli/configs/gd32vf103v_eval.json
-    LOGDIR: logs/gd32vf103v_eval
+  parallel:
+    matrix:
+      - HWCFG:
+        - tools/scripts/nsdk_cli/configs/nuclei_fpga_eval_ci.json
+        - tools/scripts/nsdk_cli/configs/nuclei_fpga_eval_ci_qemu_llvm.json
   script:
+    - export LOGDIR=logs/${CI_JOB_NAME_SHORT}/$(basename ${HWCFG%.json})
     - python3 tools/scripts/nsdk_cli/nsdk_bench.py --appcfg $APPCFG --hwcfg $HWCFG --parallel="-j" --logdir $LOGDIR
 
-sdk_build_job_gd32vf103v_rvstar:
-  <<: *build_job_template_default
+run_newlib_nano_evalsoc_small:
+  <<: *job_template_default
+  timeout: 5h
   variables:
     APPCFG: tools/scripts/nsdk_cli/configs/application.json
-    HWCFG: tools/scripts/nsdk_cli/configs/gd32vf103v_rvstar.json
-    LOGDIR: logs/gd32vf103v_rvstar
+    RUNTARGET: qemu
+  parallel:
+    matrix:
+      - HWCFG:
+        - tools/scripts/nsdk_cli/configs/nuclei_fpga_eval_ci_qemu_small_gnu.json
+        - tools/scripts/nsdk_cli/configs/nuclei_fpga_eval_ci_qemu_small_llvm.json
   script:
-    - python3 tools/scripts/nsdk_cli/nsdk_bench.py --appcfg $APPCFG --hwcfg $HWCFG --parallel="-j" --logdir $LOGDIR
+    - export LOGDIR=logs/${CI_JOB_NAME_SHORT}/$(basename ${HWCFG%.json})
+    - python3 tools/scripts/nsdk_cli/nsdk_bench.py --appcfg $APPCFG --hwcfg $HWCFG --parallel="-j" --logdir $LOGDIR --run --run_target $RUNTARGET
 
-sdk_build_job_nuclei_fpga_eval:
-  <<: *build_job_template_default
-  variables:
-    APPCFG: tools/scripts/nsdk_cli/configs/application.json
-    HWCFG: tools/scripts/nsdk_cli/configs/nuclei_fpga_eval_ci.json
-    LOGDIR: logs/nuclei_fpga_eval_ci
-  script:
-    - python3 tools/scripts/nsdk_cli/nsdk_bench.py --appcfg $APPCFG --hwcfg $HWCFG --parallel="-j" --logdir $LOGDIR
-
-sdk_run_newlib_nano_job_nuclei_fpga_eval:
-  <<: *build_job_template_default
+run_newlib_nano_evalsoc:
+  <<: *job_template_default
   timeout: 5h
   variables:
     APPCFG: tools/scripts/nsdk_cli/configs/application.json
@@ -169,11 +205,28 @@ sdk_run_newlib_nano_job_nuclei_fpga_eval:
         - tools/scripts/nsdk_cli/configs/nuclei_fpga_eval_ci_qemu.json
         - tools/scripts/nsdk_cli/configs/nuclei_fpga_eval_ci_bpv.json
   script:
-    - export LOGDIR=logs/${IMAGE_TAG}/$(basename ${HWCFG%.json})
+    - export LOGDIR=logs/${CI_JOB_NAME_SHORT}/$(basename ${HWCFG%.json})
     - python3 tools/scripts/nsdk_cli/nsdk_bench.py --appcfg $APPCFG --hwcfg $HWCFG --parallel="-j" --logdir $LOGDIR --run --run_target $RUNTARGET
 
-sdk_run_newlib_job_nuclei_fpga_eval:
-  <<: *build_job_template_default
+run_libncrt_evalsoc:
+  <<: *job_template_default
+  timeout: 4h
+  variables:
+    APPCFG: tools/scripts/nsdk_cli/configs/application.json
+    HWCFG: tools/scripts/nsdk_cli/configs/nuclei_fpga_eval_ci_libncrt.json
+    RUNTARGET: qemu
+  parallel:
+    matrix:
+      - STDCLIB:
+        - libncrt_small
+        - libncrt_fast
+        - libncrt_balanced
+  script:
+    - export LOGDIR=logs/${CI_JOB_NAME_SHORT}/$(basename ${HWCFG%.json})
+    - python3 tools/scripts/nsdk_cli/nsdk_bench.py --appcfg $APPCFG --hwcfg $HWCFG --parallel="-j" --logdir $LOGDIR --run --run_target $RUNTARGET --make_options "STDCLIB=$STDCLIB"
+
+run_newlib_full_evalsoc:
+  <<: *job_template_default
   timeout: 5h
   variables:
     APPCFG: tools/scripts/nsdk_cli/configs/application.json
@@ -187,31 +240,105 @@ sdk_run_newlib_job_nuclei_fpga_eval:
         #- "2022.05-eng2"
         #- "2022.05"
   script:
-    - export LOGDIR=logs/${IMAGE_TAG}/$(basename ${HWCFG%.json})
-    # change ilm/dlm size from 64K to 128K for demosoc to be able to build with newlib full library
-    - sed -i "s/64K/128K/g" SoC/demosoc/Board/nuclei_fpga_eval/Source/GCC/gcc_demosoc_ilm.ld
-    - sed -i "s/64K/128K/g" SoC/demosoc/Board/nuclei_fpga_eval/Source/GCC/gcc_demosoc_flash.ld
+    - export LOGDIR=logs/${CI_JOB_NAME_SHORT}/${IMAGE_TAG}/$(basename ${HWCFG%.json})
+    # change ilm/dlm size from 64K to 128K for evalsoc to be able to build with newlib full library
+    - sed -i "s/64K/128K/g" SoC/evalsoc/Board/nuclei_fpga_eval/Source/GCC/gcc_evalsoc_ilm.ld
+    - sed -i "s/64K/128K/g" SoC/evalsoc/Board/nuclei_fpga_eval/Source/GCC/gcc_evalsoc_flash.ld
+    - sed -i 's/\([ID]LM_MEMORY_SIZE\).*/\1 = 0x40000;/' SoC/evalsoc/Board/nuclei_fpga_eval/Source/GCC/evalsoc.memory
     - python3 tools/scripts/nsdk_cli/nsdk_bench.py --appcfg $APPCFG --hwcfg $HWCFG --parallel="-j" --logdir $LOGDIR --make_options "SIMU=$RUNTARGET" --run --run_target $RUNTARGET
 
-sdk_run_libncrt_job_nuclei_fpga_eval:
-  <<: *build_job_template_default
-  timeout: 4h
+# Test zc feature
+run_newlib_nano_zc_evalsoc:
+  <<: *job_template_default
+  timeout: 5h
   variables:
     APPCFG: tools/scripts/nsdk_cli/configs/application.json
-    HWCFG: tools/scripts/nsdk_cli/configs/nuclei_fpga_eval_ci_libncrt.json
     RUNTARGET: qemu
   parallel:
     matrix:
-      - STDCLIB:
+      - HWCFG:
+        - tools/scripts/nsdk_cli/configs/nuclei_fpga_eval_ci_zc_codesize.json
+        - tools/scripts/nsdk_cli/configs/nuclei_fpga_eval_ci_zc.json
+        - tools/scripts/nsdk_cli/configs/nuclei_fpga_eval_ci_xxlcz.json
+  script:
+    - export LOGDIR=logs/${CI_JOB_NAME_SHORT}/$(basename ${HWCFG%.json})
+    - python3 tools/scripts/nsdk_cli/nsdk_bench.py --appcfg $APPCFG --hwcfg $HWCFG --parallel="-j" --logdir $LOGDIR --run --run_target $RUNTARGET
+
+# Test zc feature for different toolchain
+run_toolchain_xxlcz_evalsoc:
+  inherit:
+    default: false
+  interruptible: true
+  # workaround for zcc
+  allow_failure: true
+  stage: build
+  tags:
+    - env::shell
+    - net::outside
+    - host::whss1
+  timeout: 5h
+  variables:
+    APPCFG: tools/scripts/nsdk_cli/configs/application.json
+    RUNTARGET: qemu
+  parallel:
+    matrix:
+      - HWCFG:
+        - tools/scripts/nsdk_cli/configs/nuclei_fpga_eval_ci_terapines_xxlcz.json
+        TOOLCHAIN:
+        - nuclei_gnu
+        - terapines
+  script:
+    - rm -rf logs
+    - source /home/share/devtools/env.sh
+    - activate_swdev
+    - export LOGDIR=logs/$TOOLCHAIN/${CI_JOB_NAME_SHORT}/$(basename ${HWCFG%.json})
+    - python3 tools/scripts/nsdk_cli/nsdk_bench.py --appcfg $APPCFG --hwcfg $HWCFG --parallel="-j" --logdir $LOGDIR --run --run_target $RUNTARGET --make_options "TOOLCHAIN=$TOOLCHAIN"
+  artifacts:
+    when: always
+    name: "nsdkcli_logs-job${CI_JOB_ID}-${CI_COMMIT_SHA::8}"
+    paths:
+      - logs
+    expire_in: 2 day
+
+run_libncrt_zc_evalsoc:
+  <<: *job_template_default
+  timeout: 5h
+  variables:
+    APPCFG: tools/scripts/nsdk_cli/configs/application.json
+    RUNTARGET: qemu
+  parallel:
+    matrix:
+      - HWCFG:
+        - tools/scripts/nsdk_cli/configs/nuclei_fpga_eval_ci_zc_libncrt.json
+        - tools/scripts/nsdk_cli/configs/nuclei_fpga_eval_ci_xxlcz_libncrt.json
+        STDCLIB:
         - libncrt_small
         - libncrt_fast
         - libncrt_balanced
   script:
-    - export LOGDIR=logs/$(basename ${HWCFG%.json})
+    - export LOGDIR=logs/${CI_JOB_NAME_SHORT}/${STDCLIB}/$(basename ${HWCFG%.json})
     - python3 tools/scripts/nsdk_cli/nsdk_bench.py --appcfg $APPCFG --hwcfg $HWCFG --parallel="-j" --logdir $LOGDIR --run --run_target $RUNTARGET --make_options "STDCLIB=$STDCLIB SIMU=$RUNTARGET"
 
-sdk_run_test_job_nuclei_fpga_eval:
-  <<: *build_job_template_default
+# Test llvm toolchain
+run_llvm_newlib_nano_evalsoc:
+  <<: *job_template_default
+  timeout: 5h
+  variables:
+    APPCFG: tools/scripts/nsdk_cli/configs/application.json
+    RUNTARGET: qemu
+  parallel:
+    matrix:
+      - HWCFG:
+        - tools/scripts/nsdk_cli/configs/nuclei_fpga_eval_ci_qemu_llvm.json
+        - tools/scripts/nsdk_cli/configs/nuclei_fpga_eval_ci_bpv_llvm.json
+  script:
+    - export LOGDIR=logs/${CI_JOB_NAME_SHORT}/$(basename ${HWCFG%.json})
+    - python3 tools/scripts/nsdk_cli/nsdk_bench.py --appcfg $APPCFG --hwcfg $HWCFG --parallel="-j" --logdir $LOGDIR --run --run_target $RUNTARGET
+
+# Test extra test suites
+run_test_evalsoc:
+  <<: *job_template_default
+  stage: check
   timeout: 4h
   variables:
     APPCFG: tools/scripts/nsdk_cli/configs/test.json
@@ -221,12 +348,28 @@ sdk_run_test_job_nuclei_fpga_eval:
       - HWCFG:
         - tools/scripts/nsdk_cli/configs/nuclei_fpga_eval_ci_qemu.json
         - tools/scripts/nsdk_cli/configs/nuclei_fpga_eval_ci_bpv.json
+        - tools/scripts/nsdk_cli/configs/nuclei_fpga_eval_ci_zc.json
   script:
-    - export LOGDIR=logs/$(basename ${HWCFG%.json})
+    - export LOGDIR=logs/${CI_JOB_NAME_SHORT}/$(basename ${HWCFG%.json})
     - python3 tools/scripts/nsdk_cli/nsdk_bench.py --appcfg $APPCFG --hwcfg $HWCFG --parallel="-j" --logdir $LOGDIR --make_options "SIMU=$RUNTARGET" --run --run_target $RUNTARGET
 
-sdk_run_smp_job_nuclei_fpga_eval:
-  <<: *build_job_template_default
+run_rvv_evalsoc:
+  <<: *job_template_default
+  stage: check
+  timeout: 4h
+  variables:
+    APPCFG: tools/scripts/nsdk_cli/configs/rvv_application.json
+    RUNTARGET: qemu
+  parallel:
+    matrix:
+      - HWCFG:
+        - tools/scripts/nsdk_cli/configs/nuclei_fpga_eval_ci_rvv.json
+  script:
+    - export LOGDIR=logs/${CI_JOB_NAME_SHORT}/$(basename ${HWCFG%.json})
+    - python3 tools/scripts/nsdk_cli/nsdk_bench.py --appcfg $APPCFG --hwcfg $HWCFG --parallel="-j" --logdir $LOGDIR --make_options "SIMU=$RUNTARGET" --run --run_target $RUNTARGET
+
+run_smp_evalsoc:
+  <<: *job_template_default
   timeout: 4h
   variables:
     APPCFG: tools/scripts/nsdk_cli/configs/smp_application.json
@@ -238,52 +381,12 @@ sdk_run_smp_job_nuclei_fpga_eval:
         - tools/scripts/nsdk_cli/configs/nuclei_fpga_eval_ci_bpv.json
         - tools/scripts/nsdk_cli/configs/nuclei_fpga_eval_ci_libncrt.json
   script:
-    - export LOGDIR=logs/$(basename ${HWCFG%.json})
+    - export LOGDIR=logs/${CI_JOB_NAME_SHORT}/$(basename ${HWCFG%.json})
     - python3 tools/scripts/nsdk_cli/nsdk_bench.py --appcfg $APPCFG --hwcfg $HWCFG --parallel="-j" --logdir $LOGDIR --make_options "SIMU=$RUNTARGET" --run --run_target $RUNTARGET
 
-sdk_build_job_evalsoc:
-  <<: *build_job_template_default
-  variables:
-    APPCFG: tools/scripts/nsdk_cli/configs/application.json
-    HWCFG: tools/scripts/nsdk_cli/configs/nuclei_fpga_eval_ci.json
-    LOGDIR: logs/evalsoc
-  script:
-    - python3 tools/scripts/nsdk_cli/nsdk_bench.py --appcfg $APPCFG --hwcfg $HWCFG --parallel="-j" --logdir $LOGDIR --make_options "SOC=evalsoc"
-
-sdk_run_newlib_job_evalsoc:
-  <<: *build_job_template_default
-  timeout: 5h
-  variables:
-    APPCFG: tools/scripts/nsdk_cli/configs/application.json
-    RUNTARGET: qemu
-  parallel:
-    matrix:
-      - HWCFG:
-        - tools/scripts/nsdk_cli/configs/nuclei_fpga_eval_ci_qemu.json
-        - tools/scripts/nsdk_cli/configs/nuclei_fpga_eval_ci_bpv.json
-  script:
-    - export LOGDIR=logs/evalsoc_$(basename ${HWCFG%.json})
-    - python3 tools/scripts/nsdk_cli/nsdk_bench.py --appcfg $APPCFG --hwcfg $HWCFG --parallel="-j" --logdir $LOGDIR --run --run_target $RUNTARGET --make_options "SOC=evalsoc"
-
-sdk_run_libncrt_job_evalsoc:
-  <<: *build_job_template_default
-  timeout: 4h
-  variables:
-    APPCFG: tools/scripts/nsdk_cli/configs/application.json
-    HWCFG: tools/scripts/nsdk_cli/configs/nuclei_fpga_eval_ci_libncrt.json
-    RUNTARGET: qemu
-  parallel:
-    matrix:
-      - STDCLIB:
-        - libncrt_small
-        - libncrt_fast
-        - libncrt_balanced
-  script:
-    - export LOGDIR=logs/evalsoc_$(basename ${HWCFG%.json})
-    - python3 tools/scripts/nsdk_cli/nsdk_bench.py --appcfg $APPCFG --hwcfg $HWCFG --parallel="-j" --logdir $LOGDIR --run --run_target $RUNTARGET --make_options "STDCLIB=$STDCLIB SOC=evalsoc"
-
-sdk_run_sanity_check:
-  <<: *build_job_template_default
+# random and sanity checks
+run_sanity_check:
+  <<: *job_template_default
   timeout: 4h
   variables:
     APPCFG: tools/scripts/nsdk_cli/configs/application.json
@@ -291,31 +394,28 @@ sdk_run_sanity_check:
     RUNTARGET: qemu
     RANDTIMES: 4
   script:
-    - sed -i -e 's/REGION_ALIAS("DATA_LMA", ram)/REGION_ALIAS("DATA_LMA", ilm)/' SoC/demosoc/Board/nuclei_fpga_eval/Source/GCC/gcc_demosoc_ilm.ld
     - sed -i -e 's/REGION_ALIAS("DATA_LMA", ram)/REGION_ALIAS("DATA_LMA", ilm)/' SoC/evalsoc/Board/nuclei_fpga_eval/Source/GCC/gcc_evalsoc_ilm.ld
     - git diff
-    - export LOGDIR=logs/$(basename ${HWCFG%.json})
-    - python3 tools/scripts/misc/random_sanity.py --appcfg $APPCFG --hwcfg $HWCFG --logdir $LOGDIR --randtimes ${RANDTIMES} --run_target ${RUNTARGET}
+    - export LOGDIR=logs/${CI_JOB_NAME_SHORT}/$(basename ${HWCFG%.json})
+    - python3 tools/scripts/misc/random_sanity.py --appcfg $APPCFG --hwcfg $HWCFG --logdir $LOGDIR --randtimes ${RANDTIMES} --run_target ${RUNTARGET} --toolchains "nuclei_gnu"
 
-sdk_run_datalma_inilm:
-  <<: *build_job_template_default
+run_datalma_inilm:
+  <<: *job_template_default
   timeout: 4h
   variables:
     APPCFG: tools/scripts/nsdk_cli/configs/application.json
     HWCFG: tools/scripts/nsdk_cli/configs/nuclei_fpga_eval_ci_sanity.json
     RUNTARGET: qemu
-    SOCS: "evalsoc,demosoc"
+    SOCS: "evalsoc"
   script:
-    - sed -i -e 's/REGION_ALIAS("DATA_LMA", ram)/REGION_ALIAS("DATA_LMA", ilm)/' SoC/demosoc/Board/nuclei_fpga_eval/Source/GCC/gcc_demosoc_ilm.ld
     - sed -i -e 's/REGION_ALIAS("DATA_LMA", ram)/REGION_ALIAS("DATA_LMA", ilm)/' SoC/evalsoc/Board/nuclei_fpga_eval/Source/GCC/gcc_evalsoc_ilm.ld
-    - sed -i -e 's/REGION_ALIAS("DATA_LMA", ram)/REGION_ALIAS("DATA_LMA", rom)/' SoC/demosoc/Board/nuclei_fpga_eval/Source/GCC/gcc_demosoc_ddr.ld
     - sed -i -e 's/REGION_ALIAS("DATA_LMA", ram)/REGION_ALIAS("DATA_LMA", rom)/' SoC/evalsoc/Board/nuclei_fpga_eval/Source/GCC/gcc_evalsoc_ddr.ld
     - git diff
-    - export LOGDIR=logs/$(basename ${HWCFG%.json})
-    - python3 tools/scripts/misc/random_sanity.py --appcfg $APPCFG --hwcfg $HWCFG --logdir $LOGDIR --randtimes 2 --run_target ${RUNTARGET} --socs ${SOCS} --downloads "ilm,ddr"
+    - export LOGDIR=logs/${CI_JOB_NAME_SHORT}/$(basename ${HWCFG%.json})
+    - python3 tools/scripts/misc/random_sanity.py --appcfg $APPCFG --hwcfg $HWCFG --logdir $LOGDIR --randtimes 2 --run_target ${RUNTARGET} --socs ${SOCS} --downloads "ilm,ddr" --toolchains "nuclei_gnu"
 
-sdk_run_on_ncycm:
-  <<: *build_job_template_default
+run_on_ncycm:
+  <<: *job_template_default
   timeout: 12h
   when: manual
   tags:
@@ -329,7 +429,7 @@ sdk_run_on_ncycm:
         - n300
         - n900
   script:
-    - export LOGROOT=logs/ncycm
+    - export LOGROOT=logs/${CI_JOB_NAME_SHORT}/ncycm
     - echo "Run for CORE=$CORE, evaluate dhrystone and coremark"
     - export LOGDIR=$LOGROOT/$CORE/cmkdhry
     - export HWCFG=tools/scripts/nsdk_cli/configs/ncycm/cmkdhry_$CORE.json
@@ -342,12 +442,16 @@ sdk_run_on_ncycm:
     - find $LOGROOT -name "result.csv" | xargs cat
 
 sdk_gen_benchmark:
-  <<: *build_job_template_default
+  timeout: 4h
+  <<: *job_template_default
   script:
     - export LOGROOT=gen
     - export RUNTARGET=
     - export SDK_COPY_OBJECTS="elf,map,dump"
-    - bash tools/scripts/misc/dobench/dobench.sh $LOGROOT
+    - RUNMODE= bash tools/scripts/misc/dobench/dobench.sh $LOGROOT/default
+    - RUNMODE=lm bash tools/scripts/misc/dobench/dobench.sh $LOGROOT/lm
+    - RUNMODE=cache bash tools/scripts/misc/dobench/dobench.sh $LOGROOT/cache
+    - RUNMODE= DOWNLOAD=flash bash tools/scripts/misc/dobench/dobench.sh $LOGROOT/flash
     - bash tools/scripts/misc/build_benchmark.sh
   artifacts:
     when: always
@@ -356,14 +460,37 @@ sdk_gen_benchmark:
       - gen
     expire_in: 2 day
 
+# Job used to check whether xlcz addibne instruction generated
+sdk_check_xlcz:
+  <<: *job_template_default
+  stage: check
+  script:
+    - bash tools/scripts/misc/check_xlcz.sh
+
+# Job used to check all the npk.yml in this folder
+sdk_check_npk:
+  <<: *job_template_default
+  stage: check
+  script:
+    - echo "Validate and check npk.yml in this folder"
+    - python3 tools/scripts/nsdk_cli/check_npk.py -d .
+    - echo "npk.yml in this folder all PASS"
+
+# Job used to check all the json or yaml config files in this folder
+sdk_check_configfiles:
+  <<: *job_template_default
+  stage: check
+  script:
+    - echo "Validate and check config files in this folder"
+    - python3 tools/scripts/nsdk_cli/check_cfgfiles.py -d .
+    - echo "config files in this folder all PASS"
+
 sdk_sync_tools:
   stage: deploy
   interruptible: true
-  only:
-    refs:
-      - master
-      - develop
-      - tags
+  resource_group: deploy
+  rules:
+    - if: $CI_PIPELINE_SOURCE != "merge_request_event" && $CI_COMMIT_BRANCH =~ /master|develop/
   tags:
     - env::native
     - host::whml1

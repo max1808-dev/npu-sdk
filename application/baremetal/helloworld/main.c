@@ -6,9 +6,11 @@
 
 void print_misa(void)
 {
-    CSR_MISA_Type misa_bits = (CSR_MISA_Type) __RV_CSR_READ(CSR_MISA);
-    static char misa_chars[30];
+    CSR_MISA_Type misa_bits;
+    char misa_chars[30];
     uint8_t index = 0;
+
+    misa_bits.d = __RV_CSR_READ(CSR_MISA);
     if (misa_bits.b.mxl == 1) {
         misa_chars[index++] = '3';
         misa_chars[index++] = '2';
@@ -100,7 +102,7 @@ int main(void)
     clusterid = __get_cluster_id();
     misa = __RV_CSR_READ(CSR_MISA);
 
-    printf("Cluster %d, Hart %d, MISA: 0x%lx\r\n", clusterid, hartid, misa);
+    printf("Cluster %lu, Hart %lu, MISA: 0x%lx\r\n", clusterid, hartid, misa);
     print_misa();
 
     // Generate random value with seed
@@ -110,7 +112,7 @@ int main(void)
     printf("Got rand integer %d using seed %d.\r\n", seed, rval);
 
     for (unsigned long i = 0; i < RUN_LOOPS; i ++) {
-        printf("%d: Hello World From Nuclei RISC-V Processor!\r\n", i);
+        printf("%lu: Hello World From Nuclei RISC-V Processor!\r\n", i);
     }
 
     return 0;

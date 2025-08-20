@@ -138,7 +138,7 @@ def gencfg_from_arch(cfgloc, core, cpuarch, maxnum):
 #    "fpga_serial": "xxxx",
 #    "ftdi_serial": "xxxx",
 #    "boardtype": "ddr200t",
-#    "ocdcfg": "SoC/demosoc/Board/nuclei_fpga_eval/openocd_demosoc.cfg",
+#    "ocdcfg": "SoC/evalsoc/Board/nuclei_fpga_eval/openocd_evalsoc.cfg",
 #    "cpucfg": "n300.json"
 # }
 
@@ -148,14 +148,15 @@ def gen_runner_configs(casedir, caseconfig, genloc):
     if "core" not in caseconfig:
         print("No core is specified, please check!")
         return False
-    core = caseconfig["core"]
-    ocdcfg = caseconfig.get("ocdcfg", "SoC/demosoc/Board/nuclei_fpga_eval/openocd_demosoc.cfg")
+    # for ux1000_3w like, _3w should be stripped
+    core = caseconfig["core"].split('_')[0]
+    ocdcfg = caseconfig.get("ocdcfg", "SoC/evalsoc/Board/nuclei_fpga_eval/openocd_evalsoc.cfg")
     defbldcfg = dict()
     try:
         pathkeys = ocdcfg.replace("\\","/").split("/")
         defbldcfg = {"SOC": pathkeys[1], "BOARD": pathkeys[3]}
     except:
-        defbldcfg = {"SOC": "demosoc"}
+        defbldcfg = {"SOC": "evalsoc"}
     # get build_config from caseconfig
     glbldcfg = caseconfig.get("build_config", defbldcfg)
     runcfg = os.path.join(casedir, "%s.json" % (core))
@@ -181,7 +182,8 @@ def gen_runner_configs(casedir, caseconfig, genloc):
         cpucfgpath = gencfg_from_arch(genloc, core, cpuarch, maxnum)
         runcfgdict = gen_runcfg(cpucfgpath, runcfg, glbldcfg)
     else:
-        runcfgdict = gen_coreruncfg(core, runcfg, choice, glbldcfg)
+        # if not cpuarch or cpucfg file specified, then select cpu config via choice defined path
+        runcfgdict = gen_coreruncfg(core, runcfg, choice, glbldcfg, casedir)
 
     caseconfig["gencfgtimestamp"] = str(datetime.datetime.now())
     # save casecfg.json/app.json/hw.json

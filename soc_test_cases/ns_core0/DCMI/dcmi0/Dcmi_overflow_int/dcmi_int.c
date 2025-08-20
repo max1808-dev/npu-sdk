@@ -6,58 +6,55 @@
 #define MODEL_VS    8
 #define FRAME_PIX   (MODEL_HS * MODEL_VS)
 
+#define DCMI_BUF_A_HIST_B_ACC_ADDR_BASE           (0x8000000 + 1048576 - 0x9400)
+#define DCMI_BUF_B_HIST_B_ACC_ADDR_BASE           (0x8000000 + 1048576 - 0x9000)
+#define DCMI_BUF_A_HIST_G_ACC_ADDR_BASE           (0x8000000 + 1048576 - 0x8c00)
+#define DCMI_BUF_B_HIST_G_ACC_ADDR_BASE           (0x8000000 + 1048576 - 0x8400)
+#define DCMI_BUF_A_HIST_R_ACC_ADDR_BASE           (0x8000000 + 1048576 - 0x8000)
+#define DCMI_BUF_B_HIST_R_ACC_ADDR_BASE           (0x8000000 + 1048576 - 0x7c00)
+#define DCMI_BUF_A_RAW_ACC_ADDR_BASE              (0x8000000 + 1048576 - 0x7800)
+#define DCMI_BUF_B_RAW_ACC_ADDR_BASE              (0x8000000 + 1048576 - 0x7300)
+#define DCMI_BUF_A_JPG_ACC_ADDR_BASE              (0x8000000 + 1048576 - 0x6e00)
+#define DCMI_BUF_B_JPG_ACC_ADDR_BASE              (0x8000000 + 1048576 - 0x6900)
+#define DCMI_BUF_A_RCH_ACC_ADDR_BASE              (0x8000000 + 1048576 - 0x6400)
+#define DCMI_BUF_B_RCH_ACC_ADDR_BASE              (0x8000000 + 1048576 - 0x5f00)
+#define DCMI_BUF_A_GCH_ACC_ADDR_BASE              (0x8000000 + 1048576 - 0x5a00)
+#define DCMI_BUF_B_GCH_ACC_ADDR_BASE              (0x8000000 + 1048576 - 0x5500)
+#define DCMI_BUF_A_BCH_ACC_ADDR_BASE              (0x8000000 + 1048576 - 0x5000)
+#define DCMI_BUF_B_BCH_ACC_ADDR_BASE              (0x8000000 + 1048576 - 0x4b00)
+#define DCMI_BUF_A_GRAY_ACC_ADDR_BASE             (0x8000000 + 1048576 - 0x4600)
+#define DCMI_BUF_B_GRAY_ACC_ADDR_BASE             (0x8000000 + 1048576 - 0x4100)
+#define DCMI_BUF_A_RGB888_ACC_ADDR_BASE           (0x8000000 + 1048576 - 0x3c00)
+#define DCMI_BUF_B_RGB888_ACC_ADDR_BASE           (0x8000000 + 1048576 - 0x2800)
+#define DCMI_BUF_A_RGB565_ACC_ADDR_BASE           (0x8000000 + 1048576 - 0x1400)
+#define DCMI_BUF_B_RGB565_ACC_ADDR_BASE           (0x8000000 + 1048576 - 0xa00)
+
 #define RCV_FRAME_TIMES     100
 
-DCMI_HandleTypeDef  DCMI_Handler;
+DCMI_HandleTypeDef  DCMI_Handler = {0};
+uint32_t rgb565_addr;          /* store the address A of RGB565 channel */
+uint32_t rgb888_addr;
+uint32_t histen_r_addr;
+uint32_t histen_g_addr;
+uint32_t histen_b_addr;
+uint32_t graysc_addr;
+uint32_t r_addr;
+uint32_t g_addr;
+uint32_t b_addr;
+uint32_t jpg_addr;
+uint32_t raw_addr;
 
-uint32_t input_mode;            /* DCMI_CTL_TO422888_ENABLE,DCMI_CTL_TO565888_ENABLE,DCMI_CTL_RAWM_ENABLE,DCMI_JPEG_ENABLE */
-
-uint32_t *rgb565_addr;          /* point to the address A of RGB565 channel */
-uint32_t *rgb888_addr;
-uint32_t *histen_r_addr;
-uint32_t *histen_g_addr;
-uint32_t *histen_b_addr;
-uint32_t *graysc_addr;
-uint32_t *r_addr;
-uint32_t *g_addr;
-uint32_t *b_addr;
-uint32_t *jpg_addr;
-uint32_t *raw_addr;
-
-uint32_t *rgb565_Baddr;
-uint32_t *rgb888_Baddr;
-uint32_t *histen_r_Baddr;
-uint32_t *histen_g_Baddr;
-uint32_t *histen_b_Baddr;
-uint32_t *graysc_Baddr;
-uint32_t *r_Baddr;
-uint32_t *g_Baddr;
-uint32_t *b_Baddr;
-uint32_t *jpg_Baddr;
-uint32_t *raw_Baddr;
-
-uint32_t rgb565_buffer[FRAME_PIX/2] = {0};
-uint32_t rgb565_buffer_b[FRAME_PIX/2] = {0};
-uint32_t rgb888_buffer[FRAME_PIX] = {0};
-uint32_t rgb888_buffer_b[FRAME_PIX] = {0};
-uint32_t hist_r_buffer[256] = {0};
-uint32_t hist_r_buffer_b[256] = {0};
-uint32_t hist_g_buffer[256] = {0};
-uint32_t hist_g_buffer_b[256] = {0};
-uint32_t hist_b_buffer[256] = {0};
-uint32_t hist_b_buffer_b[256] = {0};
-uint32_t gray_buffer[FRAME_PIX/4] = {0};
-uint32_t gray_buffer_b[FRAME_PIX/4] = {0};
-uint32_t bch_buffer[FRAME_PIX/4] = {0};
-uint32_t bch_buffer_b[FRAME_PIX/4] = {0};
-uint32_t gch_buffer[FRAME_PIX/4] = {0};
-uint32_t gch_buffer_b[FRAME_PIX/4] = {0};
-uint32_t rch_buffer[FRAME_PIX/4] = {0};
-uint32_t rch_buffer_b[FRAME_PIX/4] = {0};
-uint32_t jpg_buffer[FRAME_PIX/4] = {0};
-uint32_t jpg_buffer_b[FRAME_PIX/4] = {0};
-uint32_t raw_buffer[FRAME_PIX/4] = {0};
-uint32_t raw_buffer_b[FRAME_PIX/4] = {0};
+uint32_t rgb565_Baddr;
+uint32_t rgb888_Baddr;
+uint32_t histen_r_Baddr;
+uint32_t histen_g_Baddr;
+uint32_t histen_b_Baddr;
+uint32_t graysc_Baddr;
+uint32_t r_Baddr;
+uint32_t g_Baddr;
+uint32_t b_Baddr;
+uint32_t jpg_Baddr;
+uint32_t raw_Baddr;
 
 volatile uint16_t frameCnt = 0;       /* count the frame completed */
 volatile uint16_t overflowFlg = 0;    /* FIFO overflow error flag */
@@ -78,7 +75,7 @@ void DCMI0_IRQHandler(void)
 
 void dcmi_config(void)
 {
-    input_mode = DCMI_CTL_TO565888_ENABLE;
+    uint32_t input_mode = DCMI_CTL_TO565888_ENABLE;
 
     DCMI_Handler.Instance = DCMI0;	
     DCMI_Handler.Instance->CAMDIV = 0;  
@@ -110,35 +107,37 @@ void dcmi_config(void)
     DCMI_Handler.OutCrl.JpgABEN = DCMI_OUT_CTL_JEGABEN_ENABLE;
     DCMI_Handler.OutCrl.RawABEN = DCMI_OUT_CTL_RAWABEN_ENABLE;
 
-    DCMI_Handler.OutLowAddr.RGB565LowAAddr = ADDR32(rgb565_addr);
-    DCMI_Handler.OutLowAddr.ARGBLowAAddr = ADDR32(rgb888_addr);
-    DCMI_Handler.OutLowAddr.GrayLowAAddr = ADDR32(graysc_addr);
-    DCMI_Handler.OutLowAddr.RChannelLowAAddr = ADDR32(r_addr);
-    DCMI_Handler.OutLowAddr.GChannelLowAAddr = ADDR32(g_addr);
-    DCMI_Handler.OutLowAddr.BChannelLowAAddr = ADDR32(b_addr);
-    DCMI_Handler.OutLowAddr.HistRLowAAddr = ADDR32(histen_r_addr);
-    DCMI_Handler.OutLowAddr.HistGLowAAddr = ADDR32(histen_g_addr);
-    DCMI_Handler.OutLowAddr.HistBLowAAddr = ADDR32(histen_b_addr);
-    DCMI_Handler.OutLowAddr.JpgLowAAddr = ADDR32(jpg_addr);
-    DCMI_Handler.OutLowAddr.RawLowAAddr = ADDR32(raw_addr);
+    /* A channel addr */
+    DCMI_Handler.OutLowAddr.RGB565LowAAddr = (uint32_t)(rgb565_addr);
+    DCMI_Handler.OutLowAddr.ARGBLowAAddr = (uint32_t)(rgb888_addr);
+    DCMI_Handler.OutLowAddr.GrayLowAAddr = (uint32_t)(graysc_addr);
+    DCMI_Handler.OutLowAddr.RChannelLowAAddr = (uint32_t)(r_addr);
+    DCMI_Handler.OutLowAddr.GChannelLowAAddr = (uint32_t)(g_addr);
+    DCMI_Handler.OutLowAddr.BChannelLowAAddr = (uint32_t)(b_addr);
+    DCMI_Handler.OutLowAddr.HistRLowAAddr = (uint32_t)(histen_r_addr);
+    DCMI_Handler.OutLowAddr.HistGLowAAddr = (uint32_t)(histen_g_addr);
+    DCMI_Handler.OutLowAddr.HistBLowAAddr = (uint32_t)(histen_b_addr);
+    DCMI_Handler.OutLowAddr.JpgLowAAddr = (uint32_t)(jpg_addr);
+    DCMI_Handler.OutLowAddr.RawLowAAddr = (uint32_t)(raw_addr);
 
-    DCMI_Handler.OutLowAddr.RGB565LowBAddr = ADDR32(rgb565_Baddr);
-    DCMI_Handler.OutLowAddr.ARGBLowBAddr = ADDR32(rgb888_Baddr);
-    DCMI_Handler.OutLowAddr.GrayLowBAddr = ADDR32(graysc_Baddr);
-    DCMI_Handler.OutLowAddr.RChannelLowBAddr = ADDR32(r_Baddr);
-    DCMI_Handler.OutLowAddr.GChannelLowBAddr = ADDR32(g_Baddr);
-    DCMI_Handler.OutLowAddr.BChannelLowBAddr = ADDR32(b_Baddr);
-    DCMI_Handler.OutLowAddr.HistRLowBAddr = ADDR32(histen_r_Baddr);
-    DCMI_Handler.OutLowAddr.HistGLowBAddr = ADDR32(histen_g_Baddr);
-    DCMI_Handler.OutLowAddr.HistBLowBAddr = ADDR32(histen_b_Baddr);
-    DCMI_Handler.OutLowAddr.JpgLowBAddr = ADDR32(jpg_Baddr);
-    DCMI_Handler.OutLowAddr.RawLowBAddr = ADDR32(raw_Baddr);
+    /* B channel addr */
+    DCMI_Handler.OutLowAddr.RGB565LowBAddr = (uint32_t)(rgb565_Baddr);
+    DCMI_Handler.OutLowAddr.ARGBLowBAddr = (uint32_t)(rgb888_Baddr);
+    DCMI_Handler.OutLowAddr.GrayLowBAddr = (uint32_t)(graysc_Baddr);
+    DCMI_Handler.OutLowAddr.RChannelLowBAddr = (uint32_t)(r_Baddr);
+    DCMI_Handler.OutLowAddr.GChannelLowBAddr = (uint32_t)(g_Baddr);
+    DCMI_Handler.OutLowAddr.BChannelLowBAddr = (uint32_t)(b_Baddr);
+    DCMI_Handler.OutLowAddr.HistRLowBAddr = (uint32_t)(histen_r_Baddr);
+    DCMI_Handler.OutLowAddr.HistGLowBAddr = (uint32_t)(histen_g_Baddr);
+    DCMI_Handler.OutLowAddr.HistBLowBAddr = (uint32_t)(histen_b_Baddr);
+    DCMI_Handler.OutLowAddr.JpgLowBAddr = (uint32_t)(jpg_Baddr);
+    DCMI_Handler.OutLowAddr.RawLowBAddr = (uint32_t)(raw_Baddr);
 
     DCMI_Init(&DCMI_Handler);
     DCMI_HistConfig(&DCMI_Handler, ENABLE);
 }
 
-int main(void)
+void main(void)
 {
     #ifdef MISC_HAS_DCMI0_HAS_CLK
     dcmi0_clk_en(ENABLE);
@@ -161,44 +160,48 @@ int main(void)
 
     int32_t retVal = 0;
 
+    /* enable global interrupt */
     __enable_irq();
     retVal = ECLIC_Register_IRQ(DCMI0_IRQn, ECLIC_NON_VECTOR_INTERRUPT,
                                     ECLIC_LEVEL_TRIGGER, 1, 1,
                                     DCMI0_IRQHandler);
     if (retVal == -1) {
         simulation_fail();
-        return 0;
+        while (1) ;
     }
-    
-    rgb565_addr = ADDR32P(rgb565_buffer);
-    rgb888_addr = ADDR32P(rgb888_buffer);
-    graysc_addr = ADDR32P(gray_buffer);
-    r_addr = ADDR32P(rch_buffer);
-    g_addr = ADDR32P(gch_buffer);
-    b_addr = ADDR32P(bch_buffer);
-    histen_r_addr = ADDR32P(hist_r_buffer);
-    histen_g_addr = ADDR32P(hist_g_buffer);
-    histen_b_addr = ADDR32P(hist_b_buffer);
-    jpg_addr = ADDR32P(jpg_buffer);
-    raw_addr = ADDR32P(raw_buffer);
+    /* dcmi initial */
+    rgb565_addr = (uint32_t)(CAL_ADDR(DCMI_BUF_A_RGB565_ACC_ADDR_BASE));
+    rgb888_addr = (uint32_t)(CAL_ADDR(DCMI_BUF_A_RGB888_ACC_ADDR_BASE));
+    graysc_addr = (uint32_t)(CAL_ADDR(DCMI_BUF_A_GRAY_ACC_ADDR_BASE));
+    r_addr = (uint32_t)(CAL_ADDR(DCMI_BUF_A_RCH_ACC_ADDR_BASE));
+    g_addr = (uint32_t)(CAL_ADDR(DCMI_BUF_A_GCH_ACC_ADDR_BASE));
+    b_addr = (uint32_t)(CAL_ADDR(DCMI_BUF_A_BCH_ACC_ADDR_BASE));
+    histen_r_addr = (uint32_t)(CAL_ADDR(DCMI_BUF_A_HIST_R_ACC_ADDR_BASE));
+    histen_g_addr = (uint32_t)(CAL_ADDR(DCMI_BUF_A_HIST_G_ACC_ADDR_BASE));
+    histen_b_addr = (uint32_t)(CAL_ADDR(DCMI_BUF_A_HIST_B_ACC_ADDR_BASE));
+    jpg_addr = (uint32_t)(CAL_ADDR(DCMI_BUF_A_JPG_ACC_ADDR_BASE));
+    raw_addr = (uint32_t)(CAL_ADDR(DCMI_BUF_A_RAW_ACC_ADDR_BASE));
 
-    rgb565_Baddr = ADDR32P(rgb565_buffer_b);
-    rgb888_Baddr = ADDR32P(rgb888_buffer_b);
-    graysc_Baddr = ADDR32P(gray_buffer_b);
-    r_Baddr = ADDR32P(rch_buffer_b);
-    g_Baddr = ADDR32P(gch_buffer_b);
-    b_Baddr = ADDR32P(bch_buffer_b);
-    histen_r_Baddr = ADDR32P(hist_r_buffer_b);
-    histen_g_Baddr = ADDR32P(hist_g_buffer_b);
-    histen_b_Baddr = ADDR32P(hist_b_buffer_b);
-    jpg_Baddr = ADDR32P(jpg_buffer_b);
-    raw_Baddr = ADDR32P(raw_buffer_b);
+    rgb565_Baddr = (uint32_t)(CAL_ADDR(DCMI_BUF_B_RGB565_ACC_ADDR_BASE));
+    rgb888_Baddr = (uint32_t)(CAL_ADDR(DCMI_BUF_B_RGB888_ACC_ADDR_BASE));
+    graysc_Baddr = (uint32_t)(CAL_ADDR(DCMI_BUF_B_GRAY_ACC_ADDR_BASE));
+    r_Baddr = (uint32_t)(CAL_ADDR(DCMI_BUF_B_RCH_ACC_ADDR_BASE));
+    g_Baddr = (uint32_t)(CAL_ADDR(DCMI_BUF_B_GCH_ACC_ADDR_BASE));
+    b_Baddr = (uint32_t)(CAL_ADDR(DCMI_BUF_B_BCH_ACC_ADDR_BASE));
+    histen_r_Baddr = (uint32_t)(CAL_ADDR(DCMI_BUF_B_HIST_R_ACC_ADDR_BASE));
+    histen_g_Baddr = (uint32_t)(CAL_ADDR(DCMI_BUF_B_HIST_G_ACC_ADDR_BASE));
+    histen_b_Baddr = (uint32_t)(CAL_ADDR(DCMI_BUF_B_HIST_B_ACC_ADDR_BASE));
+    jpg_Baddr = (uint32_t)(CAL_ADDR(DCMI_BUF_B_JPG_ACC_ADDR_BASE));
+    raw_Baddr = (uint32_t)(CAL_ADDR(DCMI_BUF_B_RAW_ACC_ADDR_BASE));
+
     dcmi_config();
 
+    /* enable Vs synchronization interrupt */
     DCMI_ITConfig(&DCMI_Handler, DCMI_INTEN_VSIE, ENABLE);
-    
+    /* enable FIFO overflow interrupt */
     DCMI_ITConfig(&DCMI_Handler, DCMI_INTEN_OVRIE, ENABLE);
 
+    /* start transfer */
     __HAL_DCMI_CAPTURE_ON(&DCMI_Handler);  
     __HAL_DCMI_ENABLE(&DCMI_Handler);
     DCMI_XCLK_Config(&DCMI_Handler, ENABLE);
@@ -209,11 +212,12 @@ int main(void)
         }
     }                      
 
+    /* successfully trigger and enter FIFO overflow interrupt, then print pass */
     if (overflowFlg) {
         simulation_pass();
     } else {
         simulation_fail();
     }
 
-    return 0;
+    while (1) ;
 }

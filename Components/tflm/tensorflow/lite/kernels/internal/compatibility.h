@@ -47,6 +47,8 @@ limitations under the License.
 #define TFLITE_DCHECK_LT(x, y) ((x) < (y)) ? (void)0 : TFLITE_ASSERT_FALSE
 #endif
 
+// #undef TFLITE_ABORT
+// #define TFLITE_ABORT (void)1
 // TODO(ahentz): Clean up: We should stick to the DCHECK versions.
 #ifndef TFLITE_CHECK
 #define TFLITE_CHECK(condition) (condition) ? (void)0 : TFLITE_ABORT

@@ -3,6 +3,365 @@
 Changelog
 =========
 
+V0.8.0
+------
+
+.. note::
+
+    - Two new benchmark cases ``dhrystone_v2.2`` and ``whetstone_v1.2`` are added in this release.
+    - In Nuclei Studio IDE, if you are importing this Nuclei SDK 0.8.0 as a NPK package, you will be able to see following versions in new project wizard:
+
+      - **Dhrystone Benchmark, Version 2.1**: located in ``application/baremetal/benchmark/dhrystone``, previous existed version
+      - **Whetstone Benchmark, Roy Longbottom Version**: located in ``application/baremetal/benchmark/whetstone``, previous existed version
+      - **Dhrystone Benchmark, Version 2.2**: located in ``application/baremetal/benchmark/dhrystone_v2.2``, **new** introduced version
+      - **Whetstone Benchmark, Netlib Version 1.2**: located in ``application/baremetal/benchmark/whetstone_v1.2``, **new** introduced version
+
+This is release version ``0.8.0`` of Nuclei SDK.
+
+* NMSIS
+
+  - Fix wrong macro ``PLIC_GetThreshold`` & ``PLIC_GetThreshold_S`` implementation for ``core_feature_plic.h``
+  - Add ``MTIME_SRW_CTRL`` bitfields in **SysTimer_Type** structure for ``core_feature_timer.h``
+  - Optimize ECLIC API for better code performance in ``core_feature_eclic.h``
+  - Add SSTC support in ``core_feature_timer.h``, a new macro called ``__SSTC_PRESENT`` is added
+  - Update and add more CSR Union types
+  - Add more CSR macros such shartid csr, worldguard csrs, and related csr bitfield macro
+  - Add the ``BENCH_XLEN_MODE`` macro to enable more accurate cycle and HPM counter measurements for **RV32**,
+    when ``BENCH_XLEN_MODE`` is enabled, the cycle/instret/time/hpm_counter will be 32 bits for rv32 and 64 bits for rv64.
+  - Fix return type error of ``__get_hpm_counter``
+  - Add new APIs to read ``cycle/instret/time/hpm_counter`` with ``XLEN`` bits:
+
+    - ``unsigned long __read_cycle_csr()``
+    - ``unsigned long __read_instret_csr()``
+    - ``unsigned long __read_time_csr()``
+    - ``unsigned long __read_hpm_counter(unsigned long idx)``
+  - Fix ``__clear_core_irq_pending`` and ``__clear_core_irq_pending_s`` implementation in ``core_feature_base.h``
+  - Fix ``__enable_sw_irq_s`` implementation in ``core_feature_base.h``
+  - Add PMA(Physical Memory Attribute) APIs for managing attribute type(Device/Non-Cacheable/Cacheable) of memory regions when **__PMA_PRESENT=1**
+  - Fix and update HPM v1 event macro due to Nuclei ISA documentation update in ``nmsis_bench.h``
+  - Add new PMU v1 and v2 event macros in ``nmsis_bench.h``
+  - Add ``flushpipe`` and ``fence`` in each ccm operation API in ``core_feature_cache.h``
+  - Use ``1UL`` instead of ``1`` in NMSIS/Core header files to avoid left shift overflow issue
+
+* Application
+
+  - Add more application code compile check message for better example requirement explanation
+  - Add :ref:`design_app_demo_sstc` to show how to SSTC(S-Mode timer interrupt extension)
+  - Add :ref:`design_app_rtthread_demo_smode` to show how to run rt_thread in S-Mode, it will require TEE and PMP extension
+  - Remove ``demo_spmp`` application due to hw ``sPMP`` upgraded to ``sMPU`` and no longer supported,
+  - please use :ref:`design_app_demo_smpu` now.
+  - Add ``-fno-tree-tail-merge`` compiler option for threadx RTOS example compiling, which is required for correct
+  - compiling
+  - Fix :ref:`design_app_demo_vnice` insufficient mask length when vlen > 128
+  - Add more documentation for :ref:`design_app_demo_dsp` example
+  - Optimize :ref:`design_app_smphello` spinlock usage and update doc for it
+  - Optimize :ref:`design_app_demo_profiling` example execution speed on hw from about 5min to 30s by decease the loop count
+  - Update :ref:`design_app_freertos_demo` example to use ``configTICK_TYPE_WIDTH_IN_BITS`` instead of ``configUSE_16_BIT_TICKS``
+  - Add :ref:`design_app_demo_pma` case to show how to use PMA related API in ``core_feature_pma.h``
+  - Add :ref:`design_app_demo_smode_plic` to show how to use PLIC in S-Mode, it will require PLIC and PMP extension
+  - Increase freertos timer stack size from ``256`` to ``512`` due to timer task still generate vector instruction even with :ref:`AUTOVEC=0 <develop_buildsystem_var_autovec>`
+  - Add two new benchmark cases :ref:`design_app_dhrystone_v2.2` and :ref:`design_app_whetstone_v1.2` which are the ones used in linux benchmark
+  - Update Terapines ZCC dhrystone and coremark options for ZCC v4.0.0 and give better code size
+  - ``-Ofast`` is deprecated in clang, use ``-O3 -ffast-math``
+
+* SoC
+
+  - Add more documentation about IAR compiler support and porting notes, especially the vector table alignment with the ``MTVT`` CSR.
+  - Add ``nx1000/nx1000f/nx1000fd/ux1000/ux1000f/ux1000fd`` in supported CPU :ref:`develop_buildsystem_var_core` list
+  - Only enable i/d cache when ecc not present in evalsoc startup asm code to avoid x-state propagation during rtl simulation
+  - Fix ``#endif`` not placed correctly when XLCFG_TEE=1 and CODESIZE=1 in system_evalsoc.c
+  - Only initialize ECLIC SMode related registers when TEE really present for evalsoc
+  - Place default vector entry for vector_table_s when SSTC present for evalsoc
+  - Add ``#define _DEFAULT_SOURCE`` in all SoC's newlibc stub implementation to use BSD Standard API when compiler c standard is not gnu c standard ``-std=gnu23``,
+    such as ``-std=c23``, to fix compiler error ``error: implicit declaration of function 'TIMEVAL_TO_TIMESPEC' [-Wimplicit-function-declaration]``
+  - Add ``__SMODE_PRESENT`` macro in ``evalsoc.h`` to represent s-mode present or not
+  - Add support for smode clint and plic support for evalsoc
+  - Add a README.md to introduce evalsoc reference implementation of NMSIS Device Templates in ``SoC/evalsoc/README.md``
+
+* RTOS
+
+  - Add S-Mode RT-Thread support which rely on TEE feature, SSTC feature is preferred
+  - Update FreeRTOS port to use ``configTICK_TYPE_WIDTH_IN_BITS`` instead of ``configUSE_16_BIT_TICKS``
+  - Cherry-pick a FreeRTOS incorrect error checking of prvCreateIdleTasks fix, see https://github.com/FreeRTOS/FreeRTOS-Kernel/commit/a49c35b5dc0f1f521eef3ef993d401af7f26f439
+  - Add ThreadX module support for both RISC-V 32 and 64 bit
+  - Add FreeRTOS lazy fp/vector registers save and restore support
+
+* Build System
+
+  - Add **COMPILE_PREFIX** support for :ref:`develop_buildsystem_var_toolchain` ``nuclei_llvm``, now both ``nuclei_llvm`` and ``nuclei_gnu`` support this variable, you can change it like this ``COMPILE_PREFIX=/path/to/newgcc/bin/riscv64-unknown-elf-`` when do make command
+  - Add :ref:`develop_buildsystem_var_autovec` make variable, when **AUTOVEC=0**, it will disable auto vectorization as much as possible, this is useful for some application which require no auto vectorization
+  - Add ``GDB_UPLOAD_EXTRA_CMDS`` make variable to execute extra commands after upload elf file to target
+  - Add ``run_xlmodel`` make target for evalsoc to run Nuclei Near Cycle Model Simulation
+
+* Tools
+
+  - Add exclusive lock when program fpga for ``nsdk_cli`` tools
+  - Update ``hpm_parse.py`` to match hpm v1 and v2 update
+
+* Misc
+
+  - Attach url of supply doc about debug with multiple FTDI devices in FAQ section
+
+V0.7.1
+------
+
+This is release version ``0.7.1`` of Nuclei SDK.
+
+* NMSIS
+
+  - Fix Cache CCM related API compile fail using c++ compiler
+  - **mfp16mode** csr is renamed to **mmisc_ctl1** due to hw changes
+  - Update prebuilt NMSIS DSP/NN library to release 1.3.1
+
+* SoC
+
+  - Only call ``EnableSUCCM`` in ``_premain_init`` process when CCM present and S/U mode present defined in auto generated cpufeature.h
+
+* Misc
+
+  - Fix various typos found in source code and doc
+  - Recommend evalsoc user to run :ref:`design_app_cpuinfo` to check cpu features it present
+  - If you want to do openocd rtos aware debug, you need to follow note in commit b7ed34e96
+  - Evalsoc uart eclic irq maybe not working due to different cpu configuration
+
+V0.7.0
+------
+
+This is release version ``0.7.0`` of Nuclei SDK.
+
+
+* Application
+
+  - Add ``demo_plic`` case to show how to use PLIC related API in PLIC interrupt mode.
+  - Add ``demo_clint_timer`` case to show how to use systimer in CLINT interrupt mode not ECLIC interrupt mode.
+  - Update ``demo_pmp`` case to make it suitable for when PMP not present.
+  - Change download mode from ``ddr`` to ``sram`` for smp and cache cases to be suitable for some custom soc sdk.
+
+* NMSIS
+
+  - Add more ECC related macros for ``milm_ctl/mdlm_ctl/mcache_ctl`` csr
+  - Add more PLIC interrupt API in ``core_feature_plic.h``
+  - Add more interrupt related API when in plic interrupt mode, see changes in ``core_feature_base.h``
+  - Bump NMSIS version to 1.3.0 with updated NMSIS Core/DSP/NN header files and prebuilt library
+
+* SoC
+
+  - Add **Terapines ZCC NPK** support, require Nuclei Studio >= 2024.06
+  - Merge newlib stub code from many files into one file called ``stubs.c`` for all SoC supported in Nuclei SDK
+  - Enable I/D cache for evalsoc before data/bss initialization steps using ``cpufeature.h`` for faster data initialization
+  - gd32vf103 default CORE name changed from ``n205`` to ``n203`` which are the same in software
+  - gd32vw55x default CORE name changed from ``n307fd`` to ``n300fd`` which are the same in software
+  - evalsoc default CORE name changed from ``n307fd`` to ``n300fd`` which are the same in software
+  - Add plic interrupt and exception related handling code for evalsoc
+  - Fix BPU is not enabled during startup for startup code for IAR compiler, which will increase performance of 600/900/1000 series a lot
+
+* Build System
+
+  - Introduce ``XLCFG_xxx`` make variable for evalsoc which is only internally used by Nuclei to overwrite default cpufeature.h macro definition, which will be useful for some applications such as demo_cidu, demo_cache, demo_spmp, demo_smpu and demo_smode_eclic
+  - Introduce ``ECC_EN`` make variable for evalsoc which is only internally used by Nuclei to control whether ECC check is enabled or disabled.
+  - Add core ``n200e/n202/n202e`` and remove ``n205/n205e/n305/n307/n307fd`` which can be replaced by ``n203/n203e/n300/n300f/n300fd``
+  - Prebuilt IAR projects and workbench are updated due to evalsoc support changes for plic and clint interrupt modes.
+  - Add ``SYSCLK`` make variable for manually set default SYSTEM_CLOCK macro in evalsoc, it is useful for ``CODESIZE=1`` case
+  - Add ``QEMU_MC_EXTOPT`` make variable to pass extra Nuclei Qemu ``-M`` machine options for evalsoc.
+  - Add ``QEMU_CPU_EXTOPT`` make variable to pass extra Nuclei Qemu ``-cpu`` cpu options for evalsoc.
+
+V0.6.0
+------
+
+This is release version ``0.6.0`` of Nuclei SDK.
+
+.. note::
+
+   - Please use  **Nuclei Studio 2024.06** with this Nuclei SDK 0.6.0.
+   - There are many changes in this release, so we decide to name it as 0.6.0, not 0.5.1
+   - This version introduced **ThreadX and FreeRTOS-SMP support** for Nuclei RISC-V Processors.
+   - This version introduced a ``profiling`` middleware and an example to show code coverage and profiling technology
+     using gcov and gprof in **Nuclei Studio 2024.06**.
+   - We introduced support for **Nuclei 100 series RISC-V CPU**, but in seperated Nuclei SDK branches called **master_n100** or **develop_n100**, see https://doc.nucleisys.com/nuclei_n100_sdk
+   - This version introduced support for gd32vw55x chip and Nuclei DLink Board.
+   - Better **Terapines ZCC** toolchain integrated in Nuclei SDK and Nuclei Studio, try ZStudio Lite version here https://www.terapines.com/products/
+   - Better **IAR Workbench** support in Nuclei SDK, with Baremetal SMP and FreeRTOS SMP supported.
+
+* Application
+
+  - Add ThreadX RTOS example to show how to use ThreadX in SDK.
+  - Add Nuclei 1000 series benchmark flags for benchmark examples.
+  - Add ``demo_vnice`` example to show how to use Nuclei Vector NICE feature.
+  - Add ``demo_profiling`` example to how to use gprof and gcov in Nuclei Studio.
+  - Add ``smphello``, ``demo_cidu`` baremetal SMP examples in IAR workbench.
+  - Add FreeRTOS ``smpdemo`` example to show how to use SMP version of FreeRTOS.
+  - Optimize and fix ``cpuinfo`` example for better cpu feature dection.
+  - Optimize benchmark gcc13 flags to provide better performance.
+  - Fix wrong ipc calculating for benchmark examples.
+  - Reset mcycle and minstret when read cycle or instret in benchmark examples.
+  - Fix dhrystone strcmp_xlcz.S removed by make clean in windows.
+  - Update benchmark flags for benchmark examples when compiled with Terapines ZCC Toolchain.
+  - Fix ``lowpower`` example no need to use ``newlib_full`` library.
+
+* NMSIS
+
+  - Update many CSR structure defined in ``core_feature_base.h`` such as ``CSR_MCFGINFO_Type``, ``CSR_MDLMCTL_Type`` and ``CSR_MCACHECTL_Type`` etc.
+  - Add ``__set_rv_cycle`` and ``__set_rv_instret`` API to set cycle and instret csr registers.
+  - Add ``CSR_MTLBCFGINFO_Type`` CSR structure in ``core_feature_base.h``.
+  - Fix protection type error in PMP/sPMP API.
+  - Fix wrong CLIC_CLICINFO_VER_Msk and CLIC_CLICINFO_NUM_Msk macro value in ``core_feature_eclic.h``
+  - Add ``__ROR64`` in ``core_compatiable.h``.
+  - Add and update DSP intrinsic APIs in ``core_feature_dsp.h``.
+  - Add and update Nuclei customized CSRs in ``riscv_encoding.h``.
+  - Sync NMSIS DSP/NN library 1.2.1
+
+* SoC
+
+  - Redesign ``evalsoc`` reference SoC support software for better evalsoc and nuclei cpu support, see :ref:`design_soc_evalsoc_usage`
+  - Remove ``-msave-restore`` in npk.yml to fix dhrystone benchmark value is low in Nuclei Studio issue.
+  - No need to get system clock using ``get_cpu_freq`` for gd32vf103.
+  - In npk.yml, when pass ``-isystem=`` should be changed to ``-isystem =`` as a workaround for Nuclei Studio to pass correct system include header.
+  - Update standard c library and arch ext prompt for soc npk.yml for better hints.
+  - Add ``gd32vf103c_dlink`` board support for Nuclei DLink development.
+  - Fix non-ABS relocation R_RISCV_JAL against symbol '_start' fail for nuclei_llvm toolchain
+  - Add Nuclei ``ux1000fd`` support in both NPK and Makefile based Build System.
+  - Add support for **gd32vw55x** SoC which is Gigadevice new Nuclei RISC-V N300 Processor based WiFi MCU.
+  - Add **SPLITMODE** support for **evalsoc** when evaluate NA class Core.
+  - Allow custom linker script if npk variable ``linker_script`` is not empty.
+  - Explicit declare asm function in gcc asm code if that part of code is a function, which is required by ``gprof`` plugin in Nuclei Studio.
+  - Clear zc bit for non zc elf in mmsic_ctl csr for cases when cpu is not reset but zc bit is set before.
+  - Only print CSR value when CSR is present during ``__premain_init`` for **evalsoc**.
+  - Fix undefined symbol when link cpp for clang ``__eh_frame_start/__eh_frame_hdr_start/__eh_frame_end/__eh_frame_hdr_end``
+  - Add **LDSPEC_EN**, **L2_EN** and **BPU_EN** for evalsoc in Makefile based build system to control
+    load speculative, L2 cache and BPU enable or disable, which is only internally used.
+  - Move eclic and interrupt and exception initialization from startup asm code into premain c code for evalsoc.
+  - Optimize cpu startup when ECLIC not present it will not be initialized, which is helpful for CPU without ECLIC unit.
+  - evalsoc ``SystemIRegionInfo`` variable is removed now, if you want to access to the base address of cpu internal device, you can use ``*_BASEADDR``,
+    such as ``__CIDU_BASEADDR``.
+  - Introduce an IAR startup asm code called ``IAR/startup.S`` for evalsoc to support SMP boot, and for SMP stack setup,
+    different IAR linker script is required, see the iar linker script provided in ``smphello`` or ``freertos/smpdemo``.
+
+* Build System
+
+  - Now disassemble elf will show no alias instructions
+  - Add ``u600*/u900*/ux1000fd`` into support CORE list
+  - Update and optimize toolchain support for Terapines ZCC Toolchain, which can provide better performance
+  - In ``Build/toolchain/nuclei_gnu.mk``, ``-mmemcpy-strategy=scalar`` option is replaced by ``-mstringop-strategy=scalar`` in official gcc 14, see
+    https://gcc.gnu.org/git/?p=gcc.git;a=commit;h=4ae5a7336ac8e1ba57ee1e885b5b76ed86cdbfd5
+
+* RTOS
+
+  - Bump FreeRTOS Kernel to V11.1.0
+  - Bump RTThread Nano to V3.1.5
+  - Introduce FreeRTOS SMP support for Nuclei RISC-V CPU
+  - Introduce Eclipse ThreadX v6.4.1 Support for Nuclei RISC-V CPU
+
+* Misc
+
+  - Add ``Zc/Zicond`` and ``1000`` series support in SDK CLI script used internally
+  - Optimize gitlab ci jobs to speedup job execution time and better merge request pipeline check
+
+
+V0.5.0
+------
+
+This is release version ``0.5.0`` of Nuclei SDK, please use it with `Nuclei Studio 2023.10`_ release.
+
+.. note::
+
+   - This 0.5.0 version is a big change version for Nuclei SDK, it now support `Nuclei Toolchain 2023.10`_,
+     which have gnu toolchain and llvm toolchain in it, gcc version increased to gcc 13, and clang version
+     used is clang 17. It will no longer support old gcc 10 version, since gcc and clang ``-march`` option
+     changed a lot, such as b extension changed to ``_zba_zbb_zbc_zbs``.
+   - This version also introduced other compiler support such as terapines zcc and IAR compiler.
+     For terapines zcc compiler, please visit https://www.terapines.com/ to contact them for toolchain evaluation, pass ``TOOLCHAIN=terapines`` during make to select terapines zcc compiler.
+     For IAR compiler, please visit https://www.iar.com/riscv for IAR workbench evaluation, we provided iar projects to take a try with it.
+   - This version introduced libncrt v3.0.0 support, which split libncrt library into three parts, you need to take care when using newer toolchain.
+   - This version removed demosoc support, please use evalsoc instead.
+   - This version introduced qemu 8.0 support, old qemu will not be supported.
+   - This version introduced Nuclei Studio 2023.10 support which introduced llvm toolchain support via npk, so it can only works with 2023.10 or later version.
+   - This version required a lot of new npk features introduced in `Nuclei Studio 2023.10`_, so it can only be imported as npk package in `Nuclei Studio 2023.10`_ or later version.
+
+* Application
+
+  - Add cpuinfo case to dump nuclei cpu feature
+  - Add stack check demo to demostrate nuclei stack check feature
+  - Add support for gcc13/clang17/terapines/iar compiler
+  - Fix missing break in ``__set_hpm_event`` function, take care if you are using this API.
+  - For different compiler option support, we introduced ``toolchain_$(TOOLCHAIN).mk`` file to place toolchain specified options, see benchmark examples' Makefile
+  - Optimize demo_cidu smp case
+  - Optimize application code and makefile when port for clang, terapines zcc and iar compiler
+  - Change :ref:`develop_buildsystem_var_archext` makefile comment for demo_dsp when using gcc 13
+  - Auto choose proper CPU_SERIES and proper optimization flags for benchmark cases
+  - Optimize whetstone cost to decrease execution time for better ci testing in qemu and fpga
+  - Add Zc and Xxlcz extension optimization for coremark and dhrystone cases
+  - Do specical adaption for demo_pmp/demo_spmp for iar compiler which require customized iar linker icf for this cases
+  - Optimize benchmark flags when using gcc 13
+
+* NMSIS
+
+  - Add bench reset/sample/stop/stat and get usecyc/sumcyc/lpcnt APIs in NMSIS Core
+  - Add more CSRs such as Zc/Stack Check in riscv_encoding.h
+  - Rename NMSIS DSP/NN library name to match gcc 13 changes, eg. ``b -> zba_zbb_zbc_zbs``, so the library name changed a lot
+  - Add IAR compiler support in NMSIS Core
+  - No more bitmanip extension intrinsic header ``<rvintrin.h>`` for gcc13
+  - Fix ``__RV_CLAMP`` macro and add ``__MACHINE/SUPERVISOR/USER_INTERRUPT`` macros
+  - Add ``__get_hart_index`` and ``SysTimer_GetHartID`` and modify ``__get_hart_id`` API
+  - In <Device.h>, we introduced ``__HARTID_OFFSET`` and ``__SYSTIMER_HARTID`` macro to represent timer hart index relation with cpu hartid for AMP SoC
+  - Update NMSIS Core/DSP/NN header files to `NMSIS 1.2.0`_
+  - Update NMSIS DSP/NN prebuilt library to v1.2.0, and added F16 prebuilt library
+
+* SOC
+
+  - **CAUTION**: Demosoc support is removed since evalsoc is the successor, please use **evalsoc** now.
+  - Set **RUNMODE_CCM_EN** macro when **CCM_EN** make variable passed and allow ``__CCM_PRESENT`` overwrite by **RUNMODE_CCM_EN** macro
+  - Enable ``__CIDU_PRESENT`` macro passed via compiler option
+  - Update cpu startup asm code to fix clang compile issue such as STB_WEAK warning and non-ABS relocation error
+  - Update cpu startup asm code to support zcmt jump table
+  - Update gnu linker files to support zcmt extension
+  - Update gnu linker files to fix 2 byte gap issue, and align section to 8bytes and reorg sections
+  - Update openocd configuration files to support openocd new version
+  - Make ``metal_tty_putc/getc`` with ``__USED`` attribute to avoid ``-flto`` build and link fail
+  - Add startup and exception code and iar linker icf files for IAR compiler support
+  - Add new macros ``__HARTID_OFFSET`` and ``__SYSTIMER_HARTID`` in evalsoc.h
+  - Add **HARTID_OFFSET** make variable to control hartid offset for evalsoc
+  - Boot hartid check no longer only compare lower 8bits for evalsoc
+  - Currently IAR compiler support is only for single core support, smp support is not yet ready and need to use in IAR workbench
+  - Update Nuclei Studio NPK files to support both gcc and llvm toolchain support, this require `Nuclei Studio 2023.10`_, which is incompatiable with previous IDE version.
+
+* Build System
+
+  - Fix semihost not working when link with semihost library
+  - Add support for gcc 13, clang 17, terapines zcc toolchain using :ref:`develop_buildsystem_var_toolchain` make variable, eg. ``TOOLCHAIN=nuclei_gnu`` for gnu gcc toolchain, ``TOOLCHAIN=nuclei_llvm`` for llvm toolchain, ``TOOLCHAIN=terapines`` for terapines zcc toolchain
+  - Add support for libncrt v3.0.0, which spilt libncrt into 3 parts, the c library part, fileops part, and heapops part, so :ref:`develop_buildsystem_var_ncrtheap` and :ref:`develop_buildsystem_var_ncrtio` makefile variable are added to support new version of libncrt, about upgrading libncrt, please check :ref:`develop_buildsystem_var_stdclib`
+  - To support both gcc, clang, zcc, now we no longer use ``--specs=nano.specs`` like ``--specs=`` gcc only options, since clang don't support it, we directly link the required libraries according to the library type you want to use in Makefile, group all the required libraries using ``--start-group archives --end-group`` of linker option, see https://sourceware.org/binutils/docs/ld/Options.html, but when using Nuclei Studio, the Eclipse CDT based IDE didn't provided a good way to do library group, here is an issue tracking it, see https://github.com/eclipse-embed-cdt/eclipse-plugins/issues/592
+
+    - And also now we defaultly enabled ``-nodefaultlibs`` option to not use any standard system libraries when linking, so we need to specify the system libraries we want to use during linking, which is the best way to support both gcc and clang toolchain.
+
+  - When using libncrt library, this is no need to link with other libgcc library, c library or math library, such as gcc libgcc library(``-lgcc``), newlib c library(``-lc/-lc_nano``) and math library(``-lm``), the c and math features are also provided in libncrt library
+  - When using Nuclei Studio with imported Nuclei SDK NPK package, you might meet with undefined reference issue during link
+  - The use of :ref:`develop_buildsystem_var_archext` is changed for new toolchain, eg. you can't pass ``ARCH_EXT=bp`` to represent b/p extension, instead you need to pass ``ARCH_EXT=_zba_zbb_zbc_zbs_xxldspn1x``
+  - Show CC/CXX/GDB when make showflags
+  - Add u900 series cores support
+  - No longer support gd32vf103 soc run on qemu
+  - Add extra ``-fomit-frame-pointer -fno-shrink-wrap-separate`` options for Zc extension to enable zcmp instruction generation
+  - Extra **CPU_SERIES** macro is passed such (200/300/600/900) during compiling for benchmark examples
+  - When you want to select different nmsis library arch, please use :ref:`develop_buildsystem_var_nmsis_lib_arch` make variable, see demo_dsp as example
+
+* Tools
+
+  - A lot of changes mainly in nsdk cli configs have been made to remove support of demosoc, and change it to evalsoc
+  - A lot of changes mainly in nsdk cli configs have been made to support newer :ref:`develop_buildsystem_var_archext` variable format
+  - Add llvm ci related nsdk cli config files
+  - Add Zc/Xxlcz fpga benchmark config files
+  - Support qemu 8.0 in nsdk cli tools
+  - Update configurations due to application adding and updating
+
+* RTOS
+
+  - Add freertos/ucosii/rtthread porting code for IAR compiler
+  - Enable vector when startup new task for rtos for possible execute rvv related instruction exception
+
+* Misc
+
+  - Change gitlab ci to use `Nuclei Toolchain 2023.10`_
+  - Add IAR workbench workspace and projects for evalsoc, so user can quickly evaluate IAR support in IAR workbench
+
 V0.4.1
 ------
 
@@ -876,3 +1235,6 @@ Here are the main features of this release:
 .. _RomanBuchert: https://github.com/RomanBuchert
 .. _michahoiting: https://github.com/michahoiting
 .. _NMSIS 1.0.3 Changelog: https://doc.nucleisys.com/nmsis/changelog.html#v1-0-3
+.. _Nuclei Studio 2023.10: https://github.com/Nuclei-Software/nuclei-studio/releases/tag/2023.10
+.. _Nuclei Toolchain 2023.10: https://github.com/riscv-mcu/riscv-gnu-toolchain/releases/tag/nuclei-2023.10
+.. _NMSIS 1.2.0: https://github.com/Nuclei-Software/NMSIS/releases/tag/1.2.0

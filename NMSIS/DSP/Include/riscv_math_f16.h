@@ -24,10 +24,10 @@
  * limitations under the License.
  */
 
-#ifndef _RISCV_MATH_F16_H
-#define _RISCV_MATH_F16_H
+#ifndef RISCV_MATH_F16_H
+#define RISCV_MATH_F16_H
 
-#include "riscv_math.h"
+//#include "riscv_math.h"
 
 #ifdef   __cplusplus
 extern "C"

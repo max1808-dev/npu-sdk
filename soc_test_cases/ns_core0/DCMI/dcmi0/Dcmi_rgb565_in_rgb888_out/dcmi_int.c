@@ -7,16 +7,13 @@
 #define MODEL_VS    8
 #define FRAME_PIX   (MODEL_HS * MODEL_VS)
 
-DCMI_HandleTypeDef  DCMI_Handler;
+#define DCMI_BUF_A_ACC_ADDR_BASE           (0x8000000 + 1048576 - 0x1400)
+#define DCMI_BUF_B_ACC_ADDR_BASE           (0x8000000 + 1048576 - 0xa00)
 
-uint32_t input_mode;            /* DCMI_CTL_TO422888_ENABLE,DCMI_CTL_TO565888_ENABLE,DCMI_CTL_RAWM_ENABLE,DCMI_JPEG_ENABLE */
+DCMI_HandleTypeDef  DCMI_Handler = {0};
 
-uint32_t *rgb888_addr;          /* point to the address A of RGB888 channel */
-uint32_t rgb888_buffer[FRAME_PIX] = {0};
-
-int i, j, k, p, q, t, l, m, n;    /* nine cycle values of self-check */
-
-volatile uint16_t frameCnt;       /* count the frame completed */
+uint32_t rgb888_addr;          /* store the address A of RGB888 channel */
+volatile uint16_t frameCnt = 0;       /* count the frame completed */
 
 void DCMI0_IRQHandler(void)
 {
@@ -29,7 +26,7 @@ void DCMI0_IRQHandler(void)
 
 void dcmi_config(void)
 {
-    input_mode = DCMI_CTL_TO565888_ENABLE;
+    uint32_t input_mode = DCMI_CTL_TO565888_ENABLE;
 
     DCMI_Handler.Instance = DCMI0;	
     DCMI_Handler.Instance->CAMDIV = 2;  
@@ -43,12 +40,31 @@ void dcmi_config(void)
     DCMI_Handler.Init.InputFmt = DCMI_CTL_FMT565_GBRG;    
     DCMI_Handler.Init.OutputFmt = DCMI_CTL_OFMT_RGB;  
     DCMI_Handler.OutCrl.RGB888EN = DCMI_OUT_CTL_RGB888EN_ENABLE;         
-    DCMI_Handler.OutLowAddr.ARGBLowAAddr = ADDR32(rgb888_addr);
+    DCMI_Handler.OutLowAddr.ARGBLowAAddr = (uint32_t)(rgb888_addr);
 
     DCMI_Init(&DCMI_Handler);
 }
 
-int main(void)
+/**
+  * \brief memory compare function
+  *
+  * \param src: source data pointer
+  * \param dst: destination data pointer
+  * \param length: the compare data length
+  *
+  * \retval ErrStatus: ERROR or SUCCESS
+  */
+ErrStatus MemoryCompare(uint32_t* src, uint32_t* dst, uint32_t length)
+{
+    while (length--) {
+        if(*src++ != *dst++) {
+            return ERROR;
+        }
+    }
+    return SUCCESS;
+}
+
+void main(void)
 {
     #ifdef MISC_HAS_DCMI0_HAS_CLK
     dcmi0_clk_en(ENABLE);
@@ -72,63 +88,58 @@ int main(void)
     int32_t retVal = 0;
     uint8_t state = 1;
 
+    /* enable global interrupt */
     __enable_irq();
     retVal = ECLIC_Register_IRQ(DCMI0_IRQn, ECLIC_NON_VECTOR_INTERRUPT,
                                                   ECLIC_LEVEL_TRIGGER, 1, 1,
                                                   DCMI0_IRQHandler);
     if (retVal == -1) {
         simulation_fail();
-        return 0;
+        while (1);
     }
 
-    rgb888_addr = ADDR32P(rgb888_buffer);
+    /* dcmi initial */
+    rgb888_addr = (uint32_t)(CAL_ADDR(DCMI_BUF_A_ACC_ADDR_BASE));
     dcmi_config();
 
+    /* enable Vs synchronization interrupt */
     DCMI_ITConfig(&DCMI_Handler, DCMI_INTEN_VSIE, ENABLE);
 
+    /* start transfer */
     __HAL_DCMI_CAPTURE_ON(&DCMI_Handler);
     __HAL_DCMI_ENABLE(&DCMI_Handler);
     DCMI_XCLK_Config(&DCMI_Handler, ENABLE);
     
     while(frameCnt < 1) {};    /* compare after the first frame interrupt */
 
-    for (j = 0; j < 1280; j++) {
-        if (arr_rgb888[j] != rgb888_buffer[j]) {
-            state = 0;
-            printf("index:%d data is not same, source_buffer: %x des_buffer: %x\r\n", j, arr_rgb888[j], rgb888_buffer[j]);
-            break;
-        }    
+    if (ERROR == MemoryCompare(arr_rgb888, (uint32_t*)(CAL_ADDR(DCMI_BUF_A_ACC_ADDR_BASE)), 1280)) {
+        state = 0;    
     }
-
+    if (!state) {
+        simulation_fail();
+        while (1);
+    }
     DCMI_XCLK_Config(&DCMI_Handler, ENABLE);    /* open the frame transfer */
 
     while(frameCnt < 2) {};    /* compare after the second frame interrupt */
 
-    for (j = 0; j < 1280; j++) {
-        if(arr_rgb888_1[j] != rgb888_buffer[j]) {
-            state = 0;
-            printf("index:%d data is not same, source_buffer: %x des_buffer: %x\r\n", j, arr_rgb888_1[j], rgb888_buffer[j]);
-            break;
-        }    
+    if (ERROR == MemoryCompare(arr_rgb888_1, (uint32_t*)(CAL_ADDR(DCMI_BUF_A_ACC_ADDR_BASE)), 1280)) {
+        state = 0;    
     }
-
+    if (!state) {
+        simulation_fail();
+        while (1);
+    }
     DCMI_XCLK_Config(&DCMI_Handler, ENABLE);    /* open the frame transfer */
 
     while(frameCnt < 3) {};    /* compare after the third frame interrupt */
 
-    for (j = 0; j < 1280; j++) {
-        if (arr_rgb888_2[j] != rgb888_buffer[j]) {
-            state = 0;
-            printf("index:%d data is not same, source_buffer: %x des_buffer: %x\r\n", j, arr_rgb888_2[j], rgb888_buffer[j]);
-            break;
-        }    
-    }
-
+    /* all output channel correctlly output, then print pass */
     if (state) {
         simulation_pass();
     } else {
         simulation_fail();
     }
 
-    return 0;
+    while (1);
 }

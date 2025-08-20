@@ -2,11 +2,13 @@
 #include "nuclei_sdk_hal.h"
 
 #if !defined(__CIDU_PRESENT) || (__CIDU_PRESENT != 1)
-/* __CIDU_PRESENT should be defined in <Device>.h */
+/* __CIDU_PRESENT shoulu be defined in <Device>.h */
 #warning "__CIDU_PRESENT is not defined or equal to 1, please check!"
+#warning "This example require CPU CIDU feature!"
 #endif
 
 #if !defined(SMP_CPU_CNT)
+#warning "This example require CPU SMP feature!"
 #error "SMP_CPU_CNT macro is not defined, please set SMP_CPU_CNT to integer value > 1"
 #endif
 
@@ -40,7 +42,7 @@ void eclic_uart0_int_handler()
 
     /* Protect the uart0, in case that other core access */
     CIDU_AcquireSemaphore_Block(UART0_SEMAPHORE, hartid);
-    printf("Core %d enters uart0_receive_handler\n", hartid);
+    printf("Core %lu enters uart0_receive_handler\n", hartid);
     /* Job finished, release the semaphore */
     CIDU_ReleaseSemaphore(UART0_SEMAPHORE);
 
@@ -54,14 +56,14 @@ void eclic_uart0_int_handler()
     /* Protect the uart0, in case that other core access */
     CIDU_AcquireSemaphore_Block(UART0_SEMAPHORE, hartid);
 
-    printf("Core %d wants to process rx input\n", hartid);
+    printf("Core %lu wants to process rx input\n", hartid);
     status = uart_get_status(SOC_DEBUG_UART);
     if (status & UART_IP_RXIP_MASK) {
         unsigned char c_get;
         // Clear rx pending
         uart_clear_status(SOC_DEBUG_UART, UART_IP_RXIP_MASK);
         c_get = getchar();
-        printf("Core %d processed input:%c\n", hartid, c_get);
+        printf("Core %lu processed input:%c\n", hartid, c_get);
     }
     /* Job finished, release the semaphore */
     CIDU_ReleaseSemaphore(UART0_SEMAPHORE);
@@ -84,7 +86,7 @@ void eclic_inter_core_int_handler()
         sender_id++;
         if (val & 0x01) {
             /* find one sender */
-            printf("Core %d has received interrupt from core %d\n", hartid, sender_id - 1);
+            printf("Core %lu has received interrupt from core %u\n", hartid, sender_id - 1);
             /* Job finished, reset the core interrupt status */
             CIDU_ClearInterCoreIntReq(sender_id - 1, hartid);
         }
@@ -108,10 +110,10 @@ int other_harts_main(unsigned long hartid)
 {
     /* Register uart0 interrupt receive message handler */
     ECLIC_Register_IRQ(UART0_IRQn, ECLIC_NON_VECTOR_INTERRUPT,
-                        ECLIC_LEVEL_TRIGGER, INTLEVEL, INTPRIORITY, eclic_uart0_int_handler);
+                        ECLIC_LEVEL_TRIGGER, INTLEVEL, INTPRIORITY, (void*)eclic_uart0_int_handler);
     /* Register inter core interrupt handler */
     ECLIC_Register_IRQ(InterCore_IRQn, ECLIC_NON_VECTOR_INTERRUPT,
-                        ECLIC_LEVEL_TRIGGER, INTLEVEL, INTPRIORITY, eclic_inter_core_int_handler);
+                        ECLIC_LEVEL_TRIGGER, INTLEVEL, INTPRIORITY, (void*)eclic_inter_core_int_handler);
 
     // Enable interrupts in general.
     __enable_irq();
@@ -127,6 +129,10 @@ int main(void)
 {
     int ret = 0;
     unsigned long hartid = __get_hart_id();
+    if ((__RV_CSR_READ(CSR_MCFG_INFO) & MCFG_INFO_SMP) == 0) {
+        printf("[WARN] SMP & CIDU not present! Exit now!\n");
+        return 0;
+    }
 #if defined(__CIDU_PRESENT) && (__CIDU_PRESENT == 1)
     if (hartid == BOOT_HARTID) { // boot hart
         /* CIDU_BroadcastExtInterrupt(IRQn_MAP_TO_EXT_ID(UART0_IRQn), CIDU_RECEIVE_INTERRUPT_EN(0)
@@ -135,10 +141,10 @@ int main(void)
 
         /* Register uart0 interrupt receive message handler */
         ECLIC_Register_IRQ(UART0_IRQn, ECLIC_NON_VECTOR_INTERRUPT,
-                            ECLIC_LEVEL_TRIGGER, INTLEVEL, INTPRIORITY, eclic_uart0_int_handler);
+                            ECLIC_LEVEL_TRIGGER, INTLEVEL, INTPRIORITY, (void*)eclic_uart0_int_handler);
         /* Register inter core interrupt handler */
         ECLIC_Register_IRQ(InterCore_IRQn, ECLIC_NON_VECTOR_INTERRUPT,
-                            ECLIC_LEVEL_TRIGGER, INTLEVEL, INTPRIORITY, eclic_inter_core_int_handler);
+                            ECLIC_LEVEL_TRIGGER, INTLEVEL, INTPRIORITY, (void*)eclic_inter_core_int_handler);
 
         // Enable interrupts in general.
         __enable_irq();
@@ -153,7 +159,9 @@ int main(void)
         ret = other_harts_main(hartid);
     }
 #else
-    printf("[ERROR]__CIDU_PRESENT must be defined as 1 in <Device>.h!\r\n");
+    if (hartid == BOOT_HARTID) { // boot hart
+        printf("[ERROR]__CIDU_PRESENT must be defined as 1 in <Device>.h!\r\n");
+    }
 #endif
     return ret;
 }

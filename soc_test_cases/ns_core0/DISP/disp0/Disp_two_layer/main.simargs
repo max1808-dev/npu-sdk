@@ -1,1 +1,2 @@
 +TEST_NAME=DISP_two_layer
++TEST_LOOPBACK=disp_self_check_connect

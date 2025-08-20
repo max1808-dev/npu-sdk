@@ -22,6 +22,14 @@
 
 #define  sFLASH_ID              0XC22019
 
+#ifndef QSPI_XIP0_MEM_BASE
+#ifdef QSPI_XIP0_FRTDEC_XIP_BASE
+#define QSPI_XIP0_MEM_BASE QSPI_XIP0_FRTDEC_XIP_BASE
+#else
+#define QSPI_XIP0_MEM_BASE QSPI_FLASH_BASE
+#endif
+#endif
+
 /* flash operation cmd instruction */
 #define FLASH_WriteEnable               0x06
 #define FLASH_WriteDisable              0x04
@@ -197,39 +205,50 @@ void SPI_PageRead(uint8_t cmd, uint8_t* buf, uint32_t addr)
     SPI_CS_OFF;
 }
 
-void SPI_XIPDdrRx(uint32_t cmd_code, uint32_t proto)
+void Xip_RxTimingConfig(uint32_t cmd_code, uint32_t data_proto)
 {
-    QSPI_XIP_ReadStruct read_struct = {0};
+    QSPI_XIP_TimingTypedef xip_timing;
+    QSPI_XIP_DdrEnableTypedef xip_ddr_en = {0};
+    xip_timing.QSPI_XIP_FFMT_u.reg_ffmt = 0;
+    xip_timing.QSPI_XIP_FFMT1_u.reg_ffmt1 = 0;
+
+    xip_timing.QSPI_XIP_FFMT_u.bit_ffmt.spi_cmd_en = ENABLE;
+    xip_timing.QSPI_XIP_FFMT_u.bit_ffmt.spi_endina_f = QSPI_XIP_ENDIAN_MSB;
+    xip_timing.QSPI_XIP_FFMT_u.bit_ffmt.spi_addr_len = QSPI_XIP_3BYTE_MODE;
+    xip_timing.QSPI_XIP_FFMT_u.bit_ffmt.spi_cmd_proto = QSPI_XIP_SINGLE_LINE;
+    xip_timing.QSPI_XIP_FFMT_u.bit_ffmt.spi_addr_proto = data_proto;
+    xip_timing.QSPI_XIP_FFMT_u.bit_ffmt.spi_data_proto = data_proto;
+    xip_timing.QSPI_XIP_FFMT_u.bit_ffmt.spi_cmd_code = cmd_code;
+    xip_timing.QSPI_XIP_FFMT_u.bit_ffmt.spi_pad_code = 0x00;
+    xip_timing.QSPI_XIP_FFMT_u.bit_ffmt.spi_pad_cnt = 6;
+    QSPI_XIP_TimingConfig(QSPI_XIP0, &xip_timing);
+
+    xip_ddr_en.CMD_DDR_EN = DISABLE;
+    xip_ddr_en.ADDR_DDR_EN = ENABLE;
+    xip_ddr_en.MODE_DDR_EN = DISABLE;
+    xip_ddr_en.DATA_DDR_EN = ENABLE;
     
-    read_struct.PAD_CODE = 0x00;
-    read_struct.CMD_CODE = cmd_code;
-    read_struct.DATA_PROTO = proto;
-    read_struct.ADDR_PROTO = proto;
-    read_struct.CMD_PROTO = 0;
-    read_struct.PAD_CNT = 6;
-    read_struct.ADDR_LEN = 3;
-    read_struct.ENDINA = 0;
-    read_struct.CMD_EN = 1;
-    QSPI_XIP0->FFMT1 |= (0x5 << QSPI_XIP_FFMT1_DDR_EN_OFS);
-    QSPI_XIP_RDConfig(QSPI_XIP0, &read_struct);
-    QSPI_XIP_Enable(QSPI_XIP0, ENABLE);
+    QSPI_XIP_DdrEnable(QSPI_XIP0, xip_ddr_en);
 }
 
 void print_data(uint8_t* data)
 {
     for (int i = 0; i < 16; i++) {
-        printf("%#x ", data[i]);
+        printf("0x%x ", data[i]);
     }
-    printf("\n");
+    printf("\r\n");
 }
 
-int main(void)
+void main(void)
 {
     uint8_t write_buf[256] = {0};
     uint8_t read_buf[256] = {0};
 
 #ifdef MISC_HAS_QSPI_XIP0_HAS_CLK
     qspi_xip0_clk_en(ENABLE);
+#endif
+#ifdef MISC_HAS_QSPI_XIP0_CLK_DIV
+    qspi_xip0_clk_div(0);
 #endif
 #ifdef MISC_HAS_QSPI_XIP0_RST
     qspi_xip0_set_rst(DISABLE);
@@ -254,25 +273,26 @@ int main(void)
     } else {
         printf("4 line data cmp error\n");
         simulation_fail();
-        printf("write_buf\n");
+        printf("write_buf : ");
         print_data(write_buf);
-        printf("read_buf\n");
+        printf("read_buf  : ");
         print_data(read_buf);
         while (1) {}
     }
 
     memset(read_buf, 0x00, 0);
 
-    SPI_XIPDdrRx(FLASH_DdrReadQuad, 2);
-    memcpy(read_buf, (void*)QSPI_XIP0_BASE, 0);
-    if (0 == memcmp(write_buf, read_buf, 0)) {
+    Xip_RxTimingConfig(FLASH_DdrReadQuad, QSPI_XIP_QUAD_LINE);
+    QSPI_XIP_Enable(QSPI_XIP0, ENABLE);
+    memcpy(read_buf, (void*)QSPI_XIP0_MEM_BASE, 256);
+    if (0 == memcmp(write_buf, read_buf, 256)) {
         printf("4 line XIP read data cmp pass\n");
     } else {
         printf("4 line XIP read data cmp error\n");
         simulation_fail();
-        printf("write_buf\n");
+        printf("write_buf : ");
         print_data(write_buf);
-        printf("read_buf\n");
+        printf("read_buf  : ");
         print_data(read_buf);
         while (1) {}
     }

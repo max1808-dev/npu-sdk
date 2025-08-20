@@ -19,36 +19,18 @@
 #include "ns.h"
 #include "ns_misc.h"
 
-/**
-  * \brief       This function is going to be scrapped and do not use.
-  * \param[in]   MISC_BASE: This function is going to be scrapped and do not use.
-  * \param[in]   Status: This function is going to be scrapped and do not use.
-  *              This parameter can be: ENABLE or DISABLE.
-  */
-uint32_t misc_reset_flag(addr_xlen MISC_BASE)
-{
-    
-}
-
-/**
-  * \brief       This function is going to be scrapped and do not use.
-  * \param[in]   MISC_BASE: This function is going to be scrapped and do not use.
-  * \param[in]   Status: This function is going to be scrapped and do not use.
-  *              This parameter can be: ENABLE or DISABLE.
-  */
-void misc_clk_cfg(addr_xlen MISC_BASE, uint32_t rcc_bit,  ControlStatus status) 
-{
-    if(status == ENABLE)
-        REG32(MISC_BASE + SUBM_CLK_CTRL0_OFS + (rcc_bit/32)*4 ) |= BIT((rcc_bit%32));
-    else
-        REG32(MISC_BASE + SUBM_CLK_CTRL0_OFS + (rcc_bit/32)*4 )  &= ~BIT((rcc_bit%32));
-}
+#ifdef RESET_CTRL0_OFS
+#define  RESET_CTRL0_BASE   RESET_CTRL0_OFS
+#else
+#define  RESET_CTRL0_BASE   SUBM_RESET_CTRL0_OFS
+#endif
 
 /**
   * \brief       Enables or disables the clock.
   * \param[in]   reg_base: mis control based adress.
-  * \param[in]   reg_base: mis control offset adress.
-  * \param[in]   status: new state of the the specified peripheral clock.
+  * \param[in]   offset  : mis control register offset .
+  * \param[in]   bit     : mis control register bit offset.
+  * \param[in]   status  : new state of the the specified peripheral clock.
   *              This parameter can be: ENABLE or DISABLE.
   */
 static inline void misc_clk_cfg1(addr_xlen reg_base, uint32_t offset, uint32_t bit, ControlStatus status) 
@@ -71,13 +53,14 @@ void  misc_clk_div(addr_xlen misc_base, uint32_t clk_ctrlx_ofs ,uint8_t div_val)
 }
 
 /**
-  * \brief       Enables or disables the clock.
+  * \brief       Configurates the clock divider.
   * \param[in]   reg_base: mis control based adress.
   * \param[in]   offset: mis control clock control offset adress.
+  * \param[in]   div_val: division coefficient.
   * \param[in]   start: control register start bit.
   * \param[in]   end: control register end bit.
   */
- static inline  void misc_clk_div1(addr_xlen reg_base, uint32_t offset ,uint8_t div_val ,uint32_t start,uint32_t end) 
+ static inline  void misc_clk_div1(addr_xlen reg_base, uint32_t offset ,uint32_t div_val ,uint32_t start,uint32_t end) 
 {
     REG32(reg_base + offset  ) &= ~BITS(start,end);
     REG32(reg_base + offset  ) = div_val<<start;
@@ -87,8 +70,8 @@ void  misc_clk_div(addr_xlen misc_base, uint32_t clk_ctrlx_ofs ,uint8_t div_val)
   * \brief      Configurates the specified peripheral Reset.
   * \param[in]  reg_base: mis control based adress.
   * \param[in]  offset: reg offset addr.
-  * \param[in]  bit: Configurates the new state of the peripheral.   
-  * \param[in]  Status: frequency division coefficient.
+  * \param[in]  bit: mis control register bit offset.   
+  * \param[in]  Status: the rst status of function.
   *             This parameter can be: ENABLE or DISABLE.
   */
  static inline  void misc_reset_cfg(addr_xlen reg_base, uint32_t offset, uint32_t bit, ControlStatus Status)
@@ -97,6 +80,44 @@ void  misc_clk_div(addr_xlen misc_base, uint32_t clk_ctrlx_ofs ,uint8_t div_val)
         REG32(reg_base + offset) |= BIT(bit);
     else
         REG32(reg_base + offset) &= ~BIT(bit);
+}
+
+uint32_t get_status_reset_ctrl0(uint32_t flag)
+{
+    return REG32(0x18100000+0x0) & flag;
+}
+
+uint32_t get_status_reset_ctrl1(uint32_t flag)
+{
+    return REG32(0x18100000+0x4) & flag;
+}
+
+uint32_t get_status_reset_ctrl2(uint32_t flag)
+{
+    return REG32(0x18100000+0x8) & flag;
+}
+
+uint32_t get_status_reset_ctrl3(uint32_t flag)
+{
+    return REG32(0x18100000+0xc) & flag;
+}
+
+/**
+  * \brief      Get the status_ of soc_misc_cpu0_rst_n.
+  * \retval     The status_ of soc_misc_cpu0_rst_n.
+  */
+uint32_t get_status_soc_misc_cpu0_rst_n(void)
+{
+    return REG32(0x18100000+0x0) & BIT(3);
+}
+
+/**
+  * \brief      Get the status_ of soc_misc_cpu0_rst_n.
+  * \retval     The status_ of soc_misc_cpu0_rst_n.
+  */
+uint32_t Get_status_soc_misc_cpu0_rst_n(void)
+{
+    return REG32(0x18100000+0x0) & BIT(3);
 }
 
 /**
@@ -165,153 +186,109 @@ void clear_reset_status(void)
 
 /**
   * \brief      Enables or disables iomux reset.
-  * \param[in]  status: new state of the iomux reset.
+  * \param[in]  Status: new state of the iomux reset.
   *                     This parameter can be: ENABLE or DISABLE.
   */
 void iomux_set_rst(ControlStatus Status)
-{
-    misc_reset_cfg(0x18100000,0x20,18,Status);
-        
-}
-
-/**
-  * \brief      Enables or disables idu reset.
-  * \param[in]  status: new state of the idu reset.
-  *                     This parameter can be: ENABLE or DISABLE.
-  */
-void idu_set_rst(ControlStatus Status)
-{
-    misc_reset_cfg(0x18100000,0x20,17,Status);
-        
-}
-
-/**
-  * \brief      Enables or disables sram0 reset.
-  * \param[in]  status: new state of the sram0 reset.
-  *                     This parameter can be: ENABLE or DISABLE.
-  */
-void sram0_set_rst(ControlStatus Status)
-{
-    misc_reset_cfg(0x18100000,0x20,16,Status);
-        
-}
-
-/**
-  * \brief      Enables or disables g2d0 reset.
-  * \param[in]  status: new state of the g2d0 reset.
-  *                     This parameter can be: ENABLE or DISABLE.
-  */
-void g2d0_set_rst(ControlStatus Status)
-{
-    misc_reset_cfg(0x18100000,0x20,15,Status);
-        
-}
-
-/**
-  * \brief      Enables or disables dcmi0 reset.
-  * \param[in]  status: new state of the dcmi0 reset.
-  *                     This parameter can be: ENABLE or DISABLE.
-  */
-void dcmi0_set_rst(ControlStatus Status)
 {
     misc_reset_cfg(0x18100000,0x20,14,Status);
         
 }
 
 /**
-  * \brief      Enables or disables disp0 reset.
-  * \param[in]  status: new state of the disp0 reset.
+  * \brief      Enables or disables idu reset.
+  * \param[in]  Status: new state of the idu reset.
   *                     This parameter can be: ENABLE or DISABLE.
   */
-void disp0_set_rst(ControlStatus Status)
+void idu_set_rst(ControlStatus Status)
 {
     misc_reset_cfg(0x18100000,0x20,13,Status);
         
 }
 
 /**
-  * \brief      Enables or disables gmc0 reset.
-  * \param[in]  status: new state of the gmc0 reset.
+  * \brief      Enables or disables sram0 reset.
+  * \param[in]  Status: new state of the sram0 reset.
   *                     This parameter can be: ENABLE or DISABLE.
   */
-void gmc0_set_rst(ControlStatus Status)
+void sram0_set_rst(ControlStatus Status)
 {
     misc_reset_cfg(0x18100000,0x20,12,Status);
         
 }
 
 /**
-  * \brief      Enables or disables sai0 reset.
-  * \param[in]  status: new state of the sai0 reset.
+  * \brief      Enables or disables nacc0 reset.
+  * \param[in]  Status: new state of the nacc0 reset.
   *                     This parameter can be: ENABLE or DISABLE.
   */
-void sai0_set_rst(ControlStatus Status)
+void nacc0_set_rst(ControlStatus Status)
 {
-    misc_reset_cfg(0x18100000,0x20,11,Status);
+    misc_reset_cfg(0x18100000,0x20,2,Status);
         
 }
 
 /**
-  * \brief      Enables or disables sdio0_dma reset.
-  * \param[in]  status: new state of the sdio0_dma reset.
+  * \brief      Enables or disables xil_ddr4 reset.
+  * \param[in]  Status: new state of the xil_ddr4 reset.
   *                     This parameter can be: ENABLE or DISABLE.
   */
-void sdio0_dma_set_rst(ControlStatus Status)
+void xil_ddr4_set_rst(ControlStatus Status)
 {
     misc_reset_cfg(0x18100000,0x20,10,Status);
         
 }
 
 /**
-  * \brief      Enables or disables sdio0 reset.
-  * \param[in]  status: new state of the sdio0 reset.
+  * \brief      Enables or disables sai0 reset.
+  * \param[in]  Status: new state of the sai0 reset.
   *                     This parameter can be: ENABLE or DISABLE.
   */
-void sdio0_set_rst(ControlStatus Status)
+void sai0_set_rst(ControlStatus Status)
 {
     misc_reset_cfg(0x18100000,0x20,9,Status);
         
 }
 
 /**
-  * \brief      Enables or disables lgpio0 reset.
-  * \param[in]  status: new state of the lgpio0 reset.
+  * \brief      Enables or disables g2d0 reset.
+  * \param[in]  Status: new state of the g2d0 reset.
   *                     This parameter can be: ENABLE or DISABLE.
   */
-void lgpio0_set_rst(ControlStatus Status)
+void g2d0_set_rst(ControlStatus Status)
 {
     misc_reset_cfg(0x18100000,0x20,8,Status);
         
 }
 
 /**
-  * \brief      Enables or disables advanced_timer0 reset.
-  * \param[in]  status: new state of the advanced_timer0 reset.
+  * \brief      Enables or disables dcmi0 reset.
+  * \param[in]  Status: new state of the dcmi0 reset.
   *                     This parameter can be: ENABLE or DISABLE.
   */
-void advanced_timer0_set_rst(ControlStatus Status)
+void dcmi0_set_rst(ControlStatus Status)
 {
     misc_reset_cfg(0x18100000,0x20,7,Status);
         
 }
 
 /**
-  * \brief      Enables or disables qspi2 reset.
-  * \param[in]  status: new state of the qspi2 reset.
+  * \brief      Enables or disables disp0 reset.
+  * \param[in]  Status: new state of the disp0 reset.
   *                     This parameter can be: ENABLE or DISABLE.
   */
-void qspi2_set_rst(ControlStatus Status)
+void disp0_set_rst(ControlStatus Status)
 {
     misc_reset_cfg(0x18100000,0x20,6,Status);
         
 }
 
 /**
-  * \brief      Enables or disables qspi1 reset.
-  * \param[in]  status: new state of the qspi1 reset.
+  * \brief      Enables or disables sdio0 reset.
+  * \param[in]  Status: new state of the sdio0 reset.
   *                     This parameter can be: ENABLE or DISABLE.
   */
-void qspi1_set_rst(ControlStatus Status)
+void sdio0_set_rst(ControlStatus Status)
 {
     misc_reset_cfg(0x18100000,0x20,5,Status);
         
@@ -319,7 +296,7 @@ void qspi1_set_rst(ControlStatus Status)
 
 /**
   * \brief      Enables or disables qspi_xip0 reset.
-  * \param[in]  status: new state of the qspi_xip0 reset.
+  * \param[in]  Status: new state of the qspi_xip0 reset.
   *                     This parameter can be: ENABLE or DISABLE.
   */
 void qspi_xip0_set_rst(ControlStatus Status)
@@ -330,7 +307,7 @@ void qspi_xip0_set_rst(ControlStatus Status)
 
 /**
   * \brief      Enables or disables i2c1 reset.
-  * \param[in]  status: new state of the i2c1 reset.
+  * \param[in]  Status: new state of the i2c1 reset.
   *                     This parameter can be: ENABLE or DISABLE.
   */
 void i2c1_set_rst(ControlStatus Status)
@@ -341,7 +318,7 @@ void i2c1_set_rst(ControlStatus Status)
 
 /**
   * \brief      Enables or disables i2c0 reset.
-  * \param[in]  status: new state of the i2c0 reset.
+  * \param[in]  Status: new state of the i2c0 reset.
   *                     This parameter can be: ENABLE or DISABLE.
   */
 void i2c0_set_rst(ControlStatus Status)
@@ -352,7 +329,7 @@ void i2c0_set_rst(ControlStatus Status)
 
 /**
   * \brief      Enables or disables usart0 reset.
-  * \param[in]  status: new state of the usart0 reset.
+  * \param[in]  Status: new state of the usart0 reset.
   *                     This parameter can be: ENABLE or DISABLE.
   */
 void usart0_set_rst(ControlStatus Status)
@@ -363,7 +340,7 @@ void usart0_set_rst(ControlStatus Status)
 
 /**
   * \brief      Enables or disables udma0 reset.
-  * \param[in]  status: new state of the udma0 reset.
+  * \param[in]  Status: new state of the udma0 reset.
   *                     This parameter can be: ENABLE or DISABLE.
   */
 void udma0_set_rst(ControlStatus Status)
@@ -390,153 +367,109 @@ void udma0_set_rst(ControlStatus Status)
 
 /**
   * \brief      Enables or disables iomux clock.
-  * \param[in]  status: new state of the iomux clock.
+  * \param[in]  Status: new state of the iomux clock.
   *                     This parameter can be: ENABLE or DISABLE.
   */
 void iomux_clk_en(ControlStatus Status)
-{
-    misc_clk_cfg1(0x18100000,0x40,18,Status);
-        
-}
-
-/**
-  * \brief      Enables or disables idu clock.
-  * \param[in]  status: new state of the idu clock.
-  *                     This parameter can be: ENABLE or DISABLE.
-  */
-void idu_clk_en(ControlStatus Status)
-{
-    misc_clk_cfg1(0x18100000,0x40,17,Status);
-        
-}
-
-/**
-  * \brief      Enables or disables sram0 clock.
-  * \param[in]  status: new state of the sram0 clock.
-  *                     This parameter can be: ENABLE or DISABLE.
-  */
-void sram0_clk_en(ControlStatus Status)
-{
-    misc_clk_cfg1(0x18100000,0x40,16,Status);
-        
-}
-
-/**
-  * \brief      Enables or disables g2d0 clock.
-  * \param[in]  status: new state of the g2d0 clock.
-  *                     This parameter can be: ENABLE or DISABLE.
-  */
-void g2d0_clk_en(ControlStatus Status)
-{
-    misc_clk_cfg1(0x18100000,0x40,15,Status);
-        
-}
-
-/**
-  * \brief      Enables or disables dcmi0 clock.
-  * \param[in]  status: new state of the dcmi0 clock.
-  *                     This parameter can be: ENABLE or DISABLE.
-  */
-void dcmi0_clk_en(ControlStatus Status)
 {
     misc_clk_cfg1(0x18100000,0x40,14,Status);
         
 }
 
 /**
-  * \brief      Enables or disables disp0 clock.
-  * \param[in]  status: new state of the disp0 clock.
+  * \brief      Enables or disables idu clock.
+  * \param[in]  Status: new state of the idu clock.
   *                     This parameter can be: ENABLE or DISABLE.
   */
-void disp0_clk_en(ControlStatus Status)
+void idu_clk_en(ControlStatus Status)
 {
     misc_clk_cfg1(0x18100000,0x40,13,Status);
         
 }
 
 /**
-  * \brief      Enables or disables gmc0 clock.
-  * \param[in]  status: new state of the gmc0 clock.
+  * \brief      Enables or disables sram0 clock.
+  * \param[in]  Status: new state of the sram0 clock.
   *                     This parameter can be: ENABLE or DISABLE.
   */
-void gmc0_clk_en(ControlStatus Status)
+void sram0_clk_en(ControlStatus Status)
 {
     misc_clk_cfg1(0x18100000,0x40,12,Status);
         
 }
 
 /**
-  * \brief      Enables or disables sai0 clock.
-  * \param[in]  status: new state of the sai0 clock.
+  * \brief      Enables or disables nacc0 clock.
+  * \param[in]  Status: new state of the nacc0 clock.
   *                     This parameter can be: ENABLE or DISABLE.
   */
-void sai0_clk_en(ControlStatus Status)
+void nacc0_clk_en(ControlStatus Status)
 {
-    misc_clk_cfg1(0x18100000,0x40,11,Status);
+    misc_clk_cfg1(0x18100000,0x40,2,Status);
         
 }
 
 /**
-  * \brief      Enables or disables sdio0_dma clock.
-  * \param[in]  status: new state of the sdio0_dma clock.
+  * \brief      Enables or disables xil_ddr4 clock.
+  * \param[in]  Status: new state of the xil_ddr4 clock.
   *                     This parameter can be: ENABLE or DISABLE.
   */
-void sdio0_dma_clk_en(ControlStatus Status)
+void xil_ddr4_clk_en(ControlStatus Status)
 {
     misc_clk_cfg1(0x18100000,0x40,10,Status);
         
 }
 
 /**
-  * \brief      Enables or disables sdio0 clock.
-  * \param[in]  status: new state of the sdio0 clock.
+  * \brief      Enables or disables sai0 clock.
+  * \param[in]  Status: new state of the sai0 clock.
   *                     This parameter can be: ENABLE or DISABLE.
   */
-void sdio0_clk_en(ControlStatus Status)
+void sai0_clk_en(ControlStatus Status)
 {
     misc_clk_cfg1(0x18100000,0x40,9,Status);
         
 }
 
 /**
-  * \brief      Enables or disables lgpio0 clock.
-  * \param[in]  status: new state of the lgpio0 clock.
+  * \brief      Enables or disables g2d0 clock.
+  * \param[in]  Status: new state of the g2d0 clock.
   *                     This parameter can be: ENABLE or DISABLE.
   */
-void lgpio0_clk_en(ControlStatus Status)
+void g2d0_clk_en(ControlStatus Status)
 {
     misc_clk_cfg1(0x18100000,0x40,8,Status);
         
 }
 
 /**
-  * \brief      Enables or disables advanced_timer0 clock.
-  * \param[in]  status: new state of the advanced_timer0 clock.
+  * \brief      Enables or disables dcmi0 clock.
+  * \param[in]  Status: new state of the dcmi0 clock.
   *                     This parameter can be: ENABLE or DISABLE.
   */
-void advanced_timer0_clk_en(ControlStatus Status)
+void dcmi0_clk_en(ControlStatus Status)
 {
     misc_clk_cfg1(0x18100000,0x40,7,Status);
         
 }
 
 /**
-  * \brief      Enables or disables qspi2 clock.
-  * \param[in]  status: new state of the qspi2 clock.
+  * \brief      Enables or disables disp0 clock.
+  * \param[in]  Status: new state of the disp0 clock.
   *                     This parameter can be: ENABLE or DISABLE.
   */
-void qspi2_clk_en(ControlStatus Status)
+void disp0_clk_en(ControlStatus Status)
 {
     misc_clk_cfg1(0x18100000,0x40,6,Status);
         
 }
 
 /**
-  * \brief      Enables or disables qspi1 clock.
-  * \param[in]  status: new state of the qspi1 clock.
+  * \brief      Enables or disables sdio0 clock.
+  * \param[in]  Status: new state of the sdio0 clock.
   *                     This parameter can be: ENABLE or DISABLE.
   */
-void qspi1_clk_en(ControlStatus Status)
+void sdio0_clk_en(ControlStatus Status)
 {
     misc_clk_cfg1(0x18100000,0x40,5,Status);
         
@@ -544,7 +477,7 @@ void qspi1_clk_en(ControlStatus Status)
 
 /**
   * \brief      Enables or disables qspi_xip0 clock.
-  * \param[in]  status: new state of the qspi_xip0 clock.
+  * \param[in]  Status: new state of the qspi_xip0 clock.
   *                     This parameter can be: ENABLE or DISABLE.
   */
 void qspi_xip0_clk_en(ControlStatus Status)
@@ -555,7 +488,7 @@ void qspi_xip0_clk_en(ControlStatus Status)
 
 /**
   * \brief      Enables or disables i2c1 clock.
-  * \param[in]  status: new state of the i2c1 clock.
+  * \param[in]  Status: new state of the i2c1 clock.
   *                     This parameter can be: ENABLE or DISABLE.
   */
 void i2c1_clk_en(ControlStatus Status)
@@ -566,7 +499,7 @@ void i2c1_clk_en(ControlStatus Status)
 
 /**
   * \brief      Enables or disables i2c0 clock.
-  * \param[in]  status: new state of the i2c0 clock.
+  * \param[in]  Status: new state of the i2c0 clock.
   *                     This parameter can be: ENABLE or DISABLE.
   */
 void i2c0_clk_en(ControlStatus Status)
@@ -577,7 +510,7 @@ void i2c0_clk_en(ControlStatus Status)
 
 /**
   * \brief      Enables or disables usart0 clock.
-  * \param[in]  status: new state of the usart0 clock.
+  * \param[in]  Status: new state of the usart0 clock.
   *                     This parameter can be: ENABLE or DISABLE.
   */
 void usart0_clk_en(ControlStatus Status)
@@ -588,7 +521,7 @@ void usart0_clk_en(ControlStatus Status)
 
 /**
   * \brief      Enables or disables udma0 clock.
-  * \param[in]  status: new state of the udma0 clock.
+  * \param[in]  Status: new state of the udma0 clock.
   *                     This parameter can be: ENABLE or DISABLE.
   */
 void udma0_clk_en(ControlStatus Status)
@@ -612,12 +545,21 @@ void udma0_clk_en(ControlStatus Status)
 /*******************************subm_clk_ctrl7 clk ctrl******************************************/
 
 /**
+  * \brief main fab clk i div configuration
+  * \param div_val: clk div number
+  */
+void main_fab_clk_div(uint32_t div_val) 
+{
+    misc_clk_div1(0x18100000, 0x100,div_val,0,19);
+}
+
+/**
   * \brief test fab clk i div configuration
   * \param div_val: clk div number
   */
 void test_fab_clk_div(uint32_t div_val) 
 {
-    misc_clk_div1(0x18100000, 0x100,div_val,0,19);
+    misc_clk_div1(0x18100000, 0x104,div_val,0,19);
 }
 
 /**
@@ -626,7 +568,7 @@ void test_fab_clk_div(uint32_t div_val)
   */
 void udma0_clk_div(uint32_t div_val) 
 {
-    misc_clk_div1(0x18100000, 0x104,div_val,0,19);
+    misc_clk_div1(0x18100000, 0x108,div_val,0,19);
 }
 
 /**
@@ -635,7 +577,7 @@ void udma0_clk_div(uint32_t div_val)
   */
 void usart0_clk_div(uint32_t div_val) 
 {
-    misc_clk_div1(0x18100000, 0x108,div_val,0,19);
+    misc_clk_div1(0x18100000, 0x10c,div_val,0,19);
 }
 
 /**
@@ -644,16 +586,16 @@ void usart0_clk_div(uint32_t div_val)
   */
 void i2c0_clk_div(uint32_t div_val) 
 {
-    misc_clk_div1(0x18100000, 0x10c,div_val,0,19);
+    misc_clk_div1(0x18100000, 0x110,div_val,0,19);
 }
 
 /**
-  * \brief qspi1 clk i div configuration
+  * \brief i2c1 clk i div configuration
   * \param div_val: clk div number
   */
-void qspi1_clk_div(uint32_t div_val) 
+void i2c1_clk_div(uint32_t div_val) 
 {
-    misc_clk_div1(0x18100000, 0x110,div_val,0,19);
+    misc_clk_div1(0x18100000, 0x114,div_val,0,19);
 }
 
 /**
@@ -662,70 +604,43 @@ void qspi1_clk_div(uint32_t div_val)
   */
 void qspi_xip0_clk_div(uint32_t div_val) 
 {
-    misc_clk_div1(0x18100000, 0x114,div_val,0,19);
-}
-
-/**
-  * \brief advanced timer0 clk i div configuration
-  * \param div_val: clk div number
-  */
-void advanced_timer0_clk_div(uint32_t div_val) 
-{
     misc_clk_div1(0x18100000, 0x118,div_val,0,19);
 }
 
 /**
-  * \brief lgpio0 clk i div configuration
+  * \brief rtc0 cfg clk i div configuration
   * \param div_val: clk div number
   */
-void lgpio0_clk_div(uint32_t div_val) 
+void rtc0_cfg_clk_div(uint32_t div_val) 
 {
     misc_clk_div1(0x18100000, 0x11c,div_val,0,19);
 }
 
 /**
-  * \brief sdio0 clk i div configuration
+  * \brief sdio0 cfg clk i div configuration
   * \param div_val: clk div number
   */
-void sdio0_clk_div(uint32_t div_val) 
+void sdio0_cfg_clk_div(uint32_t div_val) 
 {
     misc_clk_div1(0x18100000, 0x120,div_val,0,19);
 }
 
 /**
-  * \brief sai0 clk i div configuration
+  * \brief disp0 cfg clk i div configuration
   * \param div_val: clk div number
   */
-void sai0_clk_div(uint32_t div_val) 
+void disp0_cfg_clk_div(uint32_t div_val) 
 {
     misc_clk_div1(0x18100000, 0x124,div_val,0,19);
 }
 
 /**
-  * \brief gmc0 clk i div configuration
+  * \brief dcmi0 cfg clk i div configuration
   * \param div_val: clk div number
   */
-void gmc0_clk_div(uint32_t div_val) 
+void dcmi0_cfg_clk_div(uint32_t div_val) 
 {
     misc_clk_div1(0x18100000, 0x128,div_val,0,19);
-}
-
-/**
-  * \brief disp0 clk i div configuration
-  * \param div_val: clk div number
-  */
-void disp0_clk_div(uint32_t div_val) 
-{
-    misc_clk_div1(0x18100000, 0x12c,div_val,0,19);
-}
-
-/**
-  * \brief dcmi0 clk i div configuration
-  * \param div_val: clk div number
-  */
-void dcmi0_clk_div(uint32_t div_val) 
-{
-    misc_clk_div1(0x18100000, 0x130,div_val,0,19);
 }
 
 /**
@@ -734,14 +649,32 @@ void dcmi0_clk_div(uint32_t div_val)
   */
 void g2d0_clk_div(uint32_t div_val) 
 {
+    misc_clk_div1(0x18100000, 0x12c,div_val,0,19);
+}
+
+/**
+  * \brief sai0 clk i div configuration
+  * \param div_val: clk div number
+  */
+void sai0_clk_div(uint32_t div_val) 
+{
+    misc_clk_div1(0x18100000, 0x130,div_val,0,19);
+}
+
+/**
+  * \brief sai0 s0 clk i div configuration
+  * \param div_val: clk div number
+  */
+void sai0_s0_clk_div(uint32_t div_val) 
+{
     misc_clk_div1(0x18100000, 0x134,div_val,0,19);
 }
 
 /**
-  * \brief sai0 s0 clk div configuration
+  * \brief dcmi cam clk div configuration
   * \param div_val: clk div number
   */
-void sai0_s0_clk_div(uint32_t div_val) 
+void dcmi_cam_clk_div(uint32_t div_val) 
 {
     misc_clk_div1(0x18100000, 0x138,div_val,0,19);
 }
@@ -752,43 +685,16 @@ void sai0_s0_clk_div(uint32_t div_val)
   */
 void disp_pix_clk_div(uint32_t div_val) 
 {
-    misc_clk_div1(0x18100000, 0x13c,div_val,0,9);
+    misc_clk_div1(0x18100000, 0x13c,div_val,0,19);
 }
 
 /**
-  * \brief dcmi cam clk div configuration
+  * \brief sdio intf clk div configuration
   * \param div_val: clk div number
   */
-void dcmi_cam_clk_div(uint32_t div_val) 
+void sdio_intf_clk_div(uint32_t div_val) 
 {
-    misc_clk_div1(0x18100000, 0x140,div_val,0,9);
-}
-
-/**
-  * \brief sdio data clk div configuration
-  * \param div_val: clk div number
-  */
-void sdio_data_clk_div(uint32_t div_val) 
-{
-    misc_clk_div1(0x18100000, 0x144,div_val,0,19);
-}
-
-/**
-  * \brief sram0 clk i div configuration
-  * \param div_val: clk div number
-  */
-void sram0_clk_div(uint32_t div_val) 
-{
-    misc_clk_div1(0x18100000, 0x148,div_val,0,19);
-}
-
-/**
-  * \brief iomux clk i div configuration
-  * \param div_val: clk div number
-  */
-void iomux_clk_div(uint32_t div_val) 
-{
-    misc_clk_div1(0x18100000, 0x14c,div_val,0,19);
+    misc_clk_div1(0x18100000, 0x140,div_val,0,19);
 }
 
 void all_clk_div(uint32_t div_val)
@@ -802,78 +708,62 @@ void all_clk_div(uint32_t div_val)
  i2c0_clk_div(div_val);
 #endif
 
-#ifdef MISC_HAS_QSPI1_CLK_DIV
- qspi1_clk_div(div_val);
+#ifdef MISC_HAS_I2C1_CLK_DIV
+ i2c1_clk_div(div_val);
 #endif
 
 #ifdef MISC_HAS_QSPI_XIP0_CLK_DIV
  qspi_xip0_clk_div(div_val);
 #endif
 
-#ifdef MISC_HAS_ADVANCED_TIMER0_CLK_DIV
- advanced_timer0_clk_div(div_val);
+#ifdef MISC_HAS_RTC0_CFG_CLK_DIV
+ rtc0_cfg_clk_div(div_val);
 #endif
 
-#ifdef MISC_HAS_LGPIO0_CLK_DIV
- lgpio0_clk_div(div_val);
+#ifdef MISC_HAS_SDIO0_CFG_CLK_DIV
+ sdio0_cfg_clk_div(div_val);
 #endif
 
-#ifdef MISC_HAS_SDIO0_CLK_DIV
- sdio0_clk_div(div_val);
+#ifdef MISC_HAS_DISP0_CFG_CLK_DIV
+ disp0_cfg_clk_div(div_val);
 #endif
 
-#ifdef MISC_HAS_SAI0_CLK_DIV
- sai0_clk_div(div_val);
-#endif
-
-#ifdef MISC_HAS_GMC0_CLK_DIV
- gmc0_clk_div(div_val);
-#endif
-
-#ifdef MISC_HAS_DISP0_CLK_DIV
- disp0_clk_div(div_val);
-#endif
-
-#ifdef MISC_HAS_DCMI0_CLK_DIV
- dcmi0_clk_div(div_val);
+#ifdef MISC_HAS_DCMI0_CFG_CLK_DIV
+ dcmi0_cfg_clk_div(div_val);
 #endif
 
 #ifdef MISC_HAS_G2D0_CLK_DIV
  g2d0_clk_div(div_val);
 #endif
 
-#ifdef MISC_HAS_SAI0_S0_CLK_DIV
- sai0_s0_clk_div(div_val);
+#ifdef MISC_HAS_SAI0_CLK_DIV
+ sai0_clk_div(div_val);
 #endif
 
-#ifdef MISC_HAS_DISP_PIX_CLK_DIV
- disp_pix_clk_div(div_val);
+#ifdef MISC_HAS_SAI0_S0_CLK_DIV
+ sai0_s0_clk_div(div_val);
 #endif
 
 #ifdef MISC_HAS_DCMI_CAM_CLK_DIV
  dcmi_cam_clk_div(div_val);
 #endif
 
-#ifdef MISC_HAS_SDIO_DATA_CLK_DIV
- sdio_data_clk_div(div_val);
+#ifdef MISC_HAS_DISP_PIX_CLK_DIV
+ disp_pix_clk_div(div_val);
 #endif
 
-#ifdef MISC_HAS_SRAM0_CLK_DIV
- sram0_clk_div(div_val);
-#endif
-
-#ifdef MISC_HAS_IOMUX_CLK_DIV
- iomux_clk_div(div_val);
+#ifdef MISC_HAS_SDIO_INTF_CLK_DIV
+ sdio_intf_clk_div(div_val);
 #endif
 
 }
 
 /**
   * \brief      Enables or disables pll_ctrl0_sys_clk_pll.
-  * \param[in]  status: new state of the pll_ctrl0_sys_clk_pll.
+  * \param[in]  Status: new state of the pll_ctrl0_sys_clk_pll.
   *                     This parameter can be: ENABLE or DISABLE.
   */
-void pll_ctrl0_sys_clk_pll(ControlStatus Status)
+void pll_ctrl0_sys_clk_pll_bp(ControlStatus Status)
 {
     if(Status == ENABLE)
     REG32(0x18100000 + 0x78) |= (1<<24);
@@ -894,10 +784,10 @@ uint32_t pll_ctrl0_sys_clk_pll_lock(void)
 
 /**
   * \brief      Enables or disables pll_ctrl1_sys_aclk_pll.
-  * \param[in]  status: new state of the pll_ctrl1_sys_aclk_pll.
+  * \param[in]  Status: new state of the pll_ctrl1_sys_aclk_pll.
   *                     This parameter can be: ENABLE or DISABLE.
   */
-void pll_ctrl1_sys_aclk_pll(ControlStatus Status)
+void pll_ctrl1_sys_aclk_pll_bp(ControlStatus Status)
 {
     if(Status == ENABLE)
     REG32(0x18100000 + 0x7c) |= (1<<24);
@@ -918,21 +808,60 @@ uint32_t pll_ctrl1_sys_aclk_pll_lock(void)
 
 /**
   * \brief  dbg_jtag_dwbypass configuration.
-  * \param[in]  status: new state of the misc_ctrl1.
+  * \param[in]  Status: new state of the misc_ctrl1.
   *                     This parameter can be: ENABLE or DISABLE.
   */
 void dbg_jtag_dwbypass(ControlStatus Status)
 {
     if(Status == ENABLE)
-     REG32(0x18100000 + 0xc84) |= (1<<2);
+     REG32(0x18100000 + 0xc84) |= (1<<1);
      else
-      REG32(0x18100000 + 0xc84) &= ~(1<<2);
+      REG32(0x18100000 + 0xc84) &= ~(1<<1);
 }
 
 /**
-  * \brief get flag bit of dbg_jtag_dwen.
+  * \brief Get flag bit of dbg_jtag_dwen.
   */
 uint32_t dbg_jtag_dwen(void)
 {
-    return REG32(0x18100000 + 0xc84) & BIT(1);
+    return REG32(0x18100000 + 0xc84) & BIT(0);
+}
+
+/**
+  * \brief  core0_dbg_pd_d configuration.
+  * \param[in]  Status: new state of the misc_ctrl2.
+  *                     This parameter can be: ENABLE or DISABLE.
+  */
+void core0_dbg_pd_d(ControlStatus Status)
+{
+    if(Status == ENABLE)
+     REG32(0x18100000 + 0xc88) |= (1<<0);
+     else
+      REG32(0x18100000 + 0xc88) &= ~(1<<0);
+}
+
+/**
+  * \brief  soc_misc_cpu0_rst_n configuration.
+  * \param[in]  Status: new state of the misc_ctrl3.
+  *                     This parameter can be: ENABLE or DISABLE.
+  */
+void soc_misc_cpu0_rst_n(ControlStatus Status)
+{
+    if(Status == ENABLE)
+     REG32(0x18100000 + 0xc8c) |= (1<<0);
+     else
+      REG32(0x18100000 + 0xc8c) &= ~(1<<0);
+}
+
+/**
+  * \brief  core0_stop_on_reset configuration.
+  * \param[in]  Status: new state of the misc_ctrl5.
+  *                     This parameter can be: ENABLE or DISABLE.
+  */
+void core0_stop_on_reset(ControlStatus Status)
+{
+    if(Status == ENABLE)
+     REG32(0x18100000 + 0xc94) |= (1<<0);
+     else
+      REG32(0x18100000 + 0xc94) &= ~(1<<0);
 }

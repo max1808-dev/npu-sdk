@@ -29,7 +29,7 @@
 #define I2C_FAIL               (1)
 #define EEPROM_BLOCK0_ADDRESS  (0x50)
 #define BUFFER_SIZE            (16)
-#define I2C0_SPEED             (10000)
+#define I2C0_SPEED             (100000)
 #define I2C0_SLAVE_ADDRESS7    (0x50)
 #define I2C_PAGE_SIZE          (16)
 
@@ -269,14 +269,9 @@ uint8_t i2c_24lc04b_test(void)
     return I2C_OK;
 }
 
-/**
-  * \brief main
-  *
-  * \return int
-  */
-int main(void)
+void main(void)
 {
-    printf("I2C-24LC04B configured....\n\r");
+    printf("i2c-eeprom test\n\r");
 
     #ifdef MISC_HAS_I2C0_HAS_CLK
     i2c0_clk_en(ENABLE);
@@ -286,14 +281,17 @@ int main(void)
     i2c0_set_rst(ENABLE);
     #endif
 
+    #ifdef CFG_SIMULATION
+    #ifdef MISC_HAS_I2C0_CLK_DIV
+    i2c0_clk_div(0);
+    #endif
+    #endif
+
     /* configure I2C */
     I2C_Config();
 
     /* initialize EEPROM */
     Eeprom_init();
-
-    printf("The I2C0 is hardware interface \n\r");
-    printf("The speed is %d\n", I2C0_SPEED);
 
     if (I2C_OK == i2c_24lc04b_test()) {
         simulation_pass();

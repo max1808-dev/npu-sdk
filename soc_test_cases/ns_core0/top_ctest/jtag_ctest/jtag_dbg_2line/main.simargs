@@ -1,1 +1,0 @@
-+ENABLE_JTAG_DPI +JTAG_MODEL_2WIRE -sv_lib ../../testbench/jtag_model/debugger_test/demo/debugger

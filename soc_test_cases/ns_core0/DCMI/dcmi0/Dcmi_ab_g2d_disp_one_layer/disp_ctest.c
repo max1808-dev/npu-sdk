@@ -2,12 +2,12 @@
 #include "g2d_ctest.h"
 #include "dcmi_ctest.h"
 
-DISP_HandleTypeDef  DISP_Handler;
-DISP_LayerCfgTypeDef pLayerCfg;
+DISP_HandleTypeDef  DISP_Handler = {0};
+DISP_LayerCfgTypeDef pLayerCfg = {0};
 
-uint32_t *disp_frame_buffer;
+uint32_t disp_frame_buffer_addr;
 
-_disp_dev lcddisp;
+_disp_dev lcddisp = {0};
 
 void LCD_Init(uint32_t layernum)
 {
@@ -49,7 +49,7 @@ void LCD_Init(uint32_t layernum)
     pLayerCfg.AlphaConfig = CONFIG_ALPHA;
     pLayerCfg.BlendingFactor1 = 4 << 8;
     pLayerCfg.BlendingFactor2 = 5;
-    pLayerCfg.FBStartAddress = ADDR32(disp_frame_buffer);
+    pLayerCfg.FBStartAddress = (uint32_t)(disp_frame_buffer_addr);
     pLayerCfg.ImageWidth = lcddisp.pwidth;
     pLayerCfg.ImageHeight = lcddisp.pheight;
     pLayerCfg.Backcolor.Red = 0x3f;

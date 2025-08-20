@@ -2,7 +2,15 @@
 #include <time.h>
 #include <nuclei_sdk_hal.h>
 
-int metal_tty_putc(int c)
+
+// undefined reference to `__errno'`
+// libm.a(libm_a-math_err.o): in function `with_errno'`
+// When see issue above, please don't link -lm library
+// math library is already provided in libncrt library, no need to link -lm
+
+// TODO Implement your own uart_write and uart_read for your debug uart device
+
+__USED int metal_tty_putc(int c)
 {
     if (c == '\n') {
         uart_write(SOC_DEBUG_UART, '\r');
@@ -11,7 +19,7 @@ int metal_tty_putc(int c)
     return 0;
 }
 
-int metal_tty_getc(void)
+__USED int metal_tty_getc(void)
 {
     int c = (int)uart_read(SOC_DEBUG_UART);
     return c;

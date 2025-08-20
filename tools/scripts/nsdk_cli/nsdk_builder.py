@@ -26,7 +26,7 @@ from nsdk_utils import *
 
 VALID_MAKEFILE_NAMES = ['Makefile', 'makefile', "GNUMakefile"]
 
-def is_nuclei_demosoc(soc):
+def is_nuclei_evalsoc(soc):
     if soc == "hbird" or soc == "demosoc" or soc == "evalsoc" or soc == "xlspike":
         return True
     else:
@@ -312,13 +312,21 @@ class MonitorThread(Thread):
         self._exit_req = False
         self._check_sdk = False
         self._check_sdk_timeout = 10
+        self.result = False
+        self.reason = ""
         pass
 
     def get_result(self):
         try:
             return self.result
         except Exception:
-            return None
+            return False
+
+    def get_reason(self):
+        try:
+            return self.reason
+        except Exception:
+            return ""
 
     def get_tty_iserror(self):
         return self.tty_iserr
@@ -335,8 +343,10 @@ class MonitorThread(Thread):
 
     def run(self):
         start_time = time.time()
+        serial_prelog = ""
         serial_log = ""
         check_status = False
+        check_reason = ""
         pass_checks = self.checks.get("PASS", [])
         fail_checks = self.checks.get("FAIL", [])
         def test_in_check(string, checks):
@@ -369,26 +379,36 @@ class MonitorThread(Thread):
                         chk_time_cost = time.time() - self._check_sdk_timestart
                         if chk_time_cost > self._check_sdk_timeout:
                             print("No SDK banner found in %s s, quit now!" % (self._check_sdk_timeout))
+                            check_reason = BANNER_TMOUT
                             break
                     if NSDK_CHECK_TAG in line:
                         timestr = line.split(NSDK_CHECK_TAG)[-1].strip()
                         if "Download" in timestr:
                             print("Warning: Download and SDK tag in same line which should not happen!")
                             #timestr = timestr.split("Download")[0].strip()
-                        cur_time = time.mktime(time.strptime(timestr, "%b %d %Y, %H:%M:%S"))
+                        try:
+                            cur_time = time.mktime(time.strptime(timestr, "%b %d %Y, %H:%M:%S"))
+                        except:
+                            print("Warning: Failed to parse time string %s" % (timestr))
+                            cur_time = 0
                         if int(cur_time) >= int(self.checktime):
                             self.sdk_check = False
                             line = NSDK_CHECK_TAG + " " + timestr + "\n"
                             serial_log = serial_log + str(line)
+                        else:
+                            # record previous log of this application
+                            serial_prelog = serial_prelog + str(line)
                 else:
                     serial_log = serial_log + str(line)
                     if self.show_output:
                         print(line, end='')
                     if check_finished == False:
                         if test_in_check(line, fail_checks):
+                            check_reason = "FAIL line: %s" % (line)
                             check_status = False
                             check_finished = True
                         if test_in_check(line, pass_checks):
+                            check_reason = "PASS line: %s" % (line)
                             check_status = True
                             check_finished = True
                         if check_finished:
@@ -401,15 +421,23 @@ class MonitorThread(Thread):
             print("serial port %s might not exist or in use" % self.port)
             # set tty is error
             self.tty_iserr = True
+            check_reason = TTY_OP_ERR
         except Exception as exc:
             print("Some error happens during serial operations, %s" % (str(exc)))
+            check_reason = TTY_UNKNOWN_ERR
         finally:
             if ser:
                 ser.close()
         if self.logfile:
             with open(self.logfile, 'w') as lf:
                 lf.write(serial_log)
+            prelogfile = os.path.splitext(self.logfile)[0] + "pre.log"
+            # record prestep serial log
+            if serial_prelog.strip() != "":
+                with open(prelogfile, 'w') as lf:
+                    lf.write(serial_prelog)
         self.result = check_status
+        self.reason = check_reason
         return check_status
 
 class nsdk_runner(nsdk_builder):
@@ -419,6 +447,7 @@ class nsdk_runner(nsdk_builder):
         self.ttyerrcnt = 0
         self.fpgaprogramcnt = 0
         self.gdberrcnt = 0
+        self.bannertmoutcnt = 0
         self.uploaderrcnt = 0
         pass
 
@@ -436,6 +465,7 @@ class nsdk_runner(nsdk_builder):
         self.uploaderrcnt = 0
         self.fpgaprogramcnt = 0
         self.gdberrcnt = 0
+        self.bannertmoutcnt = 0
         pass
 
     def need_exit_now(self):
@@ -445,6 +475,8 @@ class nsdk_runner(nsdk_builder):
             return True
         if self.gdberrcnt > get_sdk_gdberr_maxcnt():
             return True
+        if self.bannertmoutcnt > get_sdk_bannertmout_maxcnt():
+            return True
         if self.uploaderrcnt > get_sdk_uploaderr_maxcnt():
             return True
         return False
@@ -453,6 +485,7 @@ class nsdk_runner(nsdk_builder):
         print("TTY Error counter %d, limit count %d" % (self.ttyerrcnt, get_sdk_ttyerr_maxcnt()))
         print("GDB Internal Error counter %d, limit count %d" % (self.gdberrcnt, get_sdk_gdberr_maxcnt()))
         print("Upload Error counter %d, limit count %d" % (self.uploaderrcnt, get_sdk_uploaderr_maxcnt()))
+        print("Banner Timeout Error counter %d, limit count %d" % (self.bannertmoutcnt, get_sdk_bannertmout_maxcnt()))
         print("FPGA Program Error counter %d, limit count %d" % (self.fpgaprogramcnt, get_sdk_fpgaprog_maxcnt()))
         pass
 
@@ -514,11 +547,13 @@ class nsdk_runner(nsdk_builder):
         baudrate = 115200
         fpgabit = None
         fpgaserial = None
+        run_tmout = get_sdk_run_tmout()
         if hwconfig is not None:
             most_possible_serport = find_most_possible_serport()
             serport = hwconfig.get("serport", most_possible_serport)
             baudrate = hwconfig.get("baudrate", 115200)
-            timeout = hwconfig.get("timeout", 60)
+            # priority: environment var SDK_RUN_TMOUT > hwconfig in app.json
+            timeout = run_tmout if run_tmout is not None else hwconfig.get("timeout", 60)
             fpgabit = hwconfig.get("fpgabit", None)
             fpgaserial = hwconfig.get("fpgaserial", None)
         ser_thread = None
@@ -544,6 +579,7 @@ class nsdk_runner(nsdk_builder):
                 uploader = upload_sts.get("app", dict()).get("uploader", None)
                 uploader["retried"] = retry_cnt
                 status = True
+                check_reason = ""
                 if ser_thread:
                     if cmdsts == False:
                         ser_thread.exit_request()
@@ -552,11 +588,13 @@ class nsdk_runner(nsdk_builder):
                     while ser_thread.is_alive():
                         ser_thread.join(1)
                     status = ser_thread.get_result()
+                    check_reason = ser_thread.get_reason()
                     if ser_thread.get_tty_iserror(): # tty is in use or not exist
                         print("tty serial port error count %d" % (self.ttyerrcnt))
                         self.ttyerrcnt += 1
                     del ser_thread
                 if uploader.get("cpustatus", "") == "hang": # cpu hangs then call cpu hangup action and retry this application
+                    max_retrycnt = 1 # when upload error happened, do retry once
                     self.uploaderrcnt += 1
                     if self.hangup_action is not None:
                         print("Execute hangup action for hangup case!")
@@ -579,6 +617,11 @@ class nsdk_runner(nsdk_builder):
                     max_retrycnt = 2 # when gdb internal error happened, do retry twice
                     print("GDB internal error happened, re-upload application, total re-upload count %d" % (self.gdberrcnt))
                     self.gdberrcnt += 1
+                    continue
+                if status == False and check_reason == BANNER_TMOUT: # banner timeout error, so retry upload application
+                    max_retrycnt = 1 # when banner timeout error happened, do retry once
+                    print("Banner timeout, re-upload application, total re-upload count %d" % (self.bannertmoutcnt))
+                    self.bannertmoutcnt += 1
                     continue
                 # exit with upload status
                 break
@@ -615,20 +658,26 @@ class nsdk_runner(nsdk_builder):
             build_download = build_info["DOWNLOAD"]
             build_smp = build_info.get("SMP", "")
             build_arch_ext = build_config.get("ARCH_EXT", "")
+            build_semihost = False
+            if build_config.get("SEMIHOST", "") != "":
+                build_semihost = True
+
             if build_arch_ext == "":
                 build_arch_ext = build_info.get("ARCH_EXT", "")
             if build_smp != "":
                 qemu_extraopt = "%s -smp %s" % (qemu_extraopt, build_smp)
+            if build_semihost: # use qemu semihosting, if program build with semihost feature
+                qemu_extraopt = "%s -semihosting " % (qemu_extraopt)
             if qemu_machine is None:
-                if is_nuclei_demosoc(build_soc):
-                    machine = "nuclei_n"
+                if is_nuclei_evalsoc(build_soc):
+                    machine = "nuclei_evalsoc"
                 else:
                     if build_board == "gd32vf103v_rvstar":
                         machine = "gd32vf103_rvstar"
                     elif build_board == "gd32vf103v_eval":
                         machine = "gd32vf103_eval"
                     else:
-                        machine = "nuclei_n"
+                        machine = "nuclei_evalsoc"
                 # machine combined with download
                 machine = machine + ",download=%s" %(build_download.lower())
             else:
@@ -666,6 +715,67 @@ class nsdk_runner(nsdk_builder):
         final_status = cmdsts
         return final_status, runner
 
+    def run_app_onxlmodel(self, appdir, runcfg:dict(), show_output=True, logfile=None):
+        app_runcfg = runcfg.get("run_config", dict())
+        app_runchecks = runcfg.get("checks", dict())
+        build_info = runcfg["misc"]["build_info"]
+        build_config = runcfg["misc"]["build_config"]
+        build_objects = runcfg["misc"]["build_objects"]
+        checktime = runcfg["misc"]["build_time"]
+        hwconfig = app_runcfg.get("xlmodel", dict())
+
+        timeout = 300 # xlmodel is slow compared with qemu
+        xlmodel_exe = None
+        xlmodel_extraopt = ""
+        if hwconfig is not None:
+            xlmodel_exe = hwconfig.get("xlmodel", "xl_cpumodel")
+            xlmodel_machine = hwconfig.get("machine", "nuclei_evalsoc")
+            xlmodel_cpu = hwconfig.get("xlmodel_cpu", None)
+            build_soc = build_info["SOC"]
+            build_board = build_info["BOARD"]
+            build_core = build_info["CORE"]
+            build_download = build_info["DOWNLOAD"]
+            build_smp = build_info.get("SMP", "")
+            build_arch_ext = build_config.get("ARCH_EXT", "")
+            build_semihost = False
+            if build_config.get("SEMIHOST", "") != "":
+                build_semihost = True
+
+            if build_arch_ext == "":
+                build_arch_ext = build_info.get("ARCH_EXT", "")
+            if build_smp != "":
+                xlmodel_extraopt = "%s --smp=%s" % (xlmodel_extraopt, build_smp)
+            #if build_semihost: # use xlmodel semihosting, if program build with semihost feature
+            #    xlmodel_extraopt = "%s -semihosting " % (xlmodel_extraopt)
+            if xlmodel_cpu is None:
+                xlmodel_sel_cpu = "%s" % (build_core.lower())
+            xlmodel_archext_opt = ""
+            if build_arch_ext and build_arch_ext.strip() != "":
+                xlmodel_archext_opt = "--ext=%s" % (build_arch_ext)
+            timeout = hwconfig.get("timeout", timeout)
+        runner = None
+        cmdsts = False
+        sdk_check = get_sdk_check()
+        if xlmodel_exe:
+            if os.path.isfile(build_objects["elf"]):
+                vercmd = "%s -v" % (xlmodel_exe)
+                verchk = "xl_cpumodel Version"
+                ret, verstr = check_tool_version(vercmd, verchk)
+                if ret:
+                    command = "%s %s -M %s --cpu=%s %s %s" \
+                        % (xlmodel_exe, xlmodel_extraopt, xlmodel_machine, xlmodel_sel_cpu, xlmodel_archext_opt, build_objects["elf"])
+                    print("Run command: %s" %(command))
+                    runner = {"cmd": command, "version": verstr}
+                    cmdsts, _ = run_cmd_and_check(command, timeout, app_runchecks, checktime, \
+                        sdk_check, logfile, show_output)
+                else:
+                    print("%s doesn't exist in PATH, please check!" % xlmodel_exe)
+            else:
+                print("ELF file %s doesn't exist, can't run on xlmodel" % (build_objects["elf"]))
+
+        final_status = cmdsts
+        return final_status, runner
+
     def run_app_onxlspike(self, appdir, runcfg:dict(), show_output=True, logfile=None):
         app_runcfg = runcfg.get("run_config", dict())
         app_runchecks = runcfg.get("checks", dict())
@@ -675,7 +785,7 @@ class nsdk_runner(nsdk_builder):
         checktime = runcfg["misc"]["build_time"]
         hwconfig = app_runcfg.get("xlspike", dict())
 
-        timeout = 60
+        timeout = 300 # xlspike is slow compared with qemu
         xlspike_exe = None
         xlspike_extraopt = ""
         if hwconfig is not None:
@@ -685,14 +795,14 @@ class nsdk_runner(nsdk_builder):
             riscv_arch = build_info["RISCV_ARCH"]
             # replace e with i for xlspike
             riscv_arch = riscv_arch.replace("e", "i")
-            #build_arch_ext = build_info.get("ARCH_EXT", "")
+            build_arch_ext = build_info.get("ARCH_EXT", "")
             build_smp = build_info.get("SMP", "")
             if build_smp != "":
                 xlspike_extraopt = "%s -p%s" % (xlspike_extraopt, build_smp)
-            if not is_nuclei_demosoc(build_soc):
+            if not is_nuclei_evalsoc(build_soc):
                 xlspike_exe = None
                 print("SOC=%s BOARD=%s is not supported by xlspike" % (build_soc, build_board))
-            timeout = hwconfig.get("timeout", 60)
+            timeout = hwconfig.get("timeout", timeout)
         runner = None
         cmdsts = False
         sdk_check = get_sdk_check()
@@ -702,7 +812,7 @@ class nsdk_runner(nsdk_builder):
                 verchk = "RISC-V ISA Simulator"
                 ret, verstr = check_tool_version(vercmd, verchk)
                 if ret:
-                    command = "%s %s --isa %s %s" % (xlspike_exe, xlspike_extraopt, riscv_arch, build_objects["elf"])
+                    command = "%s %s --isa %s%s %s" % (xlspike_exe, xlspike_extraopt, riscv_arch, build_arch_ext, build_objects["elf"])
                     print("Run command: %s" %(command))
                     runner = {"cmd": command, "version": verstr}
                     cmdsts, _ = run_cmd_and_check(command, timeout, app_runchecks, checktime, \
@@ -726,11 +836,11 @@ class nsdk_runner(nsdk_builder):
         checktime = runcfg["misc"]["build_time"]
         hwconfig = app_runcfg.get("ncycm", dict())
 
-        timeout = 60
+        timeout = 600 # ncycm is slow compared with xlmodel or xlspike
         ncycm_exe = None
         if hwconfig is not None:
             ncycm_exe = hwconfig.get("ncycm", "ncycm")
-            timeout = hwconfig.get("timeout", 600)
+            timeout = hwconfig.get("timeout", timeout)
         runner = None
         cmdsts = False
         sdk_check = get_sdk_check()
@@ -745,7 +855,7 @@ class nsdk_runner(nsdk_builder):
                 ret = check_tool_exist(ncycm_exe) or os.path.isfile(ncycm_exe)
                 if ret:
                     if (verstr == "v1"):
-                        ncycm_verilog = fix_demosoc_verilog_ncycm(build_objects["verilog"])
+                        ncycm_verilog = fix_evalsoc_verilog_ncycm(build_objects["verilog"])
                         if ncycm_verilog == "":
                             command = ""
                         else:
@@ -853,6 +963,15 @@ class nsdk_runner(nsdk_builder):
             appsts["status_code"]["run"] = RUNSTATUS_OK if runstatus else RUNSTATUS_FAIL
             if runner:
                 appsts["app"]["qemu"] = runner
+        elif app_runtarget == "xlmodel":
+            runstatus, runner = self.run_app_onxlmodel(appdir, runcfg, show_output, runlog)
+            # If run successfully, then do log analyze
+            if runlog and runstatus:
+                appsts["result"] = self.analyze_runlog(runlog, app_parsescript)
+            appsts["logs"]["run"] = runlog
+            appsts["status_code"]["run"] = RUNSTATUS_OK if runstatus else RUNSTATUS_FAIL
+            if runner:
+                appsts["app"]["xlmodel"] = runner
         elif app_runtarget == "xlspike":
             runstatus, runner = self.run_app_onxlspike(appdir, runcfg, show_output, runlog)
             # If run successfully, then do log analyze
@@ -901,8 +1020,8 @@ class nsdk_runner(nsdk_builder):
             appcmdsts, appsts = self.build_app_with_config(appdir, appconfig, show_output, applogfile)
             build_status[appdir] = appsts
             if appcmdsts == False:
-                cmdsts = appcmdsts
                 if stoponfail == True:
+                    cmdsts = appcmdsts
                     print("Stop build apps with config due to fail on application %s" %(appdir))
                     return cmdsts, build_status
         return cmdsts, build_status
@@ -926,8 +1045,8 @@ class nsdk_runner(nsdk_builder):
                 appcmdsts, appsts = self.build_app_with_config(appdir, appconfig, show_output, applogfile)
                 build_status[appdir][cfgname] = appsts
                 if appcmdsts == False:
-                    cmdsts = appcmdsts
                     if stoponfail == True:
+                        cmdsts = appcmdsts
                         print("Stop build apps with config due to fail on application %s" %(appdir))
                         return cmdsts, build_status
         return cmdsts, build_status
@@ -948,8 +1067,8 @@ class nsdk_runner(nsdk_builder):
             appcmdsts, appsts = self.run_app_with_config(appdir, appconfig, show_output, app_buildlogfile, app_runlogfile)
             build_status[appdir] = appsts
             if appcmdsts == False:
-                cmdsts = appcmdsts
                 if stoponfail == True:
+                    cmdsts = appcmdsts
                     print("ERROR: Stop run apps with config due to fail on application %s" %(appdir))
                     return cmdsts, build_status
             # error exit check
@@ -982,8 +1101,8 @@ class nsdk_runner(nsdk_builder):
                 appcmdsts, appsts = self.run_app_with_config(appdir, appconfig, show_output, app_buildlogfile, app_runlogfile)
                 build_status[appdir][cfgname] = appsts
                 if appcmdsts == False:
-                    cmdsts = appcmdsts
                     if stoponfail == True:
+                        cmdsts = appcmdsts
                         print("ERROR: Stop run apps with config due to fail on application %s" %(appdir))
                         return cmdsts, build_status
                 # error exit check

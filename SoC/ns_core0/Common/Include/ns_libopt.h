@@ -43,22 +43,9 @@ extern "C" {
 
 #include "ns.h"
 #include "ns_misc.h"
-#include "ns_advanced_timer.h"
-#include "ns_dcmi.h"
-#include "ns_disp.h"
-#include "ns_g2d.h"
-#include "ns_gmc.h"
-#include "ns_i2c.h"
 #include "ns_iomux.h"
-#include "ns_lgpio.h"
-#include "ns_p2m_udma.h"
-#include "ns_pa2m_udma.h"
-#include "ns_qspi.h"
-#include "ns_qspi_xip.h"
+#include "ns_nacc.h"
 #include "ns_rtc.h"
-#include "ns_sai.h"
-#include "ns_sdio.h"
-#include "ns_udma.h"
 #include "ns_usart.h"
 
 #ifdef __cplusplus

@@ -109,8 +109,8 @@
 
 
 
-#ifndef _RISCV_MATH_H
-#define _RISCV_MATH_H
+#ifndef RISCV_MATH_H
+#define RISCV_MATH_H
 
 
 #include "riscv_math_types.h"
@@ -134,6 +134,10 @@
 #include "dsp/filtering_functions.h"
 #include "dsp/quaternion_math_functions.h"
 #include "dsp/window_functions.h"
+
+#if defined (RISCV_FLOAT16_SUPPORTED)
+#include "riscv_math_f16.h"
+#endif /* defined (RISCV_FLOAT16_SUPPORTED) */
 
 
 

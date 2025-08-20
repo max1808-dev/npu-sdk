@@ -26,6 +26,7 @@ The **<NUCLEI_SDK_ROOT>/Build** directory content list as below:
 .. code-block:: text
 
     gmsl/
+    toolchain/
     Makefile.base
     Makefile.conf
     Makefile.core
@@ -59,6 +60,7 @@ global Makefile configurations and local application Makefile configurations.
 This file will include the following makefiles:
 
 * :ref:`develop_buildsystem_gmsl`: additional library functions provided via gmsl
+* :ref:`develop_buildsystem_toolchain`: additional library functions provided via gmsl
 * :ref:`develop_buildsystem_makefile_misc`: misc functions and OS check helpers
 * :ref:`develop_buildsystem_makefile_conf`: main Makefile configuration entry
 * :ref:`develop_buildsystem_makefile_rules`: make rules of this build system
@@ -74,6 +76,22 @@ provides functionality not available in standard GNU Make.
 
 We use this **gmsl** tool to make sure we help us achieve some linux command
 which is only supported in Linux.
+
+.. _develop_buildsystem_toolchain:
+
+toolchain
+~~~~~~~~~
+
+The **toolchain** directory contains different toolchain support makefiles,
+such as Nuclei GNU toolchain, Nuclei LLVM toolchain and Terapines toolchain,
+if you want to add a different toolchain support, you also need to add a new
+toolchain makefile in it, you can refer to existing ones.
+
+Since different toolchain support is added, in application Makefile, if your
+toolchain options are not compatiable with others, to provide a compatiable
+application for different toolchain, we recommend you to add ``toolchain_$(TOOLCHAIN).mk``
+file in your application folder, and in application Makefile include this file,
+you can refer to ``application/baremetal/benchmark/coremark`` to see example usage.
 
 .. _develop_buildsystem_makefile_misc:
 
@@ -146,7 +164,7 @@ It will define the following items:
 
 * **DOWNLOAD** and **CORE** variables
 
-  - For :ref:`design_soc_demosoc`, we can support all the modes defined in
+  - For :ref:`design_soc_evalsoc`, we can support all the modes defined in
     :ref:`develop_buildsystem_var_download`, and **CORE** list defined in
     :ref:`develop_buildsystem_makefile_core`
   - For :ref:`design_soc_gd32vf103`, The **CORE** is fixed to N205, since
@@ -156,40 +174,46 @@ It will define the following items:
 * OpenOCD debug configuration file used for the SoC and Board
 * Some extra compiling or debugging options
 
-A valid SoC should be organized like this, take ``demosoc`` as example:
+A valid SoC should be organized like this, take ``evalsoc`` as example:
 
 .. code-block::
 
-    SoC/demosoc
+    SoC/evalsoc
     ├── Board
-    │   └── nuclei_fpga_eval
-    │       ├── Include
-    │       │   ├── board_nuclei_fpga_eval.h
-    │       │   └── nuclei_sdk_hal.h
-    │       ├── Source
-    │       │   └── GCC
-    │       └── openocd_demosoc.cfg
+    │   └── nuclei_fpga_eval
+    │       ├── Include
+    │       │   ├── board_nuclei_fpga_eval.h
+    │       │   └── nuclei_sdk_hal.h
+    │       ├── Source
+    │       │   ├── IAR
+    │       │   └── GCC
+    │       └── openocd_evalsoc.cfg
     ├── build.mk
     └── Common
         ├── Include
-        │   ├── demosoc.h
-        │   ├── ... ...
-        │   ├── demosoc_uart.h
-        │   ├── nuclei_sdk_soc.h
-        │   └── system_demosoc.h
+        │   ├── evalsoc.h
+        │   ├── ... ...
+        │   ├── evalsoc_uart.h
+        │   ├── nuclei_sdk_soc.h
+        │   └── system_evalsoc.h
         └── Source
             ├── Drivers
-            │   ├── ... ...
-            │   └── demosoc_uart.c
+            │   ├── ... ...
+            │   └── evalsoc_uart.c
             ├── GCC
-            │   ├── intexc_demosoc.S
-            │   └── startup_demosoc.S
+            │   ├── intexc_evalsoc.S
+            │   ├── intexc_evalsoc_s.S
+            │   └── startup_evalsoc.S
+            ├── IAR
+            │   ├── intexc_evalsoc.S
+            │   ├── intexc_evalsoc_s.S
+            │   └── startup_evalsoc.c
             ├── Stubs
-            │   ├── read.c
-            │   ├── ... ...
-            │   └── write.c
-            ├── demosoc_common.c
-            └── system_demosoc.c
+            │   ├── newlib
+            │   ├── libncrt
+            │   └── iardlib
+            ├── evalsoc_common.c
+            └── system_evalsoc.c
 
 
 .. _develop_buildsystem_makefile_rtos:
@@ -262,7 +286,7 @@ and append the new **CORE** to **SUPPORTED_CORES**.
 For example, if you want to add a new **CORE** called **n308**, and the **n308**'s
 **ARCH** and **ABI** are ``rv32imafdc`` and ``ilp32d``, then you can add a new line
 like this ``N308_CORE_ARCH_ABI = rv32imafdc ilp32d``, and append **n308** to **SUPPORTED_CORES**
-like this ``SUPPORTED_CORES = n201 n201e n203 n203e n205 n205e n305 n307 n307fd n308 nx600``
+like this ``SUPPORTED_CORES = n201 n201e n203 n203e n308 nx600``
 
 .. note::
 
@@ -303,7 +327,7 @@ create the **<NUCLEI_SDK_ROOT>/Build/Makefile.global** as below:
     * If you create the **Makefile.global** like above sample code, you will also be able
       to use Nuclei SDK build system as usually, it will only change the default **SOC**,
       **BOARD** and **DOWNLOAD**, but you can still override the default variable using
-      make command, such as ``make SOC=demosoc BOARD=nuclei_fpga_eval DOWNLOAD=ilm``
+      make command, such as ``make SOC=evalsoc BOARD=nuclei_fpga_eval DOWNLOAD=ilm``
 
 .. _develop_buildsystem_makefile_local:
 
@@ -354,6 +378,10 @@ Here is a list of the :ref:`table_dev_buildsystem_4`.
      - display help message of Nuclei SDK build system
    * - info
      - display selected configuration information
+   * - showflags
+     - display asm/c/cxx/ld flags and other info
+   * - showtoolver
+     - display toolchain/qemu/openocd version
    * - all
      - build application with selected configuration
    * - clean
@@ -371,9 +399,11 @@ Here is a list of the :ref:`table_dev_buildsystem_4`.
    * - debug
      - build and debug application with selected configuration
    * - run_qemu
-     - run application on qemu machine with selected configuration
+     - run application on `Nuclei Qemu Evalsoc`_ machine with selected configuration
    * - run_xlspike
-     - run application on xlspike with selected configuration
+     - **internal used only**, run application on xlspike with selected configuration
+   * - run_xlmodel
+     - run application on `Nuclei Near Cycle Model`_ with selected configuration
    * - size
      - show program size
 
@@ -384,10 +414,10 @@ Here is a list of the :ref:`table_dev_buildsystem_4`.
    * For ``run_openocd`` and ``run_gdb`` target, if you want to
      change a new gdb port, you can pass the variable
      :ref:`develop_buildsystem_var_gdb_port`
-   * For ``run_qemu``, only ``SOC=demosoc or SOC=gd32vf103`` supported,
+   * For ``run_qemu``, only ``SOC=evalsoc`` supported,
      when do this target, you can pass ``SIMU=qemu`` to support auto-exit,
      project recompiling is required.
-   * For ``run_xlspike``, only ``SOC=demosoc`` supported,
+   * For ``run_xlspike``, only ``SOC=evalsoc`` supported,
      when do this target, you can pass ``SIMU=xlspike`` to support auto-exit,
      project recompiling is required.
 
@@ -402,9 +432,11 @@ which can be passed via make command.
 * :ref:`develop_buildsystem_var_soc`
 * :ref:`develop_buildsystem_var_board`
 * :ref:`develop_buildsystem_var_variant`
+* :ref:`develop_buildsystem_var_toolchain`
 * :ref:`develop_buildsystem_var_download`
 * :ref:`develop_buildsystem_var_core`
 * :ref:`develop_buildsystem_var_archext`
+* :ref:`develop_buildsystem_var_cpu_series`
 * :ref:`develop_buildsystem_var_simulation`
 * :ref:`develop_buildsystem_var_semihost`
 * :ref:`develop_buildsystem_var_gdb_port`
@@ -426,6 +458,10 @@ SOC
 
 **SOC** variable is used to declare which SoC is used in application during compiling.
 
+**evalsoc** is the default SoC, if no **SOC** passed or environment variable set, you can check
+default settings by run ``make info``, it will will show default settings without any overriding
+make variable.
+
 You can easily find the supported SoCs in the **<NUCLEI_SDK_ROOT>/SoC** directory.
 
 Currently we support the following SoCs, see :ref:`table_dev_buildsystem_1`.
@@ -441,8 +477,8 @@ Currently we support the following SoCs, see :ref:`table_dev_buildsystem_1`.
      - Reference
    * - gd32vf103
      - :ref:`design_soc_gd32vf103`
-   * - demosoc
-     - :ref:`design_soc_demosoc`
+   * - gd32vw55x
+     - :ref:`design_soc_gd32vw55x`
    * - evalsoc
      - :ref:`design_soc_evalsoc`
 
@@ -466,6 +502,7 @@ You can easily find the supported Boards in the **<NUCLEI_SDK_ROOT>/<SOC>/Board/
 
 * :ref:`table_dev_buildsystem_2`
 * :ref:`table_dev_buildsystem_3`
+* :ref:`table_dev_buildsystem_3_1`
 
 
 Currently we support the following SoCs.
@@ -481,16 +518,20 @@ Currently we support the following SoCs.
      - Reference
    * - gd32vf103v_rvstar
      - :ref:`design_board_gd32vf103v_rvstar`
+   * - gd32vf103c_dlink
+     - :ref:`design_board_gd32vf103c_dlink`
    * - gd32vf103v_eval
      - :ref:`design_board_gd32vf103v_eval`
    * - gd32vf103c_longan_nano
      - :ref:`design_board_sipeed_longan_nano`
    * - gd32vf103c_t_display
      - :ref:`design_board_sipeed_longan_nano`
+   * - gd32vw553h_eval
+     - :ref:`design_board_gd32vw553h_eval`
 
 .. _table_dev_buildsystem_3:
 
-.. list-table:: Supported Boards when SOC=demosoc
+.. list-table:: Supported Boards when SOC=evalsoc
    :widths: 10 60
    :header-rows: 1
    :align: center
@@ -499,6 +540,18 @@ Currently we support the following SoCs.
      - Reference
    * - nuclei_fpga_eval
      - :ref:`design_board_nuclei_fpga_eval`
+
+.. _table_dev_buildsystem_3_1:
+
+.. list-table:: Supported Boards when SOC=g32vw55x
+   :widths: 20, 60
+   :header-rows: 1
+   :align: center
+
+   * - **BOARD**
+     - Reference
+   * - gd32vw553h_eval
+     - :ref:`design_board_gd32vw553h_eval`
 
 .. note::
 
@@ -520,6 +573,38 @@ It might only affect on only small piece of board, and this is SoC and Board dep
 This variable only affect the selected board or soc, and it is target dependent.
 
 
+.. _develop_buildsystem_var_toolchain:
+
+TOOLCHAIN
+~~~~~~~~~
+
+.. note::
+
+    This variable is added in 0.5.0 release.
+
+This variable is used to select different toolchain to compile application.
+Currently we support 3 toolchain in Nuclei SDK.
+
+* **nuclei_gnu**: default, it will choose nuclei gnu toolchain, distributed with Nuclei Toolchain, see ``Build/toolchain/nuclei_gnu.mk``.
+* **nuclei_llvm**: supported, nuclei customized extensions not yet supported, distributed with Nuclei Toolchain, see ``Build/toolchain/nuclei_llvm.mk``.
+* **terapines**: supported, see ``Build/toolchain/nuclei_gnu.mk``, and it depends on the toolchain vendor about the supported extensions, if you want to take a try with it, just visit https://www.terapines.com/ and request an terapines toolchain evaluation, or you can take a try with Nuclei Studio >= 2024.06.
+
+To learn about how to use Nuclei RISC-V Toolchain, you can refer to https://doc.nucleisys.com/nuclei_tools/
+
+If you want to add support for your own toolchain which is based on gcc/llvm, you can refer to above toolchain support makefile.
+
+For **nuclei_gnu/nuclei_llvm** toolchain both newlib and libncrt library are supported,
+but **nuclei_llvm** toolchain multilib selection mechanism is not as good as gnu toolchain,
+you need to take care of the arch isa string order, please see ``riscv64-unknown-unknown-elf-clang -v`` output for supported multilib and its isa string order.
+
+And **IAR compiler** support is also done in Nuclei SDK, you can take a try with it
+via `ideprojects/iar`_ folder provided prebuilt ide projects.
+
+If you want to use old Nuclei GNU Toolchain <= 2022.12 in Nuclei SDK 0.5.0, you need to pass extra ``COMPILE_PREFIX=riscv-nuclei-elf-`` when build any application, such as ``make CORE=n300fd COMPILE_PREFIX=riscv-nuclei-elf-  STDCLIB=libncrt_small clean all``, but this is not recommended, and will be deprecated in future any time.
+
+From 0.8.0, **COMPILE_PREFIX** are supported by ``nuclei_gnu`` and ``nuclei_llvm``, but for ``nuclei_llvm``, ``llvm-ar`` and ``llvm-size`` are not set
+by this **COMPILE_PREFIX**.
+
 .. _develop_buildsystem_var_download:
 
 DOWNLOAD
@@ -539,18 +624,18 @@ currently it has these modes supported as described in table
    * - **DOWNLOAD**
      - Description
    * - ilm
-     - | Program will be download into ilm/ram and
+     - | Program will be downloaded into ilm/ram and
        | run directly in ilm/ram, program will lost when poweroff
    * - flash
-     - | Program will be download into flash, when running,
+     - | Program will be downloaded into flash, when running,
        | program will be copied to ilm/ram and run in ilm/ram
    * - flashxip
-     - Program will to be download into flash and run directly in flash
+     - Program will be downloaded into flash and run directly in flash
    * - ddr
-     - | Program will to be download into ddr and
+     - | Program will be downloaded into ddr and
        | run directly in ddr, program will lost when poweroff
    * - sram
-     - | Program will to be download into sram and
+     - | Program will be downloaded into sram and
        | run directly in sram, program will lost when poweroff
 
 .. note::
@@ -558,8 +643,7 @@ currently it has these modes supported as described in table
     * This variable now target dependent, and its meaning depending on how this
       variable is implemented in SoC's build.mk
     * :ref:`design_soc_gd32vf103` only support **DOWNLOAD=flashxip**
-    * :ref:`design_soc_demosoc` support all the download modes.
-    * **flashxip** mode in :ref:`design_soc_demosoc` is very slow due to
+    * **flashxip** mode in :ref:`design_soc_evalsoc` is very slow due to
       the CORE frequency is very slow, and flash execution speed is slow
     * **ddr** mode is introduced in release ``0.2.5`` of Nuclei SDK
     * macro ``DOWNLOAD_MODE`` and ``DOWNLOAD_MODE_STRING`` will be defined in Makefile,
@@ -569,14 +653,14 @@ currently it has these modes supported as described in table
       banner is print.
     * This download mode is also used to clarify whether in the link script,
       your eclic vector table is placed in ``.vtable_ilm`` or ``.vtable`` section, eg.
-      for demosoc, when ``DOWNLOAD=flash``, vector table is placed in ``.vtable_ilm`` section,
+      for evalsoc, when ``DOWNLOAD=flash``, vector table is placed in ``.vtable_ilm`` section,
       and an extra macro called ``VECTOR_TABLE_REMAPPED`` will be passed in Makefile.
       When ``VECTOR_TABLE_REMAPPED`` is defined, it means vector table's LMA and VMA are
       different, it is remapped.
     * From release ``0.3.2``, this ``DOWNLOAD_MODE`` should not be used, and macros
       ``DOWNLOAD_MODE_ILM``, ``DOWNLOAD_MODE_FLASH``, ``DOWNLOAD_MODE_FLASHXIP`` and
       ``DOWNLOAD_MODE_DDR`` previously defined in ``riscv_encoding.h`` now are moved to
-      ``<Device.h>`` such as ``demosoc.h``, and should be deprecated in future.
+      ``<Device.h>`` such as ``evalsoc.h``, and should be deprecated in future.
       Now we are directly using ``DOWNLOAD_MODE_STRING`` to pass the download mode string,
       no longer need to define it in source code as before.
     * From release ``0.3.2``, you can define **DOWNLOAD** not just the download mode list above,
@@ -592,6 +676,9 @@ CORE
 **CORE** variable is used to declare the Nuclei processor core
 of the application.
 
+**NOTICE**: Nuclei 100 series such as N100 is not supported by normal Nuclei SDK, you need
+to switch to ``develop_n100`` branch to try it out.
+
 Currently it has these cores supported as described in table
 :ref:`table_dev_buildsystem_6`.
 
@@ -601,23 +688,25 @@ Currently it has these cores supported as described in table
    :widths: 20 20 20
    :align: center
 
-   ========  ========== =======  =================
+   ========  ========== =======  ====================
    **CORE**  **ARCH**   **ABI**       **TUNE**
+   n200      rv32imc    ilp32    nuclei-200-series
+   n200e     rv32emc    ilp32e   nuclei-200-series
    n201      rv32iac    ilp32    nuclei-200-series
    n201e     rv32eac    ilp32e   nuclei-200-series
+   n202      rv32ic     ilp32    nuclei-200-series
+   n202e     rv32ec     ilp32e   nuclei-200-series
    n203      rv32imac   ilp32    nuclei-200-series
    n203e     rv32emac   ilp32e   nuclei-200-series
-   n205      rv32imac   ilp32    nuclei-200-series
-   n205e     rv32emac   ilp32e   nuclei-200-series
    n300      rv32imac   ilp32    nuclei-300-series
    n300f     rv32imafc  ilp32f   nuclei-300-series
    n300fd    rv32imafdc ilp32d   nuclei-300-series
-   n305      rv32imac   ilp32    nuclei-300-series
-   n307      rv32imafc  ilp32f   nuclei-300-series
-   n307fd    rv32imafdc ilp32d   nuclei-300-series
    n600      rv32imac   ilp32    nuclei-600-series
    n600f     rv32imafc  ilp32f   nuclei-600-series
    n600fd    rv32imafdc ilp32d   nuclei-600-series
+   u600      rv32imac   ilp32    nuclei-600-series
+   u600f     rv32imafc  ilp32f   nuclei-600-series
+   u600fd    rv32imafdc ilp32d   nuclei-600-series
    nx600     rv64imac   lp64     nuclei-600-series
    nx600f    rv64imafc  lp64f    nuclei-600-series
    nx600fd   rv64imafdc lp64d    nuclei-600-series
@@ -627,25 +716,57 @@ Currently it has these cores supported as described in table
    n900      rv32imac   ilp32    nuclei-900-series
    n900f     rv32imafc  ilp32f   nuclei-900-series
    n900fd    rv32imafdc ilp32d   nuclei-900-series
+   u900      rv32imac   ilp32    nuclei-900-series
+   u900f     rv32imafc  ilp32f   nuclei-900-series
+   u900fd    rv32imafdc ilp32d   nuclei-900-series
    nx900     rv64imac   lp64     nuclei-900-series
    nx900f    rv64imafc  lp64f    nuclei-900-series
    nx900fd   rv64imafdc lp64d    nuclei-900-series
    ux900     rv64imac   lp64     nuclei-900-series
    ux900f    rv64imafc  lp64f    nuclei-900-series
    ux900fd   rv64imafdc lp64d    nuclei-900-series
-   ========  ========== =======  =================
+   nx1000    rv64imac   lp64     nuclei-1000-series
+   nx1000f   rv64imafc  lp64f    nuclei-1000-series
+   nx1000fd  rv64imafdc lp64d    nuclei-1000-series
+   ux1000    rv64imac   lp64     nuclei-1000-series
+   ux1000f   rv64imafc  lp64f    nuclei-1000-series
+   ux1000fd  rv64imafdc lp64d    nuclei-1000-series
+   ========  ========== =======  ====================
 
 When **CORE** is selected, the **ARCH**, **ABI** and **TUNE** (optional) are set,
 and it might affect the compiler options in combination with :ref:`develop_buildsystem_var_archext`
 depended on the implementation of SoC build.mk.
 
-Take ``SOC=demosoc`` as example.
+If you are not sure about which ARCH and extension and cpu feature your Nuclei CPU has,
+you can run :ref:`design_app_cpuinfo` example to confirm it.
 
-- If **CORE=n205 ARCH_EXT=**, then ``ARCH=rv32imac, ABI=ilp32 TUNE=nuclei-200-series``. 
+.. note::
+
+    * ``n205/n205e/n305/n307/n307fd`` CORE are removed in Nuclei SDK 0.7.0
+    * ``n200e/n202/n202e`` CORE are added in Nuclei SDK 0.7.0
+    * In Nuclei SDK, this **CORE** variable is just a **shorthand** to find a suitable **ARCH**,
+      **ABI** and **TUNE** for target SoC to pass to the compiler as described in above table.
+      So for example, **CORE=n600fd** equals **CORE=u600fd**, **CORE=n900fd** equals **CORE=u900fd**
+    * Nuclei CPU product name such as N310, NA300, NA900, NI900, N308 is just a name, since
+      the CPU itself is configurable, so the final **ARCH** and **ABI** is different according
+      to your configuration, you should find a proper base **CORE** name according to your CPU RTL
+      configuration, and if you have extra ISA not fit in this **CORE** name, you can pass it via
+      :ref:`develop_buildsystem_var_archext`, for example, if your CPU product is NA300, and **CPU_ISA**
+      after RTL configuration is ``rv32imafd_zca_zcb_zcf_zcmp_zcmt_zba_zbb_zbc_zbs_zfhmin_zicond_xxldspn3x``,
+      then you can set **CORE=n300fd**, **ARCH_EXT** can be set to empty **ARCH_EXT=**, or **ARCH_EXT=_zca_zcb_zcf_zcmp_zcmt_zba_zbb_zbc_zbs_zfhmin_zicond_xxldspn3x**, or
+      shorter **ARCH_EXT=_zca_zcb_zcf_zcmp_zcmt_zicond_xxldsp**, but a invalid **ARCH_EXT** could cause
+      a library not match issue due to toolchain can only distributed with limited multilib which can be checked
+      via ``riscv64-unknown-elf-gcc -print-multi-lib``, so please take care.
+    * For other CPU features such as TEE, ECLIC, TIMER, CACHE, CCM, SMP and etc, you should modify the
+      section **Processor and Core Peripheral Section** in your ``<Device.h>``, such as ``SoC/evalsoc/Common/Include/evalsoc.h``.
+
+Take ``SOC=evalsoc`` as example.
+
+- If **CORE=n205 ARCH_EXT=**, then ``ARCH=rv32imac, ABI=ilp32 TUNE=nuclei-200-series``.
   riscv arch related compile and link options will be passed, for this case, it will be
   ``-march=rv32imac -mabi=ilp32 -mtune=nuclei-200-series``.
 
-- If **CORE=n205 ARCH_EXT=b**, it will be ``-march=rv32imacb -mabi=ilp32 -mtune=nuclei-200-series``.
+- If **CORE=n205 ARCH_EXT=_zba_zbb_zbc_zbs**, it will be ``-march=rv32imac_zba_zbb_zbc_zbs -mabi=ilp32 -mtune=nuclei-200-series``.
 
 For riscv code model settings, the ``RISCV_CMODEL`` variable will be set to medlow
 for RV32 targets, otherwise it will be medany.
@@ -661,6 +782,74 @@ ARCH_EXT
 **ARCH_EXT** variable is used to select extra RISC-V arch extensions supported by Nuclei
 RISC-V Processor, except the ``iemafdc``.
 
+.. note::
+
+   `Nuclei Toolchain 2023.10`_ now bump gcc version from gcc 10 to gcc 13, which introduced
+   incompatiable ``-march`` option, so ``ARCH_EXT`` usage is also incompatiable now.
+
+   About the incompatiable march option change, please see https://github.com/riscv-non-isa/riscv-toolchain-conventions/pull/26, which is already present in latest gcc and clang release.
+
+   About latest and full version of RISC-V Ratified ISA Spec, please click latest released spec here https://github.com/riscv/riscv-isa-manual/releases/,
+   check the ``unpriv-isa-asciidoc.pdf`` and ``priv-isa-asciidoc.pdf``.
+
+   About Nuclei RISC-V toolchain user guide, please check https://doc.nucleisys.com/nuclei_tools/toolchain/index.html
+
+When using gcc 13 or clang 17 toolchain in 2023.10 or later toolchain release, you need to use it like this in 0.5.0 sdk release or later version.
+
+Here are several examples when using **ARCH_EXT** for Nuclei RISC-V Processors:
+
+.. note::
+
+   This **ARCH_EXT=** is only used in Nuclei SDK makefile based build system, not used in Nuclei Studio IDE,
+   in Nuclei Studio IDE, you need to set the **Other extensions** in ``Nuclei Settings`` or
+   ``Project Properities -> Settings -> C/C++ Build -> Tool Settings -> Target Processor -> Other Extensions``,
+   eg. If you pass **ARCH_EXT=_zba_zbb_zbc_zbs** using make, then you should set ``_zba_zbb_zbc_zbs`` in **Other extensions**.
+
+* If you want to use just `B 1.0 extension`_, you can pass **ARCH_EXT=_zba_zbb_zbc_zbs**
+* If you want to use just Nuclei implemented `P 0.5.4 extension`_ and N1/N2/N3 customized extension
+
+  - Xxldsp: means P 0.5.4 + Nuclei default enabled additional 8 expd instructions for both RV32 and RV64, you can pass **ARCH_EXT=_xxldsp**
+  - Xxldspn1x: means Xxldsp + Nuclei N1 additional instructions for RV32 only, you can pass **ARCH_EXT=_xxldspn1x**
+  - Xxldspn2x: means Xxldspn1x + Nuclei N2 additional instructions for RV32 only, you can pass **ARCH_EXT=_xxldspn2x**
+  - Xxldspn3x: means Xxldspn2x + Nuclei N3 additional instructions for RV32 only, you can pass **ARCH_EXT=_xxldspn3x**
+* If you want to use `K 1.0 extension`_, you can pass **ARCH_EXT=_zk_zks**
+* If you want to use `V 1.0 extension`_
+
+  - For rv32 without f/d extension, you can pass **ARCH_EXT=_zve32x**
+  - For rv32 with f/d extension, you can pass **ARCH_EXT=_zve32f**
+  - For rv64 without f/d extension, you can pass **ARCH_EXT=_zve64x**
+  - For rv64 with f extension, you can pass **ARCH_EXT=_zve64f**
+  - For rv64 with fd extension, you can pass **ARCH_EXT=v**
+
+* If you want to use F16(zfh/zvfh) extension, you can follow below steps
+
+  - For case without vector extension, you can add extra ``_zfh`` to **ARCH_EXT**, eg, **ARCH_EXT=_zfh**
+  - For case with vector extension, you can add extra ``_zfh_zvfh`` to **ARCH_EXT**, eg, **ARCH_EXT=_zfh_zvfh**
+  - And the prebuilt NMSIS DSP library also provide F16 support with prebuilt F16 library, you can check library name with ``zfh``, such as ``NMSIS/Library/DSP/GCC/libnmsis_dsp_rv32imafc_zfh_zvfh_zve32f.a``
+  - Spec about `zfh extension`_ and `zvfh extension`_
+
+* If you want to use `Zc 1.0 extension`_
+
+  - You can use it together with C extension, which means it should be concat with isa string like ``rv32imafd_zca_zcb_zcf_zcmp_zcmt``
+  - In Nuclei SDK, the isa string processing is done in build system
+  - If you want to use with n300/n900, you can pass **ARCH_EXT=_zca_zcb_zcmp_zcmt**
+  - If you want to use with n300f/n900f, you can pass **ARCH_EXT=_zca_zcb_zcf_zcmp_zcmt**
+  - If you want to use with n300fd/n900fd, you can pass **ARCH_EXT=_zca_zcb_zcf_zcmp_zcmt**
+  - If you want to use with n300fd/n900fd without zcmp/zcmt, you can pass **ARCH_EXT=_zca_zcb_zcf_zcd**
+  - If you want to use with extra Nuclei Code Size Reduction extension called Xxlcz, you can add extra ``_xxlcz`` in **ARCH_EXT**, eg. for n300, you can pass **ARCH_EXT=_zca_zcb_zcmp_zcmt_xxlcz**
+
+* When using customized extensions such as Xxldsp/Xxldspn1x/Xxldspn2x/Xxldspn3x/Xxlcz, the isa string must be placed after all ``_z`` started isa strings, here is an legal string such as ``rv32imafd_zca_zcb_zcf_zcmp_zcmt_zba_zbb_zbc_zbs_zk_zks_xxlcz_xxldspn3x`` for rv32 with imafd + Zc + B + K + Xxldspn3x + Xxlcz
+
+* You need to handle this **ARCH_EXT** carefully, expecially using with demo_dsp demo since it will default search library match the whole arch name but you can pass :ref:`develop_buildsystem_var_nmsis_lib_arch` variable in Makefile to choose your desired library arch.
+
+* LLVM Clang in Nuclei RISC-V Toolchain 2023.10 don't support ``Xxldsp`` and ``Xxlcz`` extension now, please take care.
+
+* When using llvm clang compiler, the isa string order must be treat carefully, it is not handled very good when searching different multilib.
+
+* You can check prebuilt multilib for gcc and clang using ``riscv64-unknown-elf-gcc --print-multi-lib`` and ``riscv64-unknown-elf-clang --print-multi-lib``
+
+Here below are for using gcc 10 toolchain, you can use it like this below in old nuclei sdk release before 0.5.0.
+
 Currently, valid arch extension combination should match the order of ``bpv``.
 
 Here is a list of valid arch extensions:
@@ -672,9 +861,8 @@ Here is a list of valid arch extensions:
 * **ARCH_EXT=pv**: RISC-V packed simd and vector extension.
 * **ARCH_EXT=bpv**: RISC-V bitmanipulation, packed simd and vector extension.
 
-It is suggested to use this ARCH_EXT with other arch options like this, can be found in
-``SoC/demosoc/build.mk``:
-
+It is suggested to use this **ARCH_EXT** with other arch options like this, can be found in
+``SoC/evalsoc/build.mk``:
 
 .. code-block:: makefile
 
@@ -684,6 +872,33 @@ It is suggested to use this ARCH_EXT with other arch options like this, can be f
     RISCV_ARCH ?= $(word 1, $(CORE_ARCH_ABI))$(ARCH_EXT)
     RISCV_ABI ?= $(word 2, $(CORE_ARCH_ABI))
 
+
+.. _develop_buildsystem_var_cpu_series:
+
+CPU_SERIES
+~~~~~~~~~~
+
+.. note::
+
+    * This variable is used to control different compiler options for different Nuclei CPU series such
+      as 200/300/600/900/1000.
+    * If you are looking for Nuclei 100 series support, please refer to ``develop_n100`` branch of Nuclei SDK repository.
+
+This variable will be auto set if your CORE variable match the following rules:
+
+* **200**: CORE start with *20*, the CPU_SERIES will be 200.
+* **300**: CORE start with *30*, the CPU_SERIES will be 300.
+* **600**: CORE start with *60*, the CPU_SERIES will be 600.
+* **900**: CORE start with *90*, the CPU_SERIES will be 900.
+* **1000**: CORE start with *100*, the CPU_SERIES will be 1000.
+* **0**: CORE start with others, the CPU_SERIES will be 0.
+
+It can also be defined in Makefile itself directly or passed via make command.
+
+It will also define an macro called **CPU_SERIES**, eg. for CPU_SERIES=200, it will define macro CPU_SERIES=200.
+
+This variable is currently used in benchmark cases, and require application Makefile changes.
+
 .. _develop_buildsystem_var_semihost:
 
 SEMIHOST
@@ -691,11 +906,24 @@ SEMIHOST
 
 If **SEMIHOST=1**, it means it will enable semihost support using openocd.
 
-Currently in Nuclei SDK, only newlibc support semihosting feature, libncrt is not yet ready.
+From 0.5.0, both newlib and libncrt support semihosting feature, and when using semihost,
+no need to implement the clib stub functions, which is done by newlib or libncrt semihosting
+library.
 
-When using semihosting feature, debug message will print via openocd console.
+And for qemu 2023.10 verison, you can also use semihosting feature, simple usage is like below for qemu:
 
-You need to use it like this(Assume you are run on evalsoc, CORE=n300):
+.. code-block:: shell
+
+    cd application/baremetal/helloworld
+    # clean project first
+    make SOC=evalsoc SEMIHOST=1 clean
+    make SOC=evalsoc SEMIHOST=1 all
+    # run on qemu, SEMIHOST=1 is required to pass when run qemu
+    make SOC=evalsoc SEMIHOST=1 run_qemu
+
+When using semihosting feature with openocd, debug message will print via openocd console.
+
+You need to use it like this(assume you are run on evalsoc, CORE=n300):
 
 In terminal 1, open openocd and monitor the output:
 
@@ -754,9 +982,9 @@ run_gdb and specify a different port other than ``3333``.
 
 You can do it like this, take ``nuclei_fpga_eval`` board for example, such as port ``3344``:
 
-* Open openocd server: ``make SOC=demosoc BOARD=nuclei_fpga_eval CORE=n307 GDB_PORT=3344 run_openocd``
+* Open openocd server: ``make SOC=evalsoc BOARD=nuclei_fpga_eval CORE=n300f GDB_PORT=3344 run_openocd``
 
-* connect gdb with openocd server: ``make SOC=demosoc BOARD=nuclei_fpga_eval CORE=n307 GDB_PORT=3344 run_gdb``
+* connect gdb with openocd server: ``make SOC=evalsoc BOARD=nuclei_fpga_eval CORE=n300f GDB_PORT=3344 run_gdb``
 
 .. _develop_buildsystem_var_jtagsn:
 
@@ -768,11 +996,13 @@ JTAGSN
    * This new variable **JTAGSN** is added in ``0.4.0`` release
 
 This variable is used specify jtag adapter serial number in openocd configuration, need to be supported in
-openocd configuration file and makefile, currently **demosoc** and **evalsoc** are supported.
+openocd configuration file and makefile, currently **evalsoc** is supported.
 It is used by openocd ``adapter serial``.
 
 Assume you have a jtag adapter, serial number is ``FT6S9RD6``, and you want to download program through
 this jtag to a fpga with ux900 bitstream on it, you can do it like this.
+
+For windows, you need to pass extra ``A``, eg. ``JTAGSN=FT6S9RD6A``
 
 .. code-block:: shell
 
@@ -835,7 +1065,9 @@ e.g. ``application/baremetal/demo_timer/Makefile``.
 * :ref:`develop_buildsystem_var_middleware`
 * :ref:`develop_buildsystem_var_rtos`
 * :ref:`develop_buildsystem_var_stdclib`
+* :ref:`develop_buildsystem_var_autovec`
 * :ref:`develop_buildsystem_var_nmsis_lib`
+* :ref:`develop_buildsystem_var_nmsis_lib_arch`
 * :ref:`develop_buildsystem_var_riscv_arch`
 * :ref:`develop_buildsystem_var_riscv_abi`
 * :ref:`develop_buildsystem_var_riscv_cmodel`
@@ -889,18 +1121,37 @@ You can easily find the supported RTOSes in the **<NUCLEI_SDK_ROOT>/OS** directo
   See examples in ``application/baremetal``.
 * If **RTOS** is set the the following values, RTOS service will be enabled with this application.
 
-  - ``FreeRTOS``: FreeRTOS service will be enabled, extra macro ``RTOS_FREERTOS`` will be defined,
+  - ``FreeRTOS``: :ref:`design_rtos_freertos` service will be enabled, extra macro ``RTOS_FREERTOS`` will be defined,
     you can include FreeRTOS header files now, and use FreeRTOS API, for ``FreeRTOS`` application,
     you need to have an ``FreeRTOSConfig.h`` header file prepared in you application.
     See examples in ``application/freertos``.
-  - ``UCOSII``: UCOSII service will be enabled, extra macro ``RTOS_UCOSII`` will be defined,
+  - ``UCOSII``: :ref:`design_rtos_ucosii` service will be enabled, extra macro ``RTOS_UCOSII`` will be defined,
     you can include UCOSII header files now, and use UCOSII API, for ``UCOSII`` application,
     you need to have ``app_cfg.h``, ``os_cfg.h`` and ``app_hooks.c`` files prepared in you application.
     See examples in ``application/ucosii``.
-  - ``RTThread``: RT-Thread service will be enabled, extra macro ``RTOS_RTTHREAD`` will be defined,
-    you can include RT-Thread header files now, and use RT-Thread API, for ``UCOSII`` application,
+  - ``RTThread``: :ref:`design_rtos_rtthread` service will be enabled, extra macro ``RTOS_RTTHREAD`` will be defined,
+    you can include RT-Thread header files now, and use RT-Thread API, for ``RTThread`` application,
     you need to have an ``rtconfig.h`` header file prepared in you application.
     See examples in ``application/rtthread``.
+  - ``ThreadX``: :ref:`design_rtos_threadx` service will be enabled, extra macro ``RTOS_THREADX`` will be defined,
+    you can include ThreadX header files now, and use ThreadX API, for ``ThreadX`` application,
+    you need to have an ``tx_user.h`` header file prepared in you application.
+    See examples in ``application/threadx``.
+
+.. _develop_buildsystem_var_autovec:
+
+AUTOVEC
+~~~~~~~
+
+**AUTOVEC** variable is used to control whether to enable compiler auto vectorization feature.
+
+By default, the compiler auto vectorization feature is controlled by the compiler options it passed.
+
+When **AUTOVEC=0**, it will disable compiler auto vectorization feature as much as possible by passing
+extra compiler options, otherwise no extra compiler options will be passed.
+
+- **nuclei_gnu**: ``-fno-tree-vectorize -fno-tree-loop-vectorize -fno-tree-slp-vectorize``
+- **nuclei_llvm/terapines**: ``-fno-vectorize -fno-slp-vectorize``
 
 .. _develop_buildsystem_var_middleware:
 
@@ -915,6 +1166,12 @@ You can easily find the available middleware components in the **<NUCLEI_SDK_ROO
 * If **MIDDLEWARE** is defined with more than 1 string, such as ``fatfs tjpgd``, then these two
   middlewares will be selected.
 
+Currently we provide the following middlewares:
+
+* **profiling**: This middleware is not expected to use in Makefile based build system, you need to use it in
+  Nuclei Studio, it is used to provide code coverage via gcov and profiling via gprof, for details, please refer
+  to the ``README.md`` in this folder.
+
 .. _develop_buildsystem_var_nmsis_lib:
 
 NMSIS_LIB
@@ -924,11 +1181,28 @@ NMSIS_LIB
 
 Currently you can select the following libraries:
 
-* **nmsis_dsp**: NMSIS DSP prebuilt library.
-* **nmsis_nn**: NMSIS NN prebuilt library.
+* **nmsis_dsp**: NMSIS DSP prebuilt library, see https://doc.nucleisys.com/nmsis/dsp/index.html.
+* **nmsis_nn**: NMSIS NN prebuilt library, see https://doc.nucleisys.com/nmsis/nn/index.html.
+
+NMSIS DSP and NN library source code can be found in https://github.com/Nuclei-Software/NMSIS.
 
 You can select more than libraries of NMSIS. For example, if you want to use NMSIS NN library,
 NMSIS DSP library is also required. so you need to set **NMSIS_LIB** like this ``NMSIS_LIB := nmsis_nn nmsis_dsp``
+
+.. _develop_buildsystem_var_nmsis_lib_arch:
+
+NMSIS_LIB_ARCH
+~~~~~~~~~~~~~~
+
+This can be used to fix issue of prebuilt library for selected arch is not found during linking.
+
+This variable is used to select real nmsis dsp/nn library arch used, if not set, it will use **RISCV_ARCH** passed.
+
+The **NMSIS_LIB_ARCH** need to match the prebuilt libraries located in **NMSIS/Library/DSP/GCC** and **NMSIS/Library/NN/GCC**, eg. ``NMSIS_LIB_ARCH := rv32imafc_zfh_zvfh_zve32f_zba_zbb_zbc_zbs_xxldspn1x`` will select ``libnmsis_dsp_rv32imafc_zfh_zvfh_zve32f_zba_zbb_zbc_zbs_xxldspn1x.a`` if ``NMSIS_LIB := nmsis_dsp``
+
+This is useful when you want to specify a different arch for library.
+
+eg. When your cpu arch is ``rv32imafdc_zba_zbb_zbc_zbs_zk_zks_xxldspn3x``, and you want to use ``rv32imafdc_zba_zbb_zbc_zbs_xxldspn1x``, then you can set **NMSIS_LIB_ARCH=rv32imafdc_zba_zbb_zbc_zbs_xxldspn1x** in Makefile, otherwise it will use the real cpu arch passed by **CORE** and **ARCH_EXT** or directly via **RISCV_ARCH**.
 
 .. _develop_buildsystem_var_stdclib:
 
@@ -936,7 +1210,7 @@ STDCLIB
 ~~~~~~~
 
 **STDCLIB** variable is used to select which standard c runtime library will be used.
-If not defined, the default value will be ``newlib_small``.
+If not defined, the default value will be ``newlib_nano``.
 
 In Nuclei GNU Toolchain, we destributed newlib/newlib-nano/Nuclei c runtime library,
 so user can select different c runtime library according to their requirement.
@@ -945,6 +1219,24 @@ Newlib is a simple ANSI C library, math library, available for both RV32 and RV6
 
 Nuclei C runtime library is a highly optimized c library designed for deeply embedded user cases,
 can provided smaller code size and highly optimized floating point support compared to Newlib.
+
+From 0.5.0 release, to support both gcc and clang compiler, we decided not to use ``--specs=`` option to
+select system library, instead of that, we start to use ``--nodefaultlibs`` options, and link the required
+system libraries by the ``STDCLIB`` variable choice, so need to link desired libraries such as:
+
+* ``-lgcc``: a standard library (linked by default, excluded by -nodefaultlibs) that provides internal subroutines to overcome shortcomings of particular machines, see https://gcc.gnu.org/onlinedocs/gccint/Libgcc.html.
+* ``-lgcov``: a library used to test coverage program, known as ``gcov/gprof``, see https://gcc.gnu.org/onlinedocs/gcc/Gcov.html
+* ``-lc/-lc_nano``: newlib c library or newlib nano c library, see https://sourceware.org/newlib/docs.html
+* ``-lm``: newlib math library, see https://sourceware.org/newlib/libm.html
+* ``-lstdc++``: gnu standard c++ library, see https://gcc.gnu.org/onlinedocs/libstdc++
+* ``-lsemihost``: riscv semihosting library which implement a set of standard I/O and file I/O operations, see https://github.com/riscv-mcu/riscv-newlib/tree/nuclei/newlib-4.3.0/libgloss/riscv
+* ``-lnosys``: a set of stub functions which implement a set of standard I/O operations but does nothing, and when link with it, it will throw link warning, see https://github.com/riscv-mcu/riscv-newlib/blob/nuclei/newlib-4.3.0/libgloss/libnosys
+* ``-lncrt_pico/-lncrt_nano/-lncrt_small/-lncrt_balanced/-lncrt_fast``: Nuclei libncrt library, it provides pico/nano/small/balanced/fast variant to provide standard c library, math library, and libgcc library features, and need to use together with ``-lheapops_minimal/-lheapops_basic/-lheapops_realtime`` heap operation API, and ``-lfileops_uart/-lfileops_semi/-lfileops_rtt`` file io operation API, when using this libncrt library, please don't link ``-lgcc -lc_nano/-lc -lm -lsemihost -lnosys``, and it also can't link with ``-lstdc++``
+* Upgrading libncrt from Nuclei GNU Toolchain 2022.12 to Nuclei Toolchain 2023.10, please change it like this, take **libncrt_small** as example:
+
+  - **asm/c/c++ options**: ``--specs=libncrt_small.specs`` -> ``--specs=libncrt_small.specs`` works for gcc, or ``-isystem=/include/libncrt`` works for both gcc and clang
+  - **ld options**: ``--specs=libncrt_small.specs`` -> ``--specs=libncrt_small.specs -lheapops_basic -lfileops_uart`` works for gcc, ``-nodefaultlibs -lncrt_small -lheapops_basic -lfileops_uart`` works for both gcc and clang
+  - We recommend you to use later version works for both gcc and clang, ``-nodefaultlibs`` is used to exclude startup crt, libgcc and c library in default gcc or clang, use the version specified by us to use libncrt.
 
 .. list-table:: Available STDCLIB choices
    :widths: 10 70
@@ -979,17 +1271,59 @@ can provided smaller code size and highly optimized floating point support compa
 
 .. note::
 
+    * For clang based compiler, if ``-u _print_float`` is not passed in linker options, it may fail
+      during link process, so here we pass ``-u _print_float`` for newlib_nano, then it means for
+      nuclei_llvm and terapines toolchain, ``STDCLIB=newlib_nano`` equals to ``STDCLIB=newlib_small``
+    * Nuclei libncrt library couldn't be used with terapines toolchain, so you can't use any libncrt library
+      when you are using terapines toolchain.
     * About Newlib and Newlib nano difference, please check
       https://github.com/riscv-collab/riscv-newlib/blob/riscv-newlib-3.2.0/newlib/README
-    * About Nuclei C runtime library, it didn't provided all the features that
-      newlib can do, it is highly optimized for deeply embedded scenery
+    * About Nuclei C runtime library, it provided basic libgcc, c library and math library feature, but
+      it didn't provided all the features that newlib can do, it is highly optimized for deeply embedded scenery,
+      user no need to link with ``-lm`` when using libncrt library when math library is needed.
     * Nuclei C runtime library is only available in Nuclei GNU Toolchain released after Nov 2021,
       about how to use this library, please follow doc located in ``gcc\share\pdf``, changes need
       to be done in startup code, linker script, stub code, and compiler options, you can check commit
       history of nuclei sdk for support of libncrt.
+    * Nuclei C runtime library(libncrt) only support RV32 CPU target, so you cannot use it with RV64 CPU.
     * Since there are different c runtime library can be chosen now, so developer
       need to provide different stub functions for different library, please check
-      ``SoC/demosoc/Common/Source/Stubs/`` and ``SoC/demosoc/build.mk`` for example.
+      ``SoC/evalsoc/Common/Source/Stubs/`` and ``SoC/evalsoc/build.mk`` for example.
+
+.. _develop_buildsystem_var_ncrtheap:
+
+NCRTHEAP
+~~~~~~~~
+
+.. note::
+
+    * This variable is added in 0.5.0 release to support libncrt v3.0.0.
+
+This variable is only valid when using libncrt c library >= v3.0.0, and you can choose different
+heapops when using libncrt c library to do heap related operations such as malloc or free.
+
+* **basic**: default, this is previous release of libncrt c library used one. A low-overhead best-fit heap where allocation and deallocation have very little internal fragmentation
+* **realtime**: A real-time heap where allocation and deallocation have O(1) performance
+* **minimal**: An allocate-only heap where deallocation and reallocation are not implemented
+
+For previous libncrt library, this heapops is default binded with libncrt library, so you can't
+choose different heap type, but now you can choose according to your requirements.
+
+.. _develop_buildsystem_var_ncrtio:
+
+NCRTIO
+~~~~~~
+
+.. note::
+
+    * This variable is added in 0.5.0 release to support libncrt v3.0.0.
+
+This variable is only valid when using libncrt c library >= v3.0.0, and you can choose different
+fileops when using libncrt c library to do basic input/output operations.
+
+* **uart**: default, lower level input/output via uart, developer need to implement metal_tty_putc/getc
+* **semi**: input/output via semihosting, if you pass **SEMIHOST=1** in make, it will default choose this one when using libncrt library.
+* **rtt**: input/output via jlink rtt, require to use JLink tool.
 
 .. _develop_buildsystem_var_smp:
 
@@ -1000,10 +1334,7 @@ SMP
 
 When **SMP** variable is defined, extra gcc options for ld is passed
 ``-Wl,--defsym=__SMP_CPU_CNT=$(SMP)``, and extra c macro ``-DSMP_CPU_CNT=$(SMP)``
-is defined this is passed in each SoC's build.mk, such as ``SoC/demosoc/build.mk``.
-
-And for demosoc, we use a different openocd configuration file for SMP named
-``SoC/demosoc/Board/nuclei_fpga_eval/openocd_demosoc_smp.cfg``.
+is defined this is passed in each SoC's build.mk, such as ``SoC/evalsoc/build.mk``.
 
 When SMP variable is defined, extra openocd command ``set SMP $(SMP)`` will also
 be passed when run openocd upload or create a openocd server.
@@ -1034,7 +1365,7 @@ For both amp and smp application, the program should execute on a share memory w
 harts can access, not hart private memory such as ilm/dlm.
 
 Currently **SMP** and **BOOT_HARTID** support all require SOC support code to implement it, currently
-demosoc/evalsoc support it, currently qemu simulation didn't work for SMP/AMP use case.
+evalsoc support it, currently qemu simulation didn't work for SMP/AMP use case.
 
 Here is some basic usage for SMP and BOOT_HARTID on UX900 x4, run on external ddr.
 
@@ -1049,6 +1380,22 @@ Here is some basic usage for SMP and BOOT_HARTID on UX900 x4, run on external dd
     cd <Nuclei SDK>/application/baremetal/smphello
     # SMP: choose hart 2 as boot hartid
     make SOC=evalsoc CORE=ux900 BOOT_HARTID=2 SMP=4 DOWNLOAD=ddr clean upload
+
+.. _develop_buildsystem_var_hartid_ofs:
+
+HARTID_OFS
+~~~~~~~~~~
+
+.. note::
+
+   * This new variable is added in ``0.5.0`` release
+
+This variable is used to set hartid offset relative to real hart index in a complex AMP SoC system.
+
+eg.
+
+In a SoC system, it has 2 CPU, CPU 0 has 2 smp core, CPU 1 has 1 core, and CPU 0 hartid is 0, 1,
+and CPU 1 hartid is 2, so for CPU 0, HARTID_OFS is 0, for CPU 1, HARTID_OFS is 2.
 
 .. _develop_buildsystem_var_stacksz:
 
@@ -1067,7 +1414,7 @@ ld options ``-Wl,--defsym=__STACK_SIZE=$(STACKSZ)`` to overwrite the default val
 
 For SMP version, stack size space need to reserve **STACKSZ** x SMP Core Count size.
 
-You can refer to ``SoC/demosoc/Board/nuclei_fpga_eval/Source/GCC/gcc_demosoc_ilm.ld`` for smp version.
+You can refer to ``SoC/evalsoc/Board/nuclei_fpga_eval/Source/GCC/gcc_evalsoc_ilm.ld`` for smp version.
 
 .. _develop_buildsystem_var_heapsz:
 
@@ -1095,10 +1442,10 @@ It might override RISCV_ARCH defined in SoC build.mk, according to your build.mk
 
 **RISCV_ARCH** might directly affect the gcc compiler option depended on the implementation of SoC build.mk.
 
-Take ``SOC=demosoc`` for example.
+Take ``SOC=evalsoc`` for example.
 
-* **CORE=n305 RISCV_ARCH=rv32imafdcp RISCV_ABI=ilp32d ARCH_EXT=bp**, then final compiler options will be
-  ``-march=rv32imafdcp -mabi=ilp32d -mtune=nuclei-300-series``. The **ARCH_EXT** is ignored.
+* **CORE=n300 RISCV_ARCH=rv32imafdc_zk_zks RISCV_ABI=ilp32d ARCH_EXT=_zba_zbb_zbc_zbs**, then final compiler options will be
+  ``-march=rv32imafdc_zk_zks -mabi=ilp32d -mtune=nuclei-300-series``. The **ARCH_EXT** is ignored.
 
 .. _develop_buildsystem_var_riscv_abi:
 
@@ -1130,24 +1477,47 @@ RISCV_TUNE
 It is defined in SoC build.mk, you can override it if your implementation
 allow it.
 
-.. _develop_buildsystem_var_pfloat:
+.. _develop_buildsystem_var_app_common_flags:
 
-PFLOAT
-~~~~~~
-
-.. note::
-
-    * **Deprecated** variable, please use :ref:`develop_buildsystem_var_stdclib` now
-    * ``NEWLIB=nano PFLOAT=1`` can be replaced by ``STDCLIB=newlib_small`` now
-
-.. _develop_buildsystem_var_newlib:
-
-NEWLIB
-~~~~~~
+APP_COMMON_FLAGS
+~~~~~~~~~~~~~~~~
 
 .. note::
 
-    * **Deprecated** variable, please use :ref:`develop_buildsystem_var_stdclib` now
+    * Added in 0.4.0 release.
+
+This variable is used to define app common compiler flags to all c/asm/cpp compiler.
+You can pass it via make command to define extra flags to compile application.
+
+
+.. _develop_buildsystem_var_app_asmflags:
+
+APP_ASMFLAGS
+~~~~~~~~~~~~
+
+This variable is similiar to **APP_COMMON_FLAGS** but used to pass extra app asm flags.
+
+
+.. _develop_buildsystem_var_app_cflags:
+
+APP_CFLAGS
+~~~~~~~~~~
+
+This variable is similiar to **APP_COMMON_FLAGS** but used to pass extra app c flags.
+
+.. _develop_buildsystem_var_app_cxxflags:
+
+APP_CXXFLAGS
+~~~~~~~~~~~~
+
+This variable is similiar to **APP_COMMON_FLAGS** but used to pass extra app cxx flags.
+
+.. _develop_buildsystem_var_app_ldflags:
+
+APP_LDFLAGS
+~~~~~~~~~~~
+
+This variable is similiar to **APP_COMMON_FLAGS** but used to pass extra app linker flags.
 
 .. _develop_buildsystem_var_nogc:
 
@@ -1293,7 +1663,7 @@ C_SRCDIRS
 ~~~~~~~~~
 
 This **C_SRCDIRS** is used to set the source directories used to search
-the C only source code files(*.c, *.C), it will not do recursively.
+the C only source code files(``*.c, *.C``), it will not do recursively.
 
 e.g. To search C only source files in directory ``.`` and ``csrc``
 
@@ -1308,7 +1678,7 @@ CXX_SRCDIRS
 ~~~~~~~~~~~
 
 This **CXX_SRCDIRS** is used to set the source directories used to search
-the CPP only source code files(*.cpp, *.CPP), it will not do recursively.
+the CPP only source code files(``*.cpp, *.CPP``), it will not do recursively.
 
 e.g. To search CPP only source files in directory ``.`` and ``cppsrc``
 
@@ -1323,7 +1693,7 @@ ASM_SRCDIRS
 ~~~~~~~~~~~
 
 This **ASM_SRCDIRS** is used to set the source directories used to search
-the ASM only source code files(*.s, *.S), it will not do recursively.
+the ASM only source code files(``*.s, *.S``), it will not do recursively.
 
 e.g. To search ASM only source files in directory ``.`` and ``asmsrc``
 
@@ -1399,6 +1769,8 @@ This **COMMON_FLAGS** variable is used to define common compiler flags to all c/
 For example, you can add a newline ``COMMON_FLAGS += -O3 -funroll-loops -fpeel-loops``
 in your application Makefile and these options will be passed to C/ASM/CPP compiler.
 
+This variable should be defined in Makefile.
+
 
 .. _develop_buildsystem_var_cflags:
 
@@ -1436,10 +1808,10 @@ LDFLAGS
 ~~~~~~~
 
 This **LDFLAGS** is used to pass extra linker flags, for example,
-if you want to link extra math library, you can add a newline
-``LDFLAGS += -lm`` in you application Makefile.
+if you want to use standard system libraries when linking, you can add a newline
+``LDFLAGS += -nodefaultlibs`` in you application Makefile.
 
-Libraries (-lfoo) could also be added to the LDLIBS variable instead.
+If you want to link with other libraries, please use ``LDLIBS`` and ``LIBDIRS`` variables.
 
 .. _develop_buildsystem_var_ldlibs:
 
@@ -1449,7 +1821,7 @@ LDLIBS
 This **LDLIBS** variable is library flags or names given to compilers
 when they are supposed to invoke the linker.
 
-Non-library linker flags, such as -L, should go in the **LDFLAGS** variable.
+Non-library linker flags, such as -L, should go in the **LIBDIRS** or **LDFLAGS** variable.
 
 .. _develop_buildsystem_var_libdirs:
 
@@ -1482,3 +1854,14 @@ For example, ``LINKER_SCRIPT := gcc.ld``.
 
 
 .. _GNU Make Standard Library (GMSL): http://sourceforge.net/projects/gmsl/
+.. _Nuclei Qemu Evalsoc: https://doc.nucleisys.com/nuclei_tools/qemu/intro.html
+.. _Nuclei Near Cycle Model: https://doc.nucleisys.com/nuclei_tools/xlmodel/intro.html
+.. _B 1.0 extension: https://github.com/riscv/riscv-bitmanip/releases/tag/1.0.0
+.. _P 0.5.4 extension: https://github.com/riscv/riscv-p-spec/blob/33be869910077afd52653031f18a235b1f9d4442/P-ext-proposal.adoc
+.. _K 1.0 extension: https://github.com/riscv/riscv-crypto/releases/tag/v1.0.0
+.. _V 1.0 extension: https://github.com/riscv/riscv-v-spec/releases/tag/v1.0
+.. _Zc 1.0 extension: https://github.com/riscv/riscv-code-size-reduction/releases/tag/v1.0.4-3
+.. _zfh extension: https://wiki.riscv.org/display/HOME/Recently+Ratified+Extensions
+.. _zvfh extension: https://github.com/riscv/riscv-v-spec/releases/tag/zvfh
+.. _Nuclei Toolchain 2023.10: https://github.com/riscv-mcu/riscv-gnu-toolchain/releases/tag/nuclei-2023.10
+.. _ideprojects/iar: https://github.com/Nuclei-Software/nuclei-sdk/blob/master/ideprojects/iar/README.md

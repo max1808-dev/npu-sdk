@@ -1,3 +1,4 @@
++incdir+$PROJ_SRC_ROOT/soc_verif/disp/ctests
 
 $PROJ_SRC_ROOT/soc_verif/disp/ctests/Disp_one_layer/disp.c
 $PROJ_SRC_ROOT/soc_verif/disp/ctests/Disp_one_layer/disp.h
@@ -16,11 +17,6 @@ $PROJ_SRC_ROOT/soc_verif/disp/ctests/Disp_one_layer_reload_line_it/disp.h
 $PROJ_SRC_ROOT/soc_verif/disp/ctests/Disp_one_layer_reload_line_it/main.c
 $PROJ_SRC_ROOT/soc_verif/disp/ctests/Disp_one_layer_reload_line_it/README.TXT
 
-$PROJ_SRC_ROOT/soc_verif/disp/ctests/Disp_one_layer_err_it/disp.c
-$PROJ_SRC_ROOT/soc_verif/disp/ctests/Disp_one_layer_err_it/disp.h
-$PROJ_SRC_ROOT/soc_verif/disp/ctests/Disp_one_layer_err_it/main.c
-$PROJ_SRC_ROOT/soc_verif/disp/ctests/Disp_one_layer_err_it/README.TXT
-
 $PROJ_SRC_ROOT/soc_verif/disp/ctests/Disp_one_layer_lr_mirror/disp.c
 $PROJ_SRC_ROOT/soc_verif/disp/ctests/Disp_one_layer_lr_mirror/disp.h
 $PROJ_SRC_ROOT/soc_verif/disp/ctests/Disp_one_layer_lr_mirror/main.c
@@ -32,3 +28,19 @@ $PROJ_SRC_ROOT/soc_verif/disp/ctests/Disp_one_layer_ud_mirror/disp.h
 $PROJ_SRC_ROOT/soc_verif/disp/ctests/Disp_one_layer_ud_mirror/main.c
 $PROJ_SRC_ROOT/soc_verif/disp/ctests/Disp_one_layer_ud_mirror/main.simargs
 $PROJ_SRC_ROOT/soc_verif/disp/ctests/Disp_one_layer_ud_mirror/README.TXT
+
+$PROJ_SRC_ROOT/soc_verif/disp/ctests/G2d_m2m_to_disp_one_layer/disp_ctest.c
+$PROJ_SRC_ROOT/soc_verif/disp/ctests/G2d_m2m_to_disp_one_layer/disp_ctest.h
+$PROJ_SRC_ROOT/soc_verif/disp/ctests/G2d_m2m_to_disp_one_layer/g2d_ctest.c
+$PROJ_SRC_ROOT/soc_verif/disp/ctests/G2d_m2m_to_disp_one_layer/g2d_ctest.h
+$PROJ_SRC_ROOT/soc_verif/disp/ctests/G2d_m2m_to_disp_one_layer/main.c
+$PROJ_SRC_ROOT/soc_verif/disp/ctests/G2d_m2m_to_disp_one_layer/main.simargs
+$PROJ_SRC_ROOT/soc_verif/disp/ctests/G2d_m2m_to_disp_one_layer/README.TXT
+
+$PROJ_SRC_ROOT/soc_verif/disp/ctests/G2d_m2m_pfc_to_disp_one_layer/disp_ctest.c
+$PROJ_SRC_ROOT/soc_verif/disp/ctests/G2d_m2m_pfc_to_disp_one_layer/disp_ctest.h
+$PROJ_SRC_ROOT/soc_verif/disp/ctests/G2d_m2m_pfc_to_disp_one_layer/g2d_ctest.c
+$PROJ_SRC_ROOT/soc_verif/disp/ctests/G2d_m2m_pfc_to_disp_one_layer/g2d_ctest.h
+$PROJ_SRC_ROOT/soc_verif/disp/ctests/G2d_m2m_pfc_to_disp_one_layer/main.c
+$PROJ_SRC_ROOT/soc_verif/disp/ctests/G2d_m2m_pfc_to_disp_one_layer/main.simargs
+$PROJ_SRC_ROOT/soc_verif/disp/ctests/G2d_m2m_pfc_to_disp_one_layer/README.TXT

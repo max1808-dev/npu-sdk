@@ -4,9 +4,7 @@
 #include "disp_ctest.h"
 #include "g2d_ctest.h"
 
-extern _disp_dev lcddisp;
 extern DISP_HandleTypeDef  DISP_Handler;
-extern DISP_LayerCfgTypeDef pLayerCfg;
 
 uint8_t lut_buffer_8[G2D_LUT_BUFFER] = {0x12,0x5a,0xa5,0xaa,0x55,0xa5,0x12,0x56,0x34,0x78,0x12,0x78,0x12,0x78,0x34,0x78,
                                     0x12,0x5a,0xa5,0xaa,0x55,0xa5,0x12,0x56,0x34,0x78,0x12,0x78,0x12,0x78,0x34,0x78,
@@ -73,7 +71,7 @@ uint8_t lut_buffer_8[G2D_LUT_BUFFER] = {0x12,0x5a,0xa5,0xaa,0x55,0xa5,0x12,0x56,
                                     0x12,0x5a,0xa5,0xaa,0x55,0xa5,0x12,0x56,0x34,0x78,0x12,0x78,0x12,0x78,0x34,0x78,
                                     0x12,0x5a,0xa5,0xaa,0x55,0xa5,0x12,0x56,0x34,0x78,0x12,0x78,0x12,0x78,0x34,0x78,};
 
-int main(void)
+void main(void)
 {
     #ifdef MISC_HAS_DISP0_HAS_CLK
     disp0_clk_en(ENABLE);
@@ -83,7 +81,16 @@ int main(void)
     disp0_set_rst(ENABLE);
     #endif
     #ifdef MISC_HAS_DISP_PIX_CLK_DIV
-    disp_pix_clk_div(3);
+    disp_pix_clk_div(60);
+    #endif
+
+    #ifdef MISC_HAS_G2D0_HAS_CLK
+    g2d0_clk_en(ENABLE);
+    #endif
+
+    #ifdef MISC_HAS_G2D0_RST
+    g2d0_set_rst(DISABLE);
+    g2d0_set_rst(ENABLE);
     #endif
 
     #ifdef MISC_HAS_RTC0_HAS_CLK
@@ -100,22 +107,25 @@ int main(void)
     DisableDCache();
     #endif
 
+    /* configure g2d */
     g2d_init();
-
+#ifndef CFG_SIMULATION
     printf("lut buffer transfer start!\r\n");
-    
-    uint8_t *lut_buffer_layer1 = ADDR8P(LAYER1_SRAM);
-    uint8_t *lut_buffer_layer2 = ADDR8P(LAYER2_SRAM);
+#endif
+    /* for L8, AL44, AL88, need loading CLUT */
+    uint8_t *lut_buffer_layer1 = (uint8_t*)(LAYER1_SRAM);
+    uint8_t *lut_buffer_layer2 = (uint8_t*)(LAYER2_SRAM);
     for (uint32_t i = 0;i < G2D_LUT_BUFFER;i++) {
       lut_buffer_layer1[i] = lut_buffer_8[i];
       lut_buffer_layer2[i] = lut_buffer_8[i];
     }
-
+#ifndef CFG_SIMULATION
     printf("DISP register Start\r\n");
-    
+#endif
+    /* initial foreground layer */
     LCD_Init(ONE_LAYER);
-    
-    __HAL_DISP_RELOAD_CONFIG(&DISP_Handler);
+    /* reload register immediately and enable DISP */
+    __HAL_DISP_RELOAD_IM_CONFIG(&DISP_Handler);
     __HAL_DISP_ENABLE(&DISP_Handler);
 
     delay_1ms(1);
@@ -134,5 +144,5 @@ int main(void)
         }   
     }
 
-    return 0;
+    while (1);
 }

@@ -29,7 +29,7 @@
 #define I2C_FAIL               (1)
 #define EEPROM_BLOCK0_ADDRESS  (0x50)
 #define BUFFER_SIZE            (16)
-#define I2C1_SPEED             (10000)
+#define I2C1_SPEED             (100000)
 #define I2C1_SLAVE_ADDRESS7    (0x50)
 #define I2C_PAGE_SIZE          (16)
 
@@ -282,14 +282,9 @@ uint8_t i2c_24c02_test(void)
     return I2C_OK;
 }
 
-/**
-  * \brief main
-  *
-  * \return int
-  */
-int main(void)
+void main(void)
 {
-    printf("I2C-24C02 configured....\n\r");
+    printf("i2c-eeprom test\n\r");
 
     #ifdef MISC_HAS_I2C1_HAS_CLK
     i2c1_clk_en(ENABLE);
@@ -299,6 +294,12 @@ int main(void)
     i2c1_set_rst(ENABLE);
     #endif
 
+    #ifdef CFG_SIMULATION
+    #ifdef MISC_HAS_I2C1_CLK_DIV
+    i2c1_clk_div(0);
+    #endif
+    #endif
+
     iomux_config();
 
     /* configure I2C */
@@ -306,9 +307,6 @@ int main(void)
 
     /* initialize EEPROM */
     Eeprom_init();
-
-    printf("The I2C1 is hardware interface \n\r");
-    printf("The speed is %d\n", I2C1_SPEED);
 
     if (I2C_OK == i2c_24c02_test()) {
         simulation_pass();

@@ -7,6 +7,7 @@ requirement_file = os.path.abspath(os.path.join(SCRIPT_DIR, "..", "requirements.
 
 try:
     import time
+    import datetime
     import random
     import shutil
     import signal
@@ -24,6 +25,8 @@ try:
     import json
     import yaml
     import importlib.util
+    import fcntl
+    import stat
 except Exception as exc:
     print("Import Error: %s" % (exc))
     print("Please install requried packages using: pip3 install -r %s" % (requirement_file))
@@ -44,11 +47,27 @@ SDK_GLOBAL_VARIABLES = {
     "sdk_fpgaprog_maxcnt": 3,
     "sdk_gdberr_maxcnt": 10,
     "sdk_uploaderr_maxcnt": 10,
+    "sdk_bannertmout_maxcnt": 100,
     "sdk_verb_buildmsg": True,
     "sdk_copy_failobj": True
     }
 
 INVAILD_SERNO = "xxxxx"
+BANNER_TMOUT = "banner_timeout"
+TTY_OP_ERR = "tty_operate_error"
+TTY_UNKNOWN_ERR = "tty_unknown_error"
+FILE_LOCK_NAME = "fpga_program.lock"
+
+DATE_FORMATE = "%Y-%m-%d %H:%M:%S"
+
+def get_tmpdir():
+    tempdir = tempfile.gettempdir()
+    if sys.platform == "win32":
+        wintempdir = "C:\\Users\\Public\\Temp"
+        if os.path.isdir(wintempdir) == False:
+            os.makedirs(wintempdir)
+        tempdir = wintempdir
+    return tempdir
 
 # get ci url information
 def get_ci_info():
@@ -123,6 +142,13 @@ def get_sdk_banner_tmout():
 
     return tmout
 
+# some case may run more than default timeout in app.json
+def get_sdk_run_tmout():
+    tmout = os.environ.get("SDK_RUN_TMOUT")
+    if tmout is not None:
+        tmout = int(tmout)
+    return tmout
+
 def get_sdk_fpga_prog_tmout():
     tmout = os.environ.get("FPGA_PROG_TMOUT")
     return tmout
@@ -151,6 +177,15 @@ def get_sdk_gdberr_maxcnt():
         num = int(num)
     else:
         num = SDK_GLOBAL_VARIABLES.get("sdk_gdberr_maxcnt")
+
+    return num
+
+def get_sdk_bannertmout_maxcnt():
+    num = os.environ.get("SDK_BANNERTMOUT_MAXCNT")
+    if num is not None:
+        num = int(num)
+    else:
+        num = SDK_GLOBAL_VARIABLES.get("sdk_bannertmout_maxcnt")
 
     return num
 
@@ -239,13 +274,22 @@ def save_json(file, data):
 def save_csv(file, csvlines, display=True):
     if isinstance(csvlines, list) == False:
         return False
+    # Flush stdout buffer
+    sys.stdout.flush()
     try:
         with open(file, "w") as cf:
             for line in csvlines:
                 csvline = line + "\n"
                 cf.write(csvline)
+                cf.flush()
                 if display:
-                    print("CSV, %s" % line)
+                    try:
+                        # sometimes facing issue BlockingIOError: [Errno 11] write could not complete without blocking here
+                        # maybe related to https://bugs.python.org/issue40634 since we are using async in this tool
+                        sys.stdout.flush()
+                        print("CSV, %s" % line)
+                    except:
+                        pass
         return True
     except:
         print("Error: Data can't be saved to file!")
@@ -629,18 +673,22 @@ def get_elfsize(elf):
     sizeinfo = {"text": -1, "data": -1, "bss": -1, "total": -1}
     if os.path.isfile(elf) == False:
         return sizeinfo
-    sizecmd = "riscv-nuclei-elf-size %s" % (elf)
-    sizelog = tempfile.mktemp()
-    ret, _ = run_command(sizecmd, show_output=False, logfile=sizelog)
-    if ret == COMMAND_RUNOK:
-        with open(sizelog, "r", errors='ignore') as sf:
-            lines = sf.readlines()
-            datas = lines[-1].strip().split()
-            sizeinfo["text"] = int(datas[0])
-            sizeinfo["data"] = int(datas[1])
-            sizeinfo["bss"] = int(datas[2])
-            sizeinfo["total"] = int(datas[3])
-    os.remove(sizelog)
+    for sizetool in [ "riscv-nuclei-elf-size", "riscv64-unknown-elf-size", "size" ]:
+        sizecmd = "%s %s" % (sizetool, elf)
+        sizelog = tempfile.mktemp()
+        ret, _ = run_command(sizecmd, show_output=False, logfile=sizelog)
+        if ret == COMMAND_RUNOK:
+            with open(sizelog, "r", errors='ignore') as sf:
+                lines = sf.readlines()
+                datas = lines[-1].strip().split()
+                sizeinfo["text"] = int(datas[0])
+                sizeinfo["data"] = int(datas[1])
+                sizeinfo["bss"] = int(datas[2])
+                sizeinfo["total"] = int(datas[3])
+            os.remove(sizelog)
+            break
+        else:
+            os.remove(sizelog)
     return sizeinfo
 
 def merge_config_with_makeopts(config, make_options):
@@ -810,7 +858,7 @@ def find_local_appconfig(appdir, localcfgs):
     else:
         return None
 
-def fix_demosoc_verilog_ncycm(verilog):
+def fix_evalsoc_verilog_ncycm(verilog):
     if os.path.isfile(verilog) == False:
         return ""
     vfct = ""
@@ -1002,33 +1050,47 @@ def find_vivado_cmd():
                 return vivado_cmd
     return None
 
+def datetime_now():
+    return datetime.datetime.now().strftime(DATE_FORMATE)
+
 def program_fpga(bit, target):
     if os.path.isfile(bit) == False:
         print("Can't find bitstream in %s" % (bit))
         return False
     print("Try to program fpga bitstream %s to target board %s" % (bit, target))
     sys.stdout.flush()
-    vivado_cmd = find_vivado_cmd()
-    # check vivado is found or not
-    if vivado_cmd == None:
-        print("vivado is not found in PATH, please check!")
-        return False
-    tcl = os.path.join(os.path.dirname(os.path.realpath(__file__)), "program_bit.tcl")
-    target = "*%s" % (target)
-    progcmd = "%s -mode batch -nolog -nojournal -source %s -tclargs %s %s" % (vivado_cmd, tcl, bit, target)
-    tmout = get_sdk_fpga_prog_tmout()
-    if sys.platform != 'win32' and tmout is not None and tmout.strip() != "":
-        print("Timeout %s do fpga program" % (tmout))
-        progcmd = "timeout --foreground -s SIGKILL %s %s" % (tmout, progcmd)
-    print("Do fpga program using command: %s" % (progcmd))
-    sys.stdout.flush()
-    ret = os.system(progcmd)
-    sys.stdout.flush()
-    if ret != 0:
-        print("Program fpga bit failed, error code %d" % ret)
-        return False
-    print("Program fpga bit successfully")
-    return True
+    FILE_LOCK = os.path.join(get_tmpdir(), FILE_LOCK_NAME)
+    # TODO: use portable filelock for win32
+    with open(FILE_LOCK, 'w+') as filelock:
+        if sys.platform != "win32":
+            print("%s, Wait another board's programing fpga to finished" %(datetime_now()))
+            fcntl.flock(filelock, fcntl.LOCK_EX)
+            # set to 666, in case that other user can't access this file causing exception
+            if os.stat(FILE_LOCK).st_uid == os.getuid():
+                os.chmod(FILE_LOCK, stat.S_IWGRP | stat.S_IRGRP | stat.S_IWUSR | stat.S_IRUSR | stat.S_IWOTH | stat.S_IROTH)
+            print("%s, Has acquired the chance to do fpga programing!" %(datetime_now()))
+
+        vivado_cmd = find_vivado_cmd()
+        # check vivado is found or not
+        if vivado_cmd == None:
+            print("vivado is not found in PATH, please check!")
+            return False
+        tcl = os.path.join(os.path.dirname(os.path.realpath(__file__)), "program_bit.tcl")
+        target = "*%s" % (target)
+        progcmd = "%s -mode batch -nolog -nojournal -source %s -tclargs %s %s" % (vivado_cmd, tcl, bit, target)
+        tmout = get_sdk_fpga_prog_tmout()
+        if sys.platform != 'win32' and tmout is not None and tmout.strip() != "":
+            print("Timeout %s do fpga program" % (tmout))
+            progcmd = "timeout --foreground -s SIGKILL %s %s" % (tmout, progcmd)
+        print("Do fpga program using command: %s" % (progcmd))
+        sys.stdout.flush()
+        ret = os.system(progcmd)
+        sys.stdout.flush()
+        if ret != 0:
+            print("Program fpga bit failed, error code %d" % ret)
+            return False
+        print("Program fpga bit successfully")
+        return True
 
 def find_fpgas():
     vivado_cmd = find_vivado_cmd()
@@ -1118,8 +1180,18 @@ def gen_runcfg(cpucfg, runcfg, buildconfig=dict()):
         finalruncfg["build_configs"] = bcfgs
     return finalruncfg
 
-def gen_coreruncfg(core, runcfg, choice="mini", buildconfig=dict()):
-    cpucfg = os.path.join(GL_CPUCFGs, choice, "%s.json" % (core))
+def gen_coreruncfg(core, runcfg, choice="mini", buildconfig=dict(), casedir=None):
+    cpucfgsloc = os.path.join(GL_CPUCFGs, choice)
+    if casedir is not None:
+        tmp = os.path.join(casedir, choice)
+        if os.path.isdir(tmp) == True:
+            cpucfgsloc = os.path.realpath(tmp)
+    print("Use cpu configs in location %s directory" % (cpucfgsloc))
+    cpucfg = os.path.join(cpucfgsloc, "%s.json" % (core))
+    return gen_runcfg(cpucfg, runcfg, buildconfig)
+
+def gen_coreruncfg_custom(core, runcfg, customcfgdir, buildconfig=dict()):
+    cpucfg = os.path.join(customcfgdir, "%s.json" % (core))
     return gen_runcfg(cpucfg, runcfg, buildconfig)
 
 def gen_runyaml(core, locs, fpga_serial, ftdi_serial, cycm, fpgabit, boardtype, ocdcfg, appcfg, hwcfg):

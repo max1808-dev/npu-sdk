@@ -1,8 +1,9 @@
 #include "disp_ctest.h"
 #include "g2d_ctest.h"
 
-DISP_HandleTypeDef  DISP_Handler;
-DISP_LayerCfgTypeDef pLayerCfg;
+DISP_HandleTypeDef  DISP_Handler = {0};
+DISP_LayerCfgTypeDef pLayerCfg = {0};
+_disp_dev lcddisp = {0};
 
 extern uint8_t dst_buffer_8[G2D_ARGB8888_OUT_BUFFER];
 
@@ -10,8 +11,6 @@ uint8_t framebufferaddr1[DISP_ARGB8888_BUFFER] = {0x01,0x01,0x01,0x01,0x01,0x01,
                                                   0x01,0x01,0x01,0x01,0x01,0x01,0x01,0x01,0x01,0x01,0x01,0x01,0x01,0x01,0x01,0x01,
                                                   0x01,0x01,0x01,0x01,0x01,0x01,0x01,0x01,0x01,0x01,0x01,0x01,0x01,0x01,0x01,0x01,
                                                   0x01,0x01,0x01,0x01,0x01,0x01,0x01,0x01,0x01,0x01,0x01,0x01,0x01,0x01,0x01,0x01,};
-
-_disp_dev lcddisp;
 
 void LCD_Init(uint32_t layernum)
 {
@@ -53,7 +52,7 @@ void LCD_Init(uint32_t layernum)
     pLayerCfg.AlphaConfig = CONFIG_ALPHA;
     pLayerCfg.BlendingFactor1 = 4 << 8;
     pLayerCfg.BlendingFactor2 = 5;
-    pLayerCfg.FBStartAddress = ADDR32(dst_buffer_8);
+    pLayerCfg.FBStartAddress = (uint32_t)(CAL_ADDR(G2D_OUT_BUF_ACC_ADDR_BASE));
     pLayerCfg.ImageWidth = lcddisp.pwidth;
     pLayerCfg.ImageHeight = lcddisp.pheight;
     pLayerCfg.Backcolor.Red = 0x3f;
@@ -62,11 +61,5 @@ void LCD_Init(uint32_t layernum)
 
     /*configure layer 1*/
     DISP_Layer0WindowConfig(&DISP_Handler, &pLayerCfg);
-    /*configure layer 2*/
-    if (layernum == TWO_LAYER) {
-        pLayerCfg.PixelFormat = LCD_LAYER2_PIXFORMAT;
-        pLayerCfg.Alpha = 100;
-        pLayerCfg.FBStartAddress = ADDR32(framebufferaddr1);
-        DISP_Layer1WindowConfig(&DISP_Handler, &pLayerCfg);
-    }
+    
 }

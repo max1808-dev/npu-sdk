@@ -1,4 +1,5 @@
 ## Package Base Information
+## This npk.yml only works with Nuclei Studio 2023.10 or later
 name: ssp-nsdk_evalsoc
 owner: nuclei
 description: Nuclei EvalSoC Support Package
@@ -30,10 +31,12 @@ dependencies:
 ## Package Configurations
 configuration:
   nuclei_core:
-    default_value: n307fd
+    default_value: n300fd
     type: choice
     global: true
     description: Nuclei RISC-V Core
+    # tips introduced in Nuclei Studio 2023.10
+    tips: "Select Nuclei Core to match basic RISC-V ARCH and ABI, used together with below Nuclei ARCH Extensions"
     choices:
       - name: n200
         arch: rv32imc
@@ -41,6 +44,12 @@ configuration:
         cmodel: medlow
         tune: nuclei-200-series
         description: N200 Core(ARCH=rv32imc, ABI=ilp32)
+      - name: n200e
+        arch: rv32emc
+        abi: ilp32e
+        cmodel: medlow
+        tune: nuclei-200-series
+        description: N200E Core(ARCH=rv32emc, ABI=ilp32e)
       - name: n201
         arch: rv32iac
         abi: ilp32
@@ -53,6 +62,18 @@ configuration:
         cmodel: medlow
         tune: nuclei-200-series
         description: N201E Core(ARCH=rv32eac, ABI=ilp32e)
+      - name: n202
+        arch: rv32ic
+        abi: ilp32
+        cmodel: medlow
+        tune: nuclei-200-series
+        description: N202 Core(ARCH=rv32ic, ABI=ilp32)
+      - name: n202e
+        arch: rv32ec
+        abi: ilp32e
+        cmodel: medlow
+        tune: nuclei-200-series
+        description: N202E Core(ARCH=rv32ec, ABI=ilp32e)
       - name: n203
         arch: rv32imac
         abi: ilp32
@@ -65,18 +86,6 @@ configuration:
         cmodel: medlow
         tune: nuclei-200-series
         description: N203E Core(ARCH=rv32emac, ABI=ilp32e)
-      - name: n205
-        arch: rv32imac
-        abi: ilp32
-        cmodel: medlow
-        tune: nuclei-200-series
-        description: N205 Core(ARCH=rv32imac, ABI=ilp32)
-      - name: n205e
-        arch: rv32emac
-        abi: ilp32e
-        cmodel: medlow
-        tune: nuclei-200-series
-        description: N205E Core(ARCH=rv32emac, ABI=ilp32e)
       - name: n300
         arch: rv32imac
         abi: ilp32
@@ -95,29 +104,11 @@ configuration:
         cmodel: medlow
         tune: nuclei-300-series
         description: N300FD Core(ARCH=rv32imafdc, ABI=ilp32d)
-      - name: n305
-        arch: rv32imac
-        abi: ilp32
-        cmodel: medlow
-        tune: nuclei-300-series
-        description: N305 Core(ARCH=rv32imac, ABI=ilp32)
-      - name: n307
-        arch: rv32imafc
-        abi: ilp32f
-        cmodel: medlow
-        tune: nuclei-300-series
-        description: N307 Core(ARCH=rv32imafc, ABI=ilp32f)
-      - name: n307fd
-        arch: rv32imafdc
-        abi: ilp32d
-        cmodel: medlow
-        tune: nuclei-300-series
-        description: N307FD Core(ARCH=rv32imafdc, ABI=ilp32d)
       - name: n600
         arch: rv32imac
         abi: ilp32
         cmodel: medlow
-        tune: nuclei-300-series
+        tune: nuclei-600-series
         description: N600 Core(ARCH=rv32imac, ABI=ilp32)
       - name: n600f
         arch: rv32imafc
@@ -131,6 +122,24 @@ configuration:
         cmodel: medlow
         tune: nuclei-600-series
         description: N600FD Core(ARCH=rv32imafdc, ABI=ilp32d)
+      - name: u600
+        arch: rv32imac
+        abi: ilp32
+        cmodel: medlow
+        tune: nuclei-600-series
+        description: U600 Core(ARCH=rv32imac, ABI=ilp32)
+      - name: u600f
+        arch: rv32imafc
+        abi: ilp32f
+        cmodel: medlow
+        tune: nuclei-600-series
+        description: U600F Core(ARCH=rv32imafc, ABI=ilp32f)
+      - name: u600fd
+        arch: rv32imafdc
+        abi: ilp32d
+        cmodel: medlow
+        tune: nuclei-600-series
+        description: U600FD Core(ARCH=rv32imafdc, ABI=ilp32d)
       - name: nx600
         arch: rv64imac
         abi: lp64
@@ -203,6 +212,24 @@ configuration:
         cmodel: medany
         tune: nuclei-900-series
         description: NX900FD Core(ARCH=rv64imafdc, ABI=lp64d)
+      - name: u900
+        arch: rv32imac
+        abi: ilp32
+        cmodel: medlow
+        tune: nuclei-900-series
+        description: U900 Core(ARCH=rv32imac, ABI=ilp32)
+      - name: u900f
+        arch: rv32imafc
+        abi: ilp32f
+        cmodel: medlow
+        tune: nuclei-900-series
+        description: U900F Core(ARCH=rv32imafc, ABI=ilp32f)
+      - name: u900fd
+        arch: rv32imafdc
+        abi: ilp32d
+        cmodel: medlow
+        tune: nuclei-900-series
+        description: U900FD Core(ARCH=rv32imafdc, ABI=ilp32d)
       - name: ux900
         arch: rv64imac
         abi: lp64
@@ -221,133 +248,139 @@ configuration:
         cmodel: medany
         tune: nuclei-900-series
         description: UX900FD Core(ARCH=rv64imafdc, ABI=lp64d)
+      - name: nx1000
+        arch: rv64imac
+        abi: lp64
+        cmodel: medany
+        tune: nuclei-1000-series
+        description: NX1000 Core(ARCH=rv64imac, ABI=lp64)
+      - name: nx1000f
+        arch: rv64imafc
+        abi: lp64f
+        cmodel: medany
+        tune: nuclei-1000-series
+        description: NX1000F Core(ARCH=rv64imafc, ABI=lp64f)
+      - name: nx1000fd
+        arch: rv64imafdc
+        abi: lp64d
+        cmodel: medany
+        tune: nuclei-1000-series
+        description: NX1000FD Core(ARCH=rv64imafdc, ABI=lp64d)
+      - name: ux1000
+        arch: rv64imac
+        abi: lp64
+        cmodel: medany
+        tune: nuclei-1000-series
+        description: UX1000 Core(ARCH=rv64imac, ABI=lp64)
+      - name: ux1000f
+        arch: rv64imafc
+        abi: lp64f
+        cmodel: medany
+        tune: nuclei-1000-series
+        description: UX1000F Core(ARCH=rv64imafc, ABI=lp64f)
+      - name: ux1000fd
+        arch: rv64imafdc
+        abi: lp64d
+        cmodel: medany
+        tune: nuclei-1000-series
+        description: UX1000FD Core(ARCH=rv64imafdc, ABI=lp64d)
   nuclei_archext:
-    default_value: []
-    type: multicheckbox
+    default_value: ""
+    type: text
+    # hints and tips are introduced in Nuclei Studio 2023.10
+    # used to show tool tips and input hints
+    tips: "Possible other ISA extensions, seperated by underscores, like '_zba_zbb_zbc_zbs_xxldspn1x'"
+    hints: "_zba_zbb_zbc_zbs_xxldsp"
     global: true
-    description: Nuclei ARCH Extensions
-    choices:
-      - name: b
-        description: Bitmanip Extension
-      - name: p
-        description: Packed SIMD Extension
-      - name: v
-        description: Vector Extension
+    description: ARCH Extensions(ARCH_EXT=)
   nuclei_cache:
     default_value: []
-    type: multicheckbox
+    type: multicheckbox_v2
     global: true
+    tips: "Click to enable I/D Cache and CCM to override default settings defined in cpufeature.h"
     description: Nuclei Cache Extensions
-    choices:
-      - name: ic
-        description: ICache Extension
-      - name: dc
-        description: DCache Extension
-      - name: ccm
-        description: CCM Extension
+    param:
+      name:
+        [ic, dc, ccm]
+      description:
+        [ICache, DCache, CCM]
   nuclei_smp:
     default_value: 0
-    type: choice
+    type: spinner
     global: true
+    tips: "SMP CPU Number, if above 1, you should set proper heap and stack size"
     description: Nuclei SMP Count
-    choices:
-      - name: 0
-        description: No SMP
-      - name: 1
-        description: 1 Core
-      - name: 2
-        description: 2 Core
-      - name: 4
-        description: 4 Core
-      - name: 6
-        description: 6 Core
-      - name: 8
-        description: 8 Core
-      - name: 10
-        description: 10 Core
-      - name: 12
-        description: 12 Core
-      - name: 14
-        description: 14 Core
-      - name: 16
-        description: 16 Core
+    param:
+      range: >-
+          [0, 16, 1]
   boothartid:
     default_value: 0
-    type: choice
+    type: spinner
     global: true
+    tips: "Select which hart chosen by hartid is the boot hart"
     description: Boot HartID
-    choices:
-      - name: 0
-        description: Hart 0
-      - name: 1
-        description: Hart 1
-      - name: 2
-        description: Hart 2
-      - name: 3
-        description: Hart 3
-      - name: 4
-        description: Hart 4
-      - name: 5
-        description: Hart 5
-      - name: 6
-        description: Hart 6
-      - name: 7
-        description: Hart 7
-      - name: 8
-        description: Hart 8
-      - name: 9
-        description: Hart 9
-      - name: 10
-        description: Hart 10
-      - name: 11
-        description: Hart 11
-      - name: 12
-        description: Hart 12
-      - name: 13
-        description: Hart 13
-      - name: 14
-        description: Hart 14
-      - name: 15
-        description: Hart 15
+    param:
+      range: >-
+          [0, 15, 1]
   heapsz:
-      value: ""
-      type: text
-      description: Heap Size
+    value: ""
+    type: text
+    # hints and tips are introduced in Nuclei Studio 2023.10
+    # used to show tool tips and input hints
+    tips: "Heap size in bytes, eg. 4K or 4096, leave it blank for default linker script settings"
+    hints: "4K"
+    description: Heap Size
   stacksz:
-      value: ""
-      type: text
-      description: Stack Size Per CPU
+    value: ""
+    type: text
+    # hints and tips are introduced in Nuclei Studio 2023.10
+    # used to show tool tips and input hints
+    tips: "Stack size in bytes for each cpu, eg. 4K or 4096, leave it blank for default linker script settings"
+    hints: "4K"
+    description: Stack Size Per CPU
+  semihost:
+    default_value: 0
+    type: checkbox
+    tips: "If semihosting is enabled, c library stub source files will not be copied"
+    description: Enable Semihosting
+  autovec:
+    default_value: 1
+    type: checkbox
+    tips: "It autovec is enabled, compiler will enable auto vectorization according to compiler options, otherwise, it will try to disable auto vectorization as much as possible"
+    description: Enable Compiler Auto Vectorization
   stdclib:
     default_value: newlib_nano
     type: choice
     global: true
-    description: Standard C Library
+    tips: "Select proper c library, code size usage newlib_full > nuclei_nano > libncrt, libncrt only works for rv32"
+    description: Standard C Library(STDCLIB=)
     choices:
       - name: newlib_full
-        description: newlib with full feature
+        description: "newlib_full: newlib with full feature"
       - name: newlib_fast
-        description: newlib nano with printf/scanf float
+        description: "newlib_fast: newlib nano with printf/scanf float"
       - name: newlib_small
-        description: newlib nano with printf float
+        description: "newlib_small: newlib nano with printf float"
       - name: newlib_nano
-        description: newlib nano without printf/scanf float
+        description: "newlib_nano: newlib nano without printf/scanf float"
       - name: libncrt_fast
-        description: nuclei c runtime library, optimized for speed
+        description: "libncrt_fast: nuclei c runtime library, optimized for speed"
       - name: libncrt_balanced
-        description: nuclei c runtime library, balanced, full feature
+        description: "libncrt_balanced: nuclei c runtime library, balanced, full feature"
       - name: libncrt_small
-        description: nuclei c runtime library, optimized for size, full feature
+        description: "libncrt_small: nuclei c runtime library, optimized for size, full feature"
       - name: libncrt_nano
-        description: nuclei c runtime library, optimized for size, no float support
+        description: "libncrt_nano: nuclei c runtime library, optimized for size, no float support"
       - name: libncrt_pico
-        description: nuclei c runtime library, optimized for size, no long/long long support
+        description: "libncrt_pico: nuclei c runtime library, optimized for size, no long/long long support"
       - name: nostd
-        description: no std c library will be used, and don't search the standard system directories for header files
+        description: "nostd: no std c library will be used, and don't search the standard system directories for header files"
       - name: nospec
-        description: no std c library will be used, not pass any --specs options
+        description: "nospec: no std c library will be used, not pass any --specs options"
   linker_script:
     default_value: ""
     type: text
+    # used as npk pass variable, not a global configuration
     global: false
     description: Alternative linker script
 
@@ -357,16 +390,39 @@ codemanage:
   copyfiles:
     - path: ["Source/*.c", "Source/Drivers/*.c", "Source/GCC/", "Include/", "evalsoc.svd"]
     - path: ["Source/Stubs/newlib"]
-      condition: $( startswith(${stdclib}, "newlib") )
+      condition: $( startswith(${stdclib}, "newlib") && ${semihost} == 0 )
     - path: ["Source/Stubs/libncrt"]
-      condition: $( startswith(${stdclib}, "libncrt") )
+      condition: $( startswith(${stdclib}, "libncrt") && ${buildconfig.type} != "zcc" )
+    - path: ["Source/Stubs/newlib"]
+      condition: $( startswith(${stdclib}, "libncrt") && ${buildconfig.type} == "zcc" )
   incdirs:
     - path: ["Include/"]
 
 ## Set Configuration for other packages
 setconfig:
+  - config: nuclei_arch
+    value: $(subst(${nuclei_core.arch},c,))${nuclei_archext}
+    condition: $( contains(${nuclei_archext}, "zc"))
+  - config: nuclei_arch
+    value: ${nuclei_core.arch}${nuclei_archext}
+    condition: $( ! contains(${nuclei_archext}, "zc"))
   - config: nmsislibarch
-    value: ${nuclei_core.arch}$(join(${nuclei_archext},''))
+    value: ${nuclei_arch}
+  - config: cpu_series
+    value: 200
+    condition: $( contains(${nuclei_core}, "20"))
+  - config: cpu_series
+    value: 300
+    condition: $( contains(${nuclei_core}, "30"))
+  - config: cpu_series
+    value: 600
+    condition: $( contains(${nuclei_core}, "60"))
+  - config: cpu_series
+    value: 900
+    condition: $( contains(${nuclei_core}, "90"))
+  - config: cpu_series
+    value: 1000
+    condition: $( contains(${nuclei_core}, "100"))
 
 ## Debug Configuration for this SoC
 debugconfig:
@@ -384,36 +440,21 @@ debugconfig:
 
 ## Build Configuration
 buildconfig:
-  - type: gcc
-    description: Nuclei GNU Toolchain
-    cross_prefix: riscv-nuclei-elf- # optional
+  - type: common
     common_flags: # flags need to be combined together across all packages
       - flags: -g -fno-common -ffunction-sections -fdata-sections
-      - flags: -march=${nuclei_core.arch}$(join(${nuclei_archext},'')) -mabi=${nuclei_core.abi}
-      - flags: -mtune=${nuclei_core.tune}
-        condition: $( ${nuclei_core.tune} != "" )
+      - flags: -march=${nuclei_arch} -mabi=${nuclei_core.abi}
       - flags: -mcmodel=${nuclei_core.cmodel}
-      - flags:
-        condition: $( ${stdclib} == "newlib_full" )
-      - flags: --specs=nano.specs -u _printf_float -u _scanf_float
-        condition: $( ${stdclib} == "newlib_fast" )
-      - flags: --specs=nano.specs -u _printf_float
-        condition: $( ${stdclib} == "newlib_small" )
-      - flags: --specs=nano.specs
-        condition: $( ${stdclib} == "newlib_nano" )
-      - flags: --specs=${stdclib}.specs
-        condition: $( startswith(${stdclib}, "libncrt") )
       - flags: -nostdinc
         condition: $( ${stdclib} == "nostd" )
       - flags:
         condition: $( ${stdclib} == "nospec" )
+      # For newlib nano, use system include newlib-nano
+      - flags: -isystem =/include/newlib-nano
+        condition: $( startswith(${stdclib}, "newlib") && ${stdclib} != "newlib_full" )
     ldflags:
-      - flags: -nostartfiles
-      - flags: -lstdc++
-        condition: $( startswith(${stdclib}, "newlib") )
+      - flags: -nostartfiles -nodefaultlibs
       - flags: -Wl,--gc-sections -Wl,--check-sections
-      - flags: # -u _isatty -u _write -u _sbrk -u _read -u _close -u _fstat -u _lseek
-        condition: $( startswith(${stdclib}, "newlib") )
       - flags: -Wl,--defsym=__SMP_CPU_CNT=${nuclei_smp}
         condition: $( ${nuclei_smp} > 1 )
       - flags: -Wl,--defsym=__HEAP_SIZE=${heapsz}
@@ -430,27 +471,125 @@ buildconfig:
       - defines: BOOT_HARTID=${boothartid}
       - defines: RUNMODE_IC_EN=1
         condition: $( contains(${nuclei_cache}, "ic"))
-      - defines: RUNMODE_IC_EN=0
-        condition: $( ! contains(${nuclei_cache}, "ic"))
       - defines: RUNMODE_DC_EN=1
         condition: $( contains(${nuclei_cache}, "dc"))
-      - defines: RUNMODE_DC_EN=0
-        condition: $( ! contains(${nuclei_cache}, "dc"))
       - defines: RUNMODE_CCM_EN=1
         condition: $( contains(${nuclei_cache}, "ccm"))
-      - defines: RUNMODE_CCM_EN=0
-        condition: $( ! contains(${nuclei_cache}, "ccm"))
-      - defines: RUNMODE_STRING=\"$(join(${nuclei_cache},''))\"
-        condition: $( join(${nuclei_cache},'') != "" )
-      - defines: RUNMODE_ILM_EN=1
-        condition: $( join(${nuclei_cache},'') != "" )
-      - defines: RUNMODE_DLM_EN=1
-        condition: $( join(${nuclei_cache},'') != "" )
-      - defines: RUNMODE_CONTROL
-        condition: $( join(${nuclei_cache},'') != "" )
     prebuild_steps: # could be override by app/bsp type
       command:
       description:
     postbuild_steps: # could be override by app/bsp type
       command:
       description:
+
+  - type: gcc
+    description: Nuclei GNU Toolchain
+    toolchain_name: RISC-V GCC/Newlib
+    cross_prefix: riscv64-unknown-elf- # optional
+    common_flags: # flags need to be combined together across all packages
+      - flags: -mtune=${nuclei_core.tune}
+        condition: $( ${nuclei_core.tune} != "" )
+      # pass extra flags when zc extension enabled
+      - flags: -fomit-frame-pointer -fno-shrink-wrap-separate
+        condition: $( contains(${nuclei_archext}, "zc"))
+      - flags: -isystem =/include/libncrt
+        condition: $( startswith(${stdclib}, "libncrt") )
+      - flags: -fno-tree-vectorize -fno-tree-loop-vectorize -fno-tree-slp-vectorize
+        condition: $( ${autovec} == 0)
+    ldflags:
+      - flags: -lstdc++
+        condition: $( startswith(${stdclib}, "newlib") )
+      - flags: -lc -lgcc
+        condition: $( ${stdclib} == "newlib_full" )
+      - flags: -lc_nano -lgcc -u _printf_float -u _scanf_float
+        condition: $( ${stdclib} == "newlib_fast" )
+      - flags: -lc_nano -lgcc -u _printf_float
+        condition: $( ${stdclib} == "newlib_small" )
+      - flags: -l$(subst(${stdclib},lib,)) -lheapops_basic
+        condition: $( startswith(${stdclib}, "libncrt") )
+      - flags: -lfileops_semi
+        condition: $( startswith(${stdclib}, "libncrt") && ${semihost} == 1 )
+      - flags: -lfileops_uart
+        condition: $( startswith(${stdclib}, "libncrt") && ${semihost} == 0 )
+      # Workaround for libncrt possible linking error since ide dont support wrap search library
+      # Require Nuclei Studio Plugin released in 2024
+      - flags: -l$(subst(${stdclib},lib,))
+        condition: $( startswith(${stdclib}, "libncrt") )
+      - flags: -Wl,--no-warn-rwx-segments
+      - flags: -lc_nano -lgcc
+        condition: $( ${stdclib} == "newlib_nano" )
+      - flags: -lsemihost
+        condition: $( startswith(${stdclib}, "newlib") && ${semihost} == 1 )
+      - flags: -u _isatty -u _write -u _sbrk -u _read -u _close -u _fstat -u _lseek -u errno
+        condition: $( startswith(${stdclib}, "newlib") )
+
+  - type: clang
+    description: Nuclei LLVM Toolchain
+    toolchain_name: RISC-V Clang/Newlib
+    cross_prefix: riscv64-unknown-elf- # optional
+    common_flags: # flags need to be combined together across all packages
+      # Enable experimental extensions for clang
+      - flags: -menable-experimental-extensions
+      - flags: -isystem =/include/libncrt
+        condition: $( startswith(${stdclib}, "libncrt") )
+      - flags: -fno-vectorize -fno-slp-vectorize
+        condition: $( ${autovec} == 0)
+    ldflags:
+      - flags: -lstdc++
+        condition: $( startswith(${stdclib}, "newlib") )
+      - flags: -lc -lgcc
+        condition: $( ${stdclib} == "newlib_full" )
+      - flags: -lc_nano -lgcc -u _printf_float -u _scanf_float
+        condition: $( ${stdclib} == "newlib_fast" )
+      - flags: -lc_nano -lgcc -u _printf_float
+        condition: $( ${stdclib} == "newlib_small" )
+      - flags: -l$(subst(${stdclib},lib,)) -lheapops_basic
+        condition: $( startswith(${stdclib}, "libncrt") )
+      - flags: -lfileops_semi
+        condition: $( startswith(${stdclib}, "libncrt") && ${semihost} == 1 )
+      - flags: -lfileops_uart
+        condition: $( startswith(${stdclib}, "libncrt") && ${semihost} == 0 )
+      # Workaround for libncrt possible linking error since ide dont support wrap search library
+      # Require Nuclei Studio Plugin released in 2024
+      - flags: -l$(subst(${stdclib},lib,))
+        condition: $( startswith(${stdclib}, "libncrt") )
+      - flags: -fuse-ld=lld
+      - flags: -u __on_exit_args
+        condition: $( startswith(${stdclib}, "newlib") )
+      # workaround for call exit function
+      - flags: -u __call_exitprocs
+        condition: $( startswith(${stdclib}, "newlib") )
+      # for clang, newlib_nano still need to define symbol _printf_float to make link pass
+      - flags: -lc_nano -lgcc -u _printf_float
+        condition: $( ${stdclib} == "newlib_nano" )
+      - flags: -lsemihost
+        condition: $( startswith(${stdclib}, "newlib") && ${semihost} == 1 )
+
+  - type: zcc
+    description: Terapines ZCC Toolchain
+    toolchain_name: Terapines ZCC
+    common_flags: # flags need to be combined together across all packages
+      # Enable experimental extensions for zcc
+      - flags: -menable-experimental-extensions
+      - flags: -mtune=${nuclei_core.tune}
+        condition: $( ${nuclei_core.tune} != "" )
+      - flags: -fno-vectorize -fno-slp-vectorize
+        condition: $( ${autovec} == 0)
+    ldflags:
+      - flags: -lc++ -lunwind
+        condition: $( startswith(${stdclib}, "newlib") )
+      - flags: -lc -lclang_rt.builtins
+        condition: $( ${stdclib} == "newlib_full" )
+      - flags: -lc_nano -lclang_rt.builtins -u _printf_float -u _scanf_float
+        condition: $( ${stdclib} == "newlib_fast" )
+      - flags: -lc_nano -lclang_rt.builtins -u _printf_float
+        condition: $( ${stdclib} == "newlib_small" )
+      - flags: -lc_nano -lclang_rt.builtins -u _printf_float
+        condition: $( startswith(${stdclib}, "libncrt") )
+      - flags: -fuse-ld=lld
+      - flags: -u __on_exit_args
+        condition: $( startswith(${stdclib}, "newlib") )
+      - flags: -lc_nano -lclang_rt.builtins
+        condition: $( ${stdclib} == "newlib_nano" )
+      - flags: -lsemihost
+        condition: $( ${semihost} == 1 )

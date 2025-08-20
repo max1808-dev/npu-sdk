@@ -35,7 +35,7 @@ configuration:
     description: Download/Run Mode
     choices:
       - name: flashxip
-        description: FLASHXIP download mode, program will to be download into flash and run directly in Flash
+        description: FLASHXIP download mode, program will be downloaded into flash and run directly in Flash
 
 ## Source Code Management
 codemanage:
@@ -55,12 +55,18 @@ debugconfig:
     configs:
       - key: config
         value: "openocd_gd32vf103.cfg"
+      - key: DEBUG_NAME
+        value: "${eclipse_home}toolchain/gcc/bin/riscv64-unknown-elf-gdb"
+        condition: $( ${buildconfig.type} == "zcc" )
 
   - type: jlink
     description: Segger Jlink
     configs:
        - key: device_name
          value: GD32VF103CBT6 # if leave empty, it will try riscv_arch conversion, otherwise it will directly using this value
+       - key: DEBUG_NAME
+         value: "${eclipse_home}toolchain/gcc/bin/riscv64-unknown-elf-gdb"
+         condition: $( ${buildconfig.type} == "zcc" )
        - key: riscv_arch
          value: ${nuclei_core.arch} # arch to device name conversion happened in IDE, eg. rv32imac -> N305
        - key: interface
@@ -69,7 +75,7 @@ debugconfig:
          value: auto  # auto, adaptive, fixed value(KHz) such as 1000
 
 buildconfig:
-  - type: gcc
+  - type: common
     linkscript:
       - script: "Source/GCC/gcc_gd32vf103_${download_mode}.ld"
     common_flags:

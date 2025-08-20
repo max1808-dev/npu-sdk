@@ -67,7 +67,7 @@ int main()
     
     for (i = 0;i < WRITE_ONLY_NUM;i++) {
         for (j = 0; j < TEST_NUM;j++) {
-            test_offset = random() % (write_only_end[i] - write_only_start[i]);
+            test_offset = random() % (sram_size[i]);
             test_offset = (test_offset / 4) * 4;
             test_base_addr = write_only_start[i] + test_offset;
             __SW((void*)test_base_addr, TEST_DATA); 

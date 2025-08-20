@@ -178,7 +178,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "stdatomic.h"
+// zcc report error stdatomic.h:201:17: error: unknown type name 'int_least8_t'; did you mean '__int_least8_t'?
+//#include "stdatomic.h"
 #include "nuclei_sdk_soc.h"
 
 #include "config.h"
@@ -186,13 +187,13 @@
 
 /*PRECISION PRECISION PRECISION PRECISION PRECISION PRECISION PRECISION*/
 
-#define opt "Opt 3 32 Bit"
+#define Version "Roy Longbottom Version"
 
 void whetstones(long xtra, long x100, int calibrate);
 void pa(SPDP e[4], SPDP t, SPDP t2);
 void po(SPDP e1[4], long j, long k, long l);
 void p3(SPDP* x, SPDP* y, SPDP* z, SPDP t, SPDP t1, SPDP t2);
-void pout(char title[22], float ops, int type, SPDP checknum, SPDP time,
+void pout(char *title, float ops, int type, SPDP checknum, SPDP time,
           int calibrate, int section);
 
 static SPDP loop_time[9];
@@ -200,9 +201,12 @@ static SPDP loop_mops[9];
 static SPDP loop_mflops[9];
 static SPDP TimeUsed;
 static SPDP mwips, mwips_mhz;
-static char headings[9][18];
+static char headings[9][22];
 static SPDP Check;
 static SPDP results[9];
+
+static uint64_t start_cycle, end_cycle, used_cycle;
+static uint64_t start_instret, end_instret, used_instret;
 
 /* Only support dec number < 1000 */
 static char *dec2str(uint32_t val)
@@ -228,12 +232,12 @@ int main(void)
 #if CFG_SIMULATION
     int duration = 1;
 #else
-    int duration = 10;
+    int duration = 3;
 #endif
 
     printf("\n");
     printf("##########################################\n");
-    printf("%s Precision C Whetstone Benchmark %s \n", Precision, opt);
+    printf("%s Precision C Whetstone Benchmark %s \n", Precision, Version);
 
     printf("Calibrate\n");
     do {
@@ -248,7 +252,7 @@ int main(void)
 #if CFG_SIMULATION
         if (TimeUsed > 0.02)
 #else
-        if (TimeUsed > 2.0)
+        if (TimeUsed > 0.2)
 #endif
         {
             count = 0;
@@ -266,7 +270,7 @@ int main(void)
 
     calibrate = 0;
 
-    printf("\nUse %d  passes (x 100)\n", xtra);
+    printf("\nUse %u  passes (x 100)\n", (uint32_t)xtra);
     printf("\n          %s Precision C/C++ Whetstone Benchmark", Precision);
 
 #ifdef PRECOMP
@@ -279,8 +283,19 @@ int main(void)
     printf("\nLoop content                  Result              MFLOPS "
            "     MOPS   Seconds\n\n");
 
+    // reset instret and cycle
+    __set_rv_cycle(0);
+    __set_rv_instret(0);
+    start_cycle = __get_rv_cycle();
+    start_instret = __get_rv_instret();
+
     TimeUsed = 0;
     whetstones(xtra, x100, calibrate);
+
+    end_cycle = __get_rv_cycle();
+    end_instret = __get_rv_instret();
+    used_cycle = end_cycle - start_cycle;
+    used_instret = end_instret - start_instret;
 
     printf("\nMWIPS            ");
     if (TimeUsed > 0) {
@@ -300,6 +315,12 @@ int main(void)
     char *pstr = dec2str(whet_mwips);
     printf("\nCSV, Benchmark, MWIPS/MHz\n");
     printf("CSV, Whetstone, %u.%s\n", (unsigned int)(whet_mwips/1000), pstr);
+
+    float f_ipc = (((float)used_instret / used_cycle));
+    uint32_t i_ipc = (uint32_t)(f_ipc * 1000);
+    pstr = dec2str(i_ipc);
+
+    printf("IPC = Instret/Cycle = %u/%u = %u.%s\n", (unsigned int)used_instret, (unsigned int)used_cycle, (unsigned int)(i_ipc/1000), pstr);
 
     if (Check == 0) {
         printf("Wrong answer  \n");
@@ -530,7 +551,7 @@ void p3(SPDP* x, SPDP* y, SPDP* z, SPDP t, SPDP t1, SPDP t2)
     return;
 }
 
-void pout(char title[18], float ops, int type, SPDP checknum, SPDP time,
+void pout(char *title, float ops, int type, SPDP checknum, SPDP time,
           int calibrate, int section)
 {
     SPDP mops, mflops;

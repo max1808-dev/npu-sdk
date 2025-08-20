@@ -17,12 +17,23 @@ improve and grow stronger.
 Port your Nuclei SoC into Nuclei SDK
 ------------------------------------
 
+.. note::
+
+    If you just want to do quick porting based on evalsoc implementation of Nuclei SDK
+    to get quick ramp up, you can refer to `Quick Porting to you SoC based on Evalsoc in Nuclei SDK`_
+
 If you want to port you Nuclei Processor Core based Board to Nuclei SDK,
 you need to follow these steps:
 
-Assume your SoC name is ``ncstar``, based on Nuclei core **n307**, and **RISCV_ARCH**
+And the best example is our evalsoc support, although it may contains many unused features you may
+not want to use, but it is our evaluation SoC and will supply to provide best support for Nuclei RISC-V
+CPU features, if you are already using it, please keep in update of the evalsoc support changes in each
+release, you can track it by diff each release changes, and please also remember Nuclei SDK release may
+also bump with NMSIS release.
+
+Assume your SoC name is ``ncstar``, based on Nuclei core :ref:`n300f <develop_buildsystem_var_core>`, and **RISCV_ARCH**
 is ``rv32imafc``, **RISCV_ABI** is ``ilp32f``, and you made a new board called ``ncstar_eval``,
-and this SoC only support **FlashXIP** download mode.
+and this SoC only support **flashxip** :ref:`download <develop_buildsystem_var_download>` mode.
 
 Make sure the SoC name and Board name used in this Nuclei SDK is all in lowercase.
 
@@ -65,10 +76,12 @@ Make sure the SoC name and Board name used in this Nuclei SDK is all in lowercas
            such  as uart, gpio, i2c, spi driver headers, usually get from the SoC firmware library,
            it should be placed in **Include** folder.
          * The **Stubs** folder contains the stub code files for newlib c library and nuclei c runtime
-           library porting code, take ``SoC/demosoc/Common/Stubs`` as reference.
+           library porting code, take ``SoC/evalsoc/Common/Stubs`` as reference.
          * The **GCC** folder contains *startup* and *exeception/interrupt* assemble code,
            if your board share the same linker script files, you can also put link script files here,
-           the linker script files name rules can refer to previously supported *demosoc* SoC.
+           the linker script files name rules can refer to previously supported *evalsoc* SoC.
+         * If you want to do IAR compiler support, you also need to implement IAR related stuff,
+           which is located in folder called IAR.
          * The **nuclei_sdk_soc.h** file is very important, it is a Nuclei SoC Header file used
            by common application which can run accoss different SoC, it should include the SoC device
            header file ``ncstar.h``
@@ -115,7 +128,7 @@ Make sure the SoC name and Board name used in this Nuclei SDK is all in lowercas
 
         # override DOWNLOAD and CORE variable for NCSTAR SoC
         # even though it was set with a command argument
-        override CORE := n307
+        override CORE := n300f
         override DOWNLOAD := flashxip
 
         NUCLEI_SDK_SOC_BOARD := $(NUCLEI_SDK_SOC)/Board/$(BOARD)
@@ -155,7 +168,7 @@ Make sure the SoC name and Board name used in this Nuclei SDK is all in lowercas
 
    * If you need to place vector table in flash device, and copy it to ilm when startup, such as
      using ``DOWNLOAD=flash`` mode, then you need to define extra ``VECTOR_TABLE_REMAPPED`` macro
-     in this ``build.mk``, just take ``SoC/demosoc/build.mk`` as reference.
+     in this ``build.mk``, just take ``SoC/evalsoc/build.mk`` as reference.
 
      .. code-block:: Makefile
 
@@ -187,9 +200,11 @@ Make sure the SoC name and Board name used in this Nuclei SDK is all in lowercas
 .. note::
 
    * You can always refer to previously supported SoCs for reference,
-     such as the ``demosoc`` and ``gd32vf103`` SoC.
-   * The ``demosoc`` SoC is a FPGA based evaluation platform, it have
-     ``ilm`` and ``dlm``, so it support three
+     such as the ``evalsoc`` and ``gd32vf103`` SoC, we suggest you follow
+     the ``evalsoc`` implementation, since it is well maintained to support
+     latest nuclei riscv cpu feature.
+   * The ``evalsoc`` SoC is a FPGA based evaluation platform, it have
+     ``ilm`` and ``dlm``, so it support many
      :ref:`download modes <develop_buildsystem_var_download>`
    * The ``gd32vf103`` SoC is a real silicon chip, it only have RAM and onchip
      flash, it only support FlashXIP mode.
@@ -245,3 +260,4 @@ of git commit, see here https://chris.beams.io/posts/git-commit/ for details
     - misc: changes not categorized
     - env: changes related to environment
 
+.. _Quick Porting to you SoC based on Evalsoc in Nuclei SDK: https://doc.nucleisys.com/nuclei_studio_supply/28-quick_porting_from_evalsoc_to_customsoc_based_on_Nuclei_SDK/

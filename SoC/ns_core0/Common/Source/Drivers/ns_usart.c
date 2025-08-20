@@ -95,7 +95,7 @@ void USART_Init(USART_TypeDef *USARTx, USART_InitTypeDef* USART_InitStruct)
         reg |= USART_SETUP_FRACTION_BAUD;     
     }
     reg |= USART_SETUP_SEPARATE_EN_VAL(1);
-    reg |= (uint32_t)(USART_InitStruct->USART_WordLength | USART_InitStruct->USART_Parity | USART_InitStruct->USART_HardwareFlowControl |            USART_InitStruct->USART_DMA_EN | USART_InitStruct->USART_RX_DMA_EN | USART_InitStruct->USART_SEPARATE_EN);
+    reg |= (uint32_t)(USART_InitStruct->USART_WordLength | USART_InitStruct->USART_Parity | USART_InitStruct->USART_HardwareFlowControl);		
     
     USARTx->RX_IDLE = USART_InitStruct->USART_RX_IDLE_Timeout;
     USARTx->RX_WM = USART_InitStruct->USART_RX_WM_Timeout;
@@ -123,9 +123,6 @@ void USART_StructInit(USART_InitTypeDef* USART_InitStruct)
     USART_InitStruct->USART_RX_WM_Timeout = 0xFF;
     USART_InitStruct->USART_TX_Data_Size = USART_TX_DATASIZE_NUM_BYTE;
     USART_InitStruct->USART_RX_Data_Size = USART_RX_DATASIZE_NUM_BYTE;
-    USART_InitStruct->USART_DMA_EN = 0;
-    USART_InitStruct->USART_RX_DMA_EN = 0 ;
-    USART_InitStruct->USART_SEPARATE_EN = 0;
 }
 
 /**
@@ -470,7 +467,7 @@ uint32_t USART_TxReadEntry(USART_TypeDef *USARTx)
 {
     /* Check the parameters */
     assert_param(IS_USART_ALL_PERIPH(USARTx));
-    return USARTx->TX_FIFO_LEFT_ENTRY & 0xF;
+    return USARTx->TX_FIFO_LEFT_ENTRY & 0x1F;
 }
 
 /**
@@ -483,7 +480,7 @@ uint32_t USART_RxReadEntry(USART_TypeDef *USARTx)
 {
     /* Check the parameters */
     assert_param(IS_USART_ALL_PERIPH(USARTx));
-    return USARTx->RX_FIFO_LEFT_ENTRY & 0xF;
+    return USARTx->RX_FIFO_LEFT_ENTRY & 0x1F;
 }
 
 /**

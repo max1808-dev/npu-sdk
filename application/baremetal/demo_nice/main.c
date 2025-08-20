@@ -2,9 +2,14 @@
 #include "insn.h"
 #include "nuclei_sdk_soc.h"
 
+#ifndef CFG_HAS_NICE
+#error "This example require CPU NICE Demo feature"
+#endif
+
 int main(void)
 {
     int ret = 0;
+
     unsigned int array[ROW_LEN][COL_LEN] = {
         {10, 30, 90},
         {20, 40, 80},
@@ -70,9 +75,9 @@ int main(void)
     printf("4. Performance summary\r\n");
 
     printf("\t normal: \r\n");
-    printf("\t      instret: %u, cycle: %u\r\n", instret_normal, cycle_normal);
+    printf("\t      instret: %lu, cycle: %lu\r\n", instret_normal, cycle_normal);
     printf("\t nice  : \r\n");
-    printf("\t      instret: %u, cycle: %u\r\n", instret_nice, cycle_nice);
+    printf("\t      instret: %lu, cycle: %lu\r\n", instret_nice, cycle_nice);
 
     return ret;
 }

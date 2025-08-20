@@ -5,9 +5,9 @@
 */
 Function description:
     This demo shows the function of transforming the input RGB565 data to Gray data and
-single Hist R/G/B channel data stored in external SRAM0.
+single Hist R/G/B channel output.
 Test result:
-    use model to generate source data as DCMI input, then start DCMI transfer, if DCMI output data stored in SRAM is same 
+    use model to generate source data as DCMI input, then start DCMI transfer, if DCMI output data is same 
 as the golden data, then print pass, if not print fail.
 IO Connection information:
     for ku060 FPGA board

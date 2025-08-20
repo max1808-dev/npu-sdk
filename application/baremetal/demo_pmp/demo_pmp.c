@@ -3,6 +3,12 @@
 #include <string.h>
 #include "nuclei_sdk_soc.h"
 
+#if !defined(__PMP_PRESENT) || (__PMP_PRESENT == 0)
+/* __PMP_PRESENT should be defined in <Device>.h */
+#warning "__PMP_PRESENT is not defined or equal to 0, please check!"
+#warning "This example require CPU PMP feature!"
+#endif
+
 /* different trigger condition */
 #define INSTRUCTION_FETCH_EXCEPTION    0
 #define LOAD_EXCEPTION                 1
@@ -12,10 +18,19 @@
 /* Just choose one from above defines to test PMP */
 #define TRIGGER_PMP_VIOLATION_MODE     RUN_WITH_NO_PMP_CHECK
 
-volatile uint8_t protected_data[0x2000] __attribute__((aligned(0x2000))) =    \
+volatile uint8_t protected_data[0x2000] __attribute__((aligned(0x2000))) = \
 {0xaa, 0x1, 0x02, 0x03, 0x04, 0x05, 0x06, 0xaa};
 
-static void __attribute__((section (".text"), aligned(0x2000))) protected_execute(void)
+#ifndef __ICCRISCV__
+#define __PMP_PROTECT   __attribute__((section (".text"), aligned(0x2000)))
+#else
+/* IAR CC currently don't support align function in section,
+ * so we provide a workaround using a customized iar_evalsoc_ilm.icf in this demo
+ * we define a block called PMPFUNC alignment set to 0x2000 */
+#define __PMP_PROTECT   __attribute__((section (".text.pmpfunc")))
+#endif
+
+static void __PMP_PROTECT protected_execute(void)
 {
     printf("----protected_execute succeed!----\r\n");
 
@@ -44,11 +59,19 @@ static void pmp_violation_fault_handler(unsigned long mcause, unsigned long sp)
             break;
         default: break;
     }
+#ifdef CFG_SIMULATION
+    // directly exit if in nuclei internally simulation
+    SIMULATION_EXIT(0);
+#else
     while(1);
+#endif
 }
+
+typedef void(*__funcpt)(void);
 
 int main(void)
 {
+#if defined(__PMP_PRESENT) && (__PMP_PRESENT == 1)
     /* Configuration of execution region*/
     pmp_config pmp_config_x = {
         /*
@@ -108,14 +131,14 @@ int main(void)
     /* Verify the configuration takes effect */
     memset(&pmp_config_x, 0, sizeof(pmp_config));
     __get_PMPENTRYx(0, &pmp_config_x);
-    printf("Get pmp entry: index %d, prot_out: 0x%x, addr_out: 0x%x, order_out: %d\r\n", \
+    printf("Get pmp entry: index %d, prot_out: 0x%x, addr_out: 0x%lx, order_out: %lu\r\n", \
         0, pmp_config_x.protection, pmp_config_x.base_addr, pmp_config_x.order);
 
     __set_PMPENTRYx(1, &pmp_config_rw);
     /* Verify the configuration takes effect */
     memset(&pmp_config_rw, 0, sizeof(pmp_config));
     __get_PMPENTRYx(1, &pmp_config_rw);
-    printf("Get pmp entry: index %d, prot_out: 0x%x, addr_out: 0x%x, order_out: %d\r\n", \
+    printf("Get pmp entry: index %d, prot_out: 0x%x, addr_out: 0x%lx, order_out: %lu\r\n", \
         1, pmp_config_rw.protection, pmp_config_rw.base_addr, pmp_config_rw.order);
 
     /* register corresponding exception */
@@ -124,11 +147,12 @@ int main(void)
     Exception_Register_EXC(StAccessFault_EXCn, (unsigned long)pmp_violation_fault_handler);
 
     /* In case compiler use inline optimization of protected_execute */
-    void (*fncptr)(void) = ((void *)protected_execute);
+    __funcpt fncptr = ((__funcpt)protected_execute);
     printf("Attempting to fetch instruction from protected address\n");
     fncptr();
-
-    while(1);
+#else
+    printf("[ERROR]__PMP_PRESENT must be defined as 1 in <Device>.h!\r\n");
+#endif
     return 0;
 }
 

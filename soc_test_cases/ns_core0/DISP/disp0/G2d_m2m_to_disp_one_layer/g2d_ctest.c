@@ -25,30 +25,26 @@ uint8_t src_buffer_8[G2D_BUFFER] = {0x12,0x23,0x56,0x78,0x89,0x91,0x12,0x34,0x45
 
 uint8_t dst_buffer_8[G2D_ARGB8888_OUT_BUFFER] = {0};
 
-uint8_t state0 = 1;
-
-G2D_HandleTypeDef hg2d;
-G2D_CLUTCfgTypeDef g2dClut;
-G2D_LayerCfgTypeDef g2dLayerCfg;
+static void memory_init(void)
+{
+    for (int i = 0; i<G2D_ARGB8888_OUT_BUFFER; i++) {
+        REG8(CAL_ADDR(G2D_IN_BUF_ACC_ADDR_BASE + i)) = src_buffer_8[i];
+    }
+}
 
 void g2d_init(void)
 {
+    G2D_HandleTypeDef hg2d = {0};
+    G2D_CLUTCfgTypeDef g2dClut = {0};
+    G2D_LayerCfgTypeDef g2dLayerCfg = {0};   
     uint32_t fore_src_mode = FORE_SRC_FORM;
     uint32_t des_color_mode = DES_COLOR_FORM;
     uint32_t width = G2D_WIDTH;
     uint32_t height = G2D_HEIGHT;
     uint32_t i = 0;
+    uint8_t state0 = 1;
 
-    #ifdef MISC_HAS_G2D0_HAS_CLK
-    g2d0_clk_en(ENABLE);
-    #endif
-
-    #ifdef MISC_HAS_G2D0_RST
-    g2d0_set_rst(DISABLE);
-    g2d0_set_rst(ENABLE);
-    #endif
-
-    printf("G2D M2M reg Start!\r\n");
+    memory_init();
 
     hg2d.Instance = G2D0;
     /* Memory-to memory mode of pixel format conversion */
@@ -59,7 +55,6 @@ void g2d_init(void)
     hg2d.Init.OutputOffset = 0;
     
     while(__HAL_G2D_GET_IT_SOURCE(&hg2d, G2D_CTL_TEN_ENABLE) || (hg2d.Instance->FPCTL & G2D_FPCTL_FLLEN) || (hg2d.Instance->BPCTL & G2D_BPCTL_BLLEN)) {}
-    printf("G2D transfer start!\r\n");
 
     __HAL_G2D_ENABLE_IT(&hg2d, G2D_CTL_TAEIE_ENABLE); 
     
@@ -84,10 +79,9 @@ void g2d_init(void)
     
     G2D_ConfigLayer(&hg2d, G2D_FORE);
     G2D_SetLineMark(&hg2d, 3);
-    G2D_Start(&hg2d, ADDR32(src_buffer_8), ADDR32(dst_buffer_8), G2D_WIDTH, G2D_HEIGHT);
+    G2D_Start(&hg2d, (uint32_t)(CAL_ADDR(G2D_IN_BUF_ACC_ADDR_BASE)), (uint32_t)(CAL_ADDR(G2D_OUT_BUF_ACC_ADDR_BASE)), G2D_WIDTH, G2D_HEIGHT);
 
     while(__HAL_G2D_GET_FLAG(&hg2d, G2D_INTF_FTFIF) == RESET) {}
-    printf("G2D Transfer Complete!\r\n");
 
     __HAL_G2D_CLEAR_FLAG(&hg2d, G2D_INTC_TLMIFC);
     __HAL_G2D_CLEAR_FLAG(&hg2d, G2D_INTC_FTFIFC);
@@ -96,20 +90,14 @@ void g2d_init(void)
     __HAL_G2D_CLEAR_FLAG(&hg2d, G2D_INTC_FTFIFC);
 
     for (i = 0;i < DES_BUFFER;i++) {
-        if(src_buffer_8[i] != dst_buffer_8[i]) {
-            printf("index :%d data is not same,dst_buffer:%x src_buffer_8 :%x\r\n", i, dst_buffer_8[i], src_buffer_8[i]);
-            printf("\r\n G2D_M2M  test fail\r\n");
+        if(((uint8_t*)(CAL_ADDR(G2D_IN_BUF_ACC_ADDR_BASE)))[i] != ((uint8_t*)(CAL_ADDR(G2D_OUT_BUF_ACC_ADDR_BASE)))[i]) {
             state0 = 0;
             break;
         }
     }
 
-    printf("\r\n G2D_M2M test pass, total bytes of the data is  %d!\r\n", i);
-
     if (state0 == 0) {
         simulation_fail();
         while(1);
-    } else {
-        ;
     }  
 }

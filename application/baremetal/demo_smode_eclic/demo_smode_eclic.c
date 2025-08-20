@@ -5,7 +5,15 @@
 #if !defined(__TEE_PRESENT) || (__TEE_PRESENT != 1)
 /* __TEE_PRESENT should be defined in <Device>.h */
 #warning "__TEE_PRESENT is not defined or equal to 1, please check!"
+#warning "This example require CPU TEE feature!"
 #endif
+
+#if !defined(__PMP_PRESENT) || (__PMP_PRESENT != 1)
+/* __PMP_PRESENT should be defined in <Device>.h */
+#warning "__PMP_PRESENT is not defined or equal to 1, please check!"
+#warning "This example require CPU PMP feature!"
+#endif
+
 // If define SWIRQ_INTLEVEL_HIGHER equals 1 the software interrupt will have a higher interrupt level.
 // the software interrupt will run during timer interrupt.
 // If define SWIRQ_INTLEVEL_HIGHER equals 0 the software interrupt will have a lower interrupt level.
@@ -28,6 +36,7 @@
 uint8_t smode_stack[SMODE_STACK_SIZE] __attribute__((aligned(16)));
 
 uintptr_t smode_sp = (uintptr_t) (smode_stack + sizeof(smode_stack));
+static volatile uint32_t int_check_cnt = 0;
 
 void print_sp_judge_privilege_mode(void)
 {
@@ -35,7 +44,7 @@ void print_sp_judge_privilege_mode(void)
 
     __asm__ volatile("add  %0, x0, sp" :"=r"(sp));
 
-    printf("Current sp is %p, ", sp);
+    printf("Current sp is 0x%lx, ", (unsigned long)sp);
 
     if ( ((uint8_t *)sp <= &(smode_stack[SMODE_STACK_SIZE - 1])) && ((uint8_t *)sp >= &(smode_stack[0])) ) {
         printf("so it is in Supervisor Mode!\r\n");
@@ -78,7 +87,7 @@ void eclic_stip_handler(void)
 
 // timer software interrupt S-mode handler
 // vector mode interrupt
-void __attribute__ ((interrupt("supervisor"))) eclic_ssip_handler(void)
+__SUPERVISOR_INTERRUPT void eclic_ssip_handler(void)
 {
     static uint32_t int_sw_cnt = 0;   /* software interrupt counter */
 
@@ -91,9 +100,16 @@ void __attribute__ ((interrupt("supervisor"))) eclic_ssip_handler(void)
     print_sp_judge_privilege_mode();
     printf("[IN S-MODE SOFTWARE INTERRUPT]software interrupt end\r\n");
 
+    int_check_cnt ++;
     // restore CSR context
     RESTORE_IRQ_CSR_CONTEXT_S();
 }
+
+#ifdef CFG_SIMULATION
+#define RUN_LOOPS   2
+#else
+#define RUN_LOOPS   20
+#endif
 
 #if defined(__TEE_PRESENT) && (__TEE_PRESENT == 1)
 static void supervisor_mode_entry_point(void)
@@ -118,22 +134,30 @@ static void supervisor_mode_entry_point(void)
 
     // initialize software interrupt as vector interrupt
     returnCode = ECLIC_Register_IRQ_S(SysTimerSW_IRQn, ECLIC_VECTOR_INTERRUPT,
-                                        ECLIC_LEVEL_TRIGGER, swirq_intlevel, 0, eclic_ssip_handler);
+                                        ECLIC_LEVEL_TRIGGER, swirq_intlevel, 0, (void *)eclic_ssip_handler);
 
     // inital timer interrupt as non-vector interrupt
     returnCode = ECLIC_Register_IRQ_S(SysTimer_IRQn, ECLIC_NON_VECTOR_INTERRUPT,
-                                        ECLIC_LEVEL_TRIGGER, timer_intlevel, 0, eclic_stip_handler);
+                                        ECLIC_LEVEL_TRIGGER, timer_intlevel, 0, (void *)eclic_stip_handler);
 
     // Enable interrupts in general.
     __enable_irq_s();
 
     // Wait for timer interrupt and software interrupt triggered periodically
+    while (int_check_cnt < RUN_LOOPS);
+    __disable_irq_s();
+    printf("ECLIC S-Mode Demo finished sucessfully in %d loops\n", RUN_LOOPS);
+#ifdef CFG_SIMULATION
+    // directly exit if in nuclei internally simulation
+    SIMULATION_EXIT(0);
+#endif
     while(1);
 }
 #endif
 
 int main(int argc, char** argv)
 {
+#if defined(__PMP_PRESENT) && (__PMP_PRESENT == 1)
     // set pmp, S mode can access all address range
     pmp_config pmp_cfg = {
         /* M mode grants S and U mode with full permission of the whole address range */
@@ -145,8 +169,9 @@ int main(int argc, char** argv)
     };
 
     __set_PMPENTRYx(0, &pmp_cfg);
-
     print_sp_judge_privilege_mode();
+#endif
+
 #if defined(__TEE_PRESENT) && (__TEE_PRESENT == 1)
     // before drop to S Mode, specifies in which privilege mode the interrupt should be taken
     ECLIC_SetModeIRQ(SysTimerSW_IRQn, PRV_S);
@@ -155,9 +180,8 @@ int main(int argc, char** argv)
     printf("Drop to S-Mode now\n\r");
     /* Drop to S mode */
     __switch_mode(PRV_S, smode_sp, supervisor_mode_entry_point);
-    while (1);
 #else
-    printf("[ERROR]__TEE_PRESENT must be defined as 1 in <Device>.h!\r\n");
+    printf("[ERROR]__TEE_PRESENT & __PMP_PRESENT must be defined as 1 in <Device>.h!\r\n");
 #endif
     return 0;
 }

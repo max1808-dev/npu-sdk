@@ -1,0 +1,260 @@
+/*
+ * SPDX-FileCopyrightText: Copyright 2010-2024 Arm Limited and/or its affiliates <open-source-office@arm.com>
+ * Copyright (c) 2019 Nuclei Limited. All rights reserved.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Licensed under the Apache License, Version 2.0 (the License); you may
+ * not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an AS IS BASIS, WITHOUT
+ * WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/* ----------------------------------------------------------------------
+ * Project:      NMSIS NN Library
+ * Title:        riscv_fully_connected_s16
+ * Description:  Fully connected function compatible with TF Lite.
+ *
+ * $Date:        13 January 2023
+ * $Revision:    V.2.1.0
+ *
+ * Target : RISC-V Cores
+ *
+ * -------------------------------------------------------------------- */
+
+#ifdef USE_NACC
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include "nuclei_sdk_hal.h"
+ #include "riscv_nnfunctions.h"
+ #include "riscv_nnsupportfunctions.h"
+
+/**
+ *  @ingroup Public
+ */
+
+/**
+ * @addtogroup FC
+ * @{
+ */
+riscv_nmsis_nn_status riscv_nn_vec_mat_mult_t_s16(const int16_t *lhs,
+                                              const int8_t *rhs,
+                                              const int64_t *bias,
+                                              int16_t *dst,
+                                              const int32_t dst_multiplier,
+                                              const int32_t dst_shift,
+                                              const int32_t rhs_cols,
+                                              const int32_t rhs_rows,
+                                              const int32_t activation_min,
+                                              const int32_t activation_max)
+{
+    for (int i_row_loop_cnt = 0; i_row_loop_cnt < rhs_rows; i_row_loop_cnt++)
+    {
+        const int16_t *lhs_ptr = lhs;
+        const int8_t *rhs_ptr_0 = &rhs[0];
+
+        int64_t result = 0;
+
+        for (int32_t rhs_cols_idx = 0; rhs_cols_idx < rhs_cols; ++rhs_cols_idx)
+        {
+            const int64_t rhs_value0 = (int8_t)*rhs_ptr_0;
+            const int64_t lhs_value = *lhs_ptr;
+
+            result += lhs_value * rhs_value0;
+
+            ++rhs_ptr_0;
+            ++lhs_ptr;
+        }
+
+        if (bias)
+        {
+            result += *bias++;
+        }
+        // Quantize down
+        result = riscv_nn_requantize_s64(result, dst_multiplier, dst_shift);
+
+        // Clamp the result
+        result = ((result) > (activation_min) ? (result) : (activation_min));
+        result = ((result) < (activation_max) ? (result) : (activation_max));
+
+        *dst++ = (int16_t)result;
+        rhs += rhs_cols;
+    }
+
+
+    return RISCV_NMSIS_NN_SUCCESS;
+}
+
+
+/**
+ * @} end of Doxygen group
+ */
+
+
+/*
+ * S8 basic fully-connected and matrix multiplication layer function for TensorFlow Lite
+ *
+ * Refer header file for details.
+ *
+ */
+extern NACC_HandleTypeDef nacc_hdl;
+extern volatile uint8_t full_trans_done_flg;
+
+#define MAX_CHANEL 2048
+static void findClosestFactors(int N, int *A, int *B) {
+    int max_B = MAX_CHANEL;
+    int best_A = 1;
+    int best_B = 1;
+
+    int max_A = (int)sqrt((double)N);
+
+    for (int a = 1; a <= max_A; a++) {
+        long long square = (long long)a * a;
+        if (square > N)
+            break;
+        if (N % square != 0)
+            continue;
+
+        int b = N / square;
+
+        // printf("best_B = %d, best_A = %d\r\n", best_B, best_A);
+        if (b <= max_B && b > best_B) {
+            best_B = b;
+            best_A = a;
+            break;
+        }
+    }
+
+    *A = best_A;
+    *B = best_B;
+}
+
+riscv_nmsis_nn_status riscv_fully_connected_s16(const nmsis_nn_context *ctx,
+                                            const nmsis_nn_fc_params *fc_params,
+                                            const nmsis_nn_per_tensor_quant_params *quant_params,
+                                            const nmsis_nn_dims *input_dims,
+                                            const int16_t *input,
+                                            const nmsis_nn_dims *filter_dims,
+                                            const int8_t *kernel,
+                                            const nmsis_nn_dims *bias_dims,
+                                            const int64_t *bias,
+                                            const nmsis_nn_dims *output_dims,
+                                            int16_t *output)
+{
+#ifdef NACC_FULLYCONNECT_ALT
+
+    #ifdef MISC_HAS_NACC0_RST
+    nacc0_set_rst(DISABLE);
+    nacc0_set_rst(ENABLE);
+    #endif
+
+    // printf("filter_dims->n = %d output_dims->c = %d input_dims->c = %d\r\n", filter_dims->n, output_dims->c, input_dims->c);
+    int H, W, C;
+    int32_t block_size = input_dims->h * input_dims->w * input_dims->c;
+    findClosestFactors(block_size, &H, &C);
+    W = H;
+    // printf("add block_size = %d, H = %d W = %d C = %d\r\n", input_dims->c, H, W, C);
+    /* Register base address */
+    nacc_hdl.reg = NACC0;
+    nacc_hdl.FcnOps = NACC_FULLYCONNECT;
+    /* Input feature image configuration */
+    nacc_hdl.InFm.addr = input;
+    nacc_hdl.InFm.dims.h = H;
+    nacc_hdl.InFm.dims.w = W;
+    nacc_hdl.InFm.dims.c = C;
+    /* Output feature image configuration */
+    nacc_hdl.OutFm.addr = output;
+    nacc_hdl.OutFm.dims.h = output_dims->h;
+    nacc_hdl.OutFm.dims.w = output_dims->w;
+    nacc_hdl.OutFm.dims.c = output_dims->c;
+    /* Convolution kernel configuration */
+    nacc_hdl.Kernel.addr = kernel;
+    nacc_hdl.Kernel.dims.c = filter_dims->c;
+    nacc_hdl.Kernel.dilation.w = 1;
+    nacc_hdl.Kernel.dilation.h = 1;
+
+    /* Conv params configuration */
+    nacc_hdl.ConParams.input_offset = fc_params->input_offset;
+    nacc_hdl.ConParams.output_offset = fc_params->output_offset;
+    nacc_hdl.ConParams.padding.w = 0;
+    nacc_hdl.ConParams.padding.h = 0;
+
+    nacc_hdl.Broadcast.nacc_num = BASIC_BROADCAST_NUM;
+    if (nacc_hdl.Broadcast.nacc_num == 0) {
+        nacc_hdl.Broadcast.nacc_mode = 0;
+    } else {
+        nacc_hdl.Broadcast.nacc_mode = 1;
+    }
+
+    nacc_hdl.Broadcast.data_in_type = 1;
+    nacc_hdl.Broadcast.data_out_type = 1;
+
+    nacc_hdl.ConParams.out_act.min = fc_params->activation.min;
+    nacc_hdl.ConParams.out_act.max = fc_params->activation.max;
+
+    /* Convolution parameters configuration */
+    nacc_hdl.ConParams.actmode.mode = ACT_MODE_NONE;
+    nacc_hdl.ConParams.actmode.para = 0;
+
+    nacc_hdl.Bias.addr = bias;
+    nacc_hdl.Bias.bias_en = NACC_CTRL_BIAS_ENABLE;
+
+    nacc_hdl.QuantParams.mult_val = quant_params->multiplier;
+    nacc_hdl.QuantParams.shift_val = quant_params->shift;
+    nacc_hdl.QuantParams.quant_en = NACC_CTRL_QUANT_ENABLE;
+
+    DisableDCache();
+    MFlushInvalDCache();
+    NACC_Init(&nacc_hdl);
+
+    /* Enable calculation done interrupt */
+    NACC_ITConfig(&nacc_hdl, ENABLE, NACC_INT_EN_FULL_TRANS_DONE_INTR_EN);
+
+    /* Update kernel & feature imgae data, and enable NACC */
+    NACC_FcnStart(&nacc_hdl);
+
+    while(!full_trans_done_flg);
+    full_trans_done_flg = 0;
+    EnableDCache();
+    return (RISCV_NMSIS_NN_SUCCESS);
+#else
+
+    (void)bias_dims;
+    (void)ctx;
+    (void)fc_params->filter_offset;
+
+    int32_t batch_cnt = input_dims->n;
+
+    const int32_t reduced_multiplier = REDUCE_MULTIPLIER(quant_params->multiplier);
+
+    while (batch_cnt)
+    {
+        riscv_nn_vec_mat_mult_t_s16(input,
+                                  kernel,
+                                  bias,
+                                  output,
+                                  reduced_multiplier,
+                                  quant_params->shift,
+                                  filter_dims->n, /* col_dim or accum_depth */
+                                  output_dims->c, /* row_dim or output_depth */
+                                  fc_params->activation.min,
+                                  fc_params->activation.max);
+        input += filter_dims->n;
+        output += output_dims->c;
+        batch_cnt--;
+    }
+    return (RISCV_NMSIS_NN_SUCCESS);
+#endif /* #ifdef NACC_ELEMENT_ADD_ALT */
+}
+
+#endif /* #ifdef USE_NACC */
+/**
+ * @} end of FC group
+ */

@@ -2,7 +2,7 @@
 name: app-nsdk_demo_cidu
 owner: nuclei
 version:
-description: Cluster Interrupt Distribution Unit Demo
+description: SMP Cluster Interrupt Distribution Unit Demo
 type: app
 keywords:
   - baremetal
@@ -34,7 +34,7 @@ setconfig:
   - config: stacksz
     value: 2K
   - config: download_mode
-    value: ddr
+    value: sram
   - config: nuclei_cache
     value: ["ic", "dc", "ccm"]
 
@@ -50,16 +50,8 @@ codemanage:
 
 ## Build Configuration
 buildconfig:
-  - type: gcc
+  - type: common
     common_flags: # flags need to be combined together across all packages
       - flags: ${app_commonflags}
-    ldflags:
-    cflags:
-    asmflags:
-    cxxflags:
-    prebuild_steps: # could be override by app/bsp type
-      command:
-      description:
-    postbuild_steps: # could be override by app/bsp type
-      command:
-      description:
+    common_defines:
+      - defines:

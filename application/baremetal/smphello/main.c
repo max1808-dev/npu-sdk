@@ -6,6 +6,7 @@
 #endif
 
 #if !defined(SMP_CPU_CNT)
+#warning "This example require CPU SMP feature!"
 #error "SMP_CPU_CNT macro is not defined, please set SMP_CPU_CNT to integer value > 1"
 #endif
 
@@ -13,7 +14,8 @@ typedef struct {
     uint32_t state;
 } spinlock;
 
-spinlock lock;
+// volatile required
+volatile spinlock lock;
 volatile uint32_t lock_ready = 0;
 volatile uint32_t cpu_count = 0;
 volatile uint32_t finished = 0;
@@ -69,7 +71,7 @@ int main(void)
     // get hart id in current cluster
     unsigned long hartid = __get_hart_id();
     if (hartid == BOOT_HARTID) { // boot hart
-        spinlock_init(&lock);
+        spinlock_init((spinlock *)&lock);
         lock_ready = 1;
         finished = 0;
         __SMP_RWMB();
@@ -85,10 +87,10 @@ int main(void)
 int boot_hart_main(unsigned long hartid)
 {
     volatile unsigned long waitcnt = 0;
-    spinlock_lock(&lock);
-    printf("Hello world from hart %d\n", hartid);
+    spinlock_lock((spinlock *)&lock);
+    printf("Hello world from hart %lu\n", hartid);
     cpu_count += 1;
-    spinlock_unlock(&lock);
+    spinlock_unlock((spinlock *)&lock);
     // wait for all harts boot and print hello
     while (cpu_count < SMP_CPU_CNT) {
         waitcnt ++;
@@ -111,13 +113,15 @@ int boot_hart_main(unsigned long hartid)
 
 int other_harts_main(unsigned long hartid)
 {
-    spinlock_lock(&lock);
-    printf("Hello world from hart %d\n", hartid);
+    spinlock_lock((spinlock *)&lock);
+    printf("Hello world from hart %lu\n", hartid);
     cpu_count += 1;
-    spinlock_unlock(&lock);
+    spinlock_unlock((spinlock *)&lock);
     // wait for all harts boot and print hello
     while (cpu_count < SMP_CPU_CNT);
     // wait for boot hart to set finished flag
+    // Attention: must wait until all the harts stop print,
+    // because the _postmain_fini will print some dummy '\0', which has no lock-protecting
     while (finished == 0);
     return 0;
 }

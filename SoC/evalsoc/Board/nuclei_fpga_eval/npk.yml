@@ -41,13 +41,13 @@ configuration:
     description: Download/Run Mode
     choices:
       - name: ilm
-        description: ILM download mode, program will be download into ilm/ram and run directly in ilm/ram, program lost when poweroff
+        description: ILM download mode, program will be downloaded into ilm/ram and run directly in ilm/ram, program lost when poweroff
       - name: flash
-        description: FLASH download mode, program will be download into flash, when running, program will be copied to ilm/ram and run in ilm/ram
+        description: FLASH download mode, program will be downloaded into flash, when running, program will be copied to ilm/ram and run in ilm/ram
       - name: flashxip
-        description: FLASHXIP download mode, program will to be download into flash and run directly in Flash
+        description: FLASHXIP download mode, program will be downloaded into flash and run directly in Flash
       - name: ddr
-        description: DDR download mode, program will be download into ddr and run directly in ddr, program lost when poweroff
+        description: DDR download mode, program will be downloaded into ddr and run directly in ddr, program lost when poweroff
       - name: sram
         description: SRAM download mode(sram mode use sram for 200/300, ddr for 600/900)
 
@@ -69,6 +69,9 @@ debugconfig:
     configs:
       - key: config
         value: "openocd_evalsoc.cfg"
+      - key: DEBUG_NAME
+        value: "${eclipse_home}toolchain/gcc/bin/riscv64-unknown-elf-gdb"
+        condition: $( ${buildconfig.type} == "zcc" )
       # TODO: need tool_extrapreopts support in npk
       - key: tool_extrapreopts
         value: -c "set SMP ${nuclei_smp}; set BOOT_HARTID ${boothartid};"
@@ -85,10 +88,13 @@ debugconfig:
   - type: qemu
     description: Nuclei QEMU
     configs:
+       - key: DEBUG_NAME
+         value: "${eclipse_home}toolchain/gcc/bin/riscv64-unknown-elf-gdb"
+         condition: $( ${buildconfig.type} == "zcc" )
        - key: nuclei_core
          value: ${nuclei_core}
-       - key: dsp_present
-         value: ${dsp_present}
+       - key: nuclei_archext
+         value: ${nuclei_archext}
        - key: download_mode
          value: ${download_mode}
        - key: riscv_arch
@@ -96,7 +102,7 @@ debugconfig:
        - key: riscv_abi
          value: ${nuclei_core.abi}
        - key: machine
-         value: nuclei_n
+         value: nuclei_evalsoc
        - key: smp
          value: ${nuclei_smp}
          condition: $( ${nuclei_smp} > 1 )
@@ -104,10 +110,16 @@ debugconfig:
        - key: smp
          value: $( arithop(${boothartid} + 1) )
          condition: $( ${nuclei_smp} <= 1 )
+       - key: enableSemihosting
+         value: true
+         condition: $( ${semihost} == 1 )
 
   - type: jlink
     description: Segger Jlink
     configs:
+       - key: DEBUG_NAME
+         value: "${eclipse_home}toolchain/gcc/bin/riscv64-unknown-elf-gdb"
+         condition: $( ${buildconfig.type} == "zcc" )
        - key: device_name
          value: # if leave empty, it will try riscv_arch conversion, otherwise it will directly using this value
        - key: riscv_arch
@@ -119,12 +131,10 @@ debugconfig:
 
 ## Build Configuration
 buildconfig:
-  - type: gcc
+  - type: common
     linkscript:
       - script: "Source/GCC/gcc_evalsoc_${download_mode}.ld"
         condition: $( "x${linker_script}" == "x" )
-      - script: ${linker_script}
-        condition: $( "x${linker_script}" != "x" )
     common_flags:
       - flags:
     common_defines:
@@ -132,3 +142,7 @@ buildconfig:
       - defines: DOWNLOAD_MODE_STRING=\"$(upper(${download_mode}))\"
       - defines: VECTOR_TABLE_REMAPPED
         condition: $( ${download_mode} == "flash" )
+    ldflags:
+      # require Nuclei Studio 2024.02
+      # package owner and package name must be passed
+      - flags: -L"${workspace_loc:/${ProjName}/$(npack_installdir(nuclei:bsp-nsdk_nuclei_fpga_eval))/Source/GCC}"

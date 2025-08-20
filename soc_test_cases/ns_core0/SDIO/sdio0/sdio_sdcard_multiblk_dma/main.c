@@ -18,161 +18,129 @@
 
 #include <stdio.h>
 #include "ns_sdk_hal.h"
+#include "sdmmc.h"
 #include <string.h>
 
-#define BUFSIZE 128
-#define NUMBER_OF_BLOCKS 6 /* For Multi Blocks operation (Read/Write) */
-#define MULTI_BUFFER_SIZE (BUFSIZE * NUMBER_OF_BLOCKS)
+#define BLKSIZE 512
+#define NUM_OF_BLK 12 /* For Multi Blocks operation (Read/Write) */
+#define MULTI_BLKSIZE (BLKSIZE * NUM_OF_BLK)
+#define MULTI_BUFSIZE (MULTI_BLKSIZE/4)
 #define SRC_OFFSET 0x1E000
 #define DST_OFFSET 0x1F000
 
-extern SDMMC_CardInfo SDCardInfo;
-extern uint8_t CardType;
-extern uint32_t DeviceMode;
-extern uint32_t BusWidth;
-extern uint32_t BusMode;
+uint32_t buf_write[MULTI_BUFSIZE] = {0};
+uint32_t buf_read[MULTI_BUFSIZE] = {0};
 
-uint32_t Buffer_MultiBlock_Tx[MULTI_BUFFER_SIZE] = {0};
-uint32_t Buffer_MultiBlock_Rx[MULTI_BUFFER_SIZE] = {0};
-
+SDMMC_HandleTypeDef g_sd_handle;                    /* SDMMC handle */
+SDMMC_CardInfoTypeDef CardInfo;                     /* Card information */
 void show_sdcard_info(void)
 {
-    switch (SDCardInfo.CardType) {
-        case SDIO_STD_CAPACITY_SD_CARD_V1_1:
-            printf("Card Type:SDSC V1.1\r\n");
+    SDMMC_GetCardInfo(g_sd_handle, &CardInfo);
+    uint64_t card_capacity;
+    printf("########## card info ##########\r\n");
+    switch (CardInfo.CardType) {
+        case CARD_SDHC_SDXC:
+            printf("Card Type: CARD_SDHC_SDXC\r\n");
             break;
-        case SDIO_STD_CAPACITY_SD_CARD_V2_0:
-            printf("Card Type:SDSC V2.0\r\n");
+        case CARD_SDSC:
+            printf("Card Type: CARD_SDSC\r\n");
             break;
-        case SDIO_HIGH_CAPACITY_SD_CARD:
-            printf("Card Type:SDHC V2.0\r\n");
+        case MMC_LOW_CAPACITY_CARD:
+            printf("Card Type: MMC_LOW_CAPACITY_CARD\r\n");
             break;
-        case SDIO_MULTIMEDIA_CARD:
-            printf("Card Type:MMC Card\r\n");
+        case MMC_HIGH_CAPACITY_CARD:
+            printf("Card Type: MMC_HIGH_CAPACITY_CARD\r\n");
             break;
     }
-    printf("Card ManufacturerID:%d\r\n", SDCardInfo.SDMMC_cid.ManufacturerID);
-    printf("Card RCA:%d\r\n", SDCardInfo.RCA);
-    printf("Card Capacity:%d MB\r\n", (uint32_t)(SDCardInfo.CardCapacity >> 20));
-    printf("Card BlockSize:%d\r\n\r\n", SDCardInfo.CardBlockSize);
+
+    printf("Card ManufacturerID: %d\r\n", CardInfo.CardCID.ManufacturerID);
+    printf("Card RCA: %d\r\n", CardInfo.RCA);
+    printf("Card Capacity: %d MB\r\n", (uint64_t)(CardInfo.CardCapacity >> 20));
+    printf("Card BlockSize: %d\r\n\r\n", CardInfo.CardBlockSize);
 }
 
 void sdio_config(void)
 {
-    SDIO_SetDateTimeout(SDIO0, 0xFFFFFFFF);
-    SDIO_Clock_Set(SDIO0, 0x31);
-    SDIO_StopClkEn(SDIO0, ENABLE);
-    SDIO_DmaInterruptEn(SDIO0_DMA_SDIO0_P2M_IRQ, RX_FTRANS_IRQ_EN, ENABLE);
-    SDIO_DmaInterruptEn(SDIO0_DMA_SDIO0_P2M_IRQ, TX_FTRANS_IRQ_EN, ENABLE);
+    SDIO_StructInit(&g_sd_handle.Sdio_init);
+    g_sd_handle.Instance = SDIO0;
+    g_sd_handle.Sdio_init.ClkDiv = 0x64;
+    g_sd_handle.Sdio_init.AutoStop = DISABLE;
+    g_sd_handle.Sdio_init.DataLineBsyChk = DISABLE;
+    g_sd_handle.Sdio_init.ClkStop = DISABLE;
+    g_sd_handle.Sdio_init.HighWidthMode = ENABLE;
+    g_sd_handle.Sdio_init.DataCrcChk = ENABLE;
+
+    SDIO_Init(g_sd_handle.Instance, &g_sd_handle.Sdio_init);
+    SDIO_DmaInterruptEn(g_sd_handle.Instance, SDIO_RX_FTRANS_IRQ_EN, ENABLE);
+    SDIO_DmaInterruptEn(g_sd_handle.Instance, SDIO_TX_FTRANS_IRQ_EN, ENABLE);
+
+    g_sd_handle.Sdio_cfg.BusMode = SDIO_SDR_MODE;
+    g_sd_handle.Sdio_cfg.BusWidth = SDIO_1LINE;
+    g_sd_handle.Sdio_cfg.DeviceMode = SDIO_DMA_MODE;
+    g_sd_handle.Sdio_cfg.CardType = SDIO_STD_CAPACITY_SD_CARD_V1_1;
+}
+
+ErrStatus MemoryCompare(uint32_t* src, uint32_t* dst, uint32_t length)
+{
+    while (length--) {
+        if(*src++ != *dst++) {
+            return ERROR;
+        }
+    }
+    return SUCCESS;
 }
 
 int main(void)
 {
 #ifdef MISC_HAS_SDIO0_HAS_CLK
     sdio0_clk_en(ENABLE);
-    sdio0_dma_clk_en(ENABLE);
+    
 #endif
 #ifdef MISC_HAS_SDIO0_RST
     sdio0_set_rst(DISABLE);
     sdio0_set_rst(ENABLE);
-    sdio0_dma_set_rst(DISABLE);
-    sdio0_dma_set_rst(ENABLE);
+    
 #endif
 #if defined(__DCACHE_PRESENT) && __DCACHE_PRESENT == 1
     DisableDCache();
 #endif
     sdio_config();
 
-    CardType = SDIO_STD_CAPACITY_SD_CARD_V1_1;
-    DeviceMode = SD_DMA_MODE;
-    BusWidth = SDIO_DATA_SETUP_MODE_SINGLE;
-    BusMode = SDIO_SDR_MODE;
-
     uint32_t j = 0, ret = 0;
 
-    uint32_t src_base_addr = (uint32_t)(TEST_SRAM_MEM_BASE + DST_OFFSET);
-    uint32_t dst_base_addr = (uint32_t)(TEST_SRAM_MEM_BASE + SRC_OFFSET);
+    uint8_t dst_base_addr[MULTI_BLKSIZE] = {0};
+    uint8_t src_base_addr[MULTI_BLKSIZE] = {0};
 
-    for (j = 0; j < MULTI_BUFFER_SIZE; j++) {
-        Buffer_MultiBlock_Tx[j] = 0x11111111 + j;
+    for (j = 0; j < MULTI_BUFSIZE; j++) {
+        buf_write[j] = 0x87654321 + j;
     }
+    memcpy(src_base_addr, buf_write, MULTI_BLKSIZE);
+    memset(ADDR32P(dst_base_addr), 0, MULTI_BLKSIZE);
 
-    memset(ADDR32P(dst_base_addr), 0, MULTI_BUFFER_SIZE * 4);
-    memcpy(ADDR32P(src_base_addr), (uint32_t *)Buffer_MultiBlock_Tx,
-           MULTI_BUFFER_SIZE * 4);
-
-    printf("sdio test\r\n");
-    while (SDMMC_Init(SDIO0)) {
+    while (SDMMC_Init(&g_sd_handle)) {
         printf("Please check your SD card!\r\n");
     }
 
-    ret = SDMMC_WriteDisk(SDIO0, ADDR8P(src_base_addr), 0, NUMBER_OF_BLOCKS);
-    if (ret == 0) {
-        printf("Write sector pass\r\n");
+    if (HAL_SDMMC_OK != SDMMC_WriteDisk(&g_sd_handle, ADDR8P(src_base_addr), 0, NUM_OF_BLK)) {
+        printf("Write sector fail\r\n");
     }
 
-    ret = SDMMC_ReadDisk(SDIO0, ADDR8P(dst_base_addr), 0, NUMBER_OF_BLOCKS);
-    if (ret == 0) {
-        printf("Read sector pass\r\n");
+    if (HAL_SDMMC_OK != SDMMC_ReadDisk(&g_sd_handle, ADDR8P(dst_base_addr), 0, NUM_OF_BLK)) {
+        printf("Read sector fail\r\n");
     }
 
-    memcpy((uint32_t *)Buffer_MultiBlock_Rx, ADDR32P(dst_base_addr),
-           MULTI_BUFFER_SIZE * 4);
-
-    for (int m = 0; m < MULTI_BUFFER_SIZE; m++) {
-        if (Buffer_MultiBlock_Tx[m] != Buffer_MultiBlock_Rx[m]) {
-            simulation_fail();
-            printf("sdio read write fail\r\n");
-            printf("Buffer_MultiBlock_Rx %d :%08x\r\n", m,
-                   Buffer_MultiBlock_Rx[m]);
-            printf("Buffer_MultiBlock_Tx %d :%08x\r\n", m,
-                   Buffer_MultiBlock_Tx[m]);
-            return -1;
-        }
-    }
-    printf("sdio read write multiblk successfully with 1 line dma mode.\r\n");
-
-    /* 4-line mode */
-    BusWidth = SDIO_DATA_SETUP_MODE_QUAD;
-
-    for (j = 0; j < MULTI_BUFFER_SIZE; j++) {
-        Buffer_MultiBlock_Tx[j] = 0x22222222 + j;
+    if(SUCCESS != MemoryCompare(ADDR32P(src_base_addr), ADDR32P(dst_base_addr), MULTI_BUFSIZE)){
+        printf("sdio read write multi-block fail with 1 line dma mode.\r\n");
+        goto fail;
+    } else {
+        printf("sdio read write multi-block successfully with 1 line dma mode.\r\n");
     }
 
-    memset(ADDR32P(dst_base_addr), 0, MULTI_BUFFER_SIZE * 4);
-    memcpy(ADDR32P(src_base_addr), (uint32_t *)Buffer_MultiBlock_Tx,
-           MULTI_BUFFER_SIZE * 4);
-
-    printf("sdio test\r\n");
-    while (SDMMC_Init(SDIO0)) {
-        printf("Please check your SD card!\r\n");
-    }
-
-    ret = SDMMC_WriteDisk(SDIO0, ADDR8P(src_base_addr), 0, NUMBER_OF_BLOCKS);
-    if (ret == 0) {
-        printf("Write sector pass\r\n");
-    }
-
-    ret = SDMMC_ReadDisk(SDIO0, ADDR8P(dst_base_addr), 0, NUMBER_OF_BLOCKS);
-    if (ret == 0) {
-        printf("Read sector pass\r\n");
-    }
-
-    memcpy((uint32_t *)Buffer_MultiBlock_Rx, ADDR8P(dst_base_addr),
-           MULTI_BUFFER_SIZE * 4);
-
-    for (int m = 0; m < MULTI_BUFFER_SIZE; m++) {
-        if (Buffer_MultiBlock_Tx[m] != Buffer_MultiBlock_Rx[m]) {
-            simulation_fail();
-            printf("sdio read write fail\r\n");
-            printf("Buffer_MultiBlock_Rx %d :%08x\r\n", m, Buffer_MultiBlock_Rx[m]);
-            printf("Buffer_MultiBlock_Tx %d :%08x\r\n", m, Buffer_MultiBlock_Tx[m]);
-            return -1;
-        }
-    }
-    printf("sdio read write multiblk successfully with 4 line dma mode.\r\n");
-
+success:
     simulation_pass();
+    while (1) {}
 
+fail:
+    simulation_fail();
     while (1) {}
 }

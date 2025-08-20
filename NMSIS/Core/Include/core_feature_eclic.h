@@ -27,9 +27,12 @@
  *   * 0: Not present
  *   * 1: Present
  * 2. __ECLIC_BASEADDR:  Base address of the ECLIC unit.
- * 3. ECLIC_GetInfoCtlbits():  Define the number of hardware bits are actually implemented in the clicintctl registers.
+ * 3. __ECLIC_INTCTLBITS:  Optional, if defined, it should set to the value of ECLIC_GetInfoCtlbits(), define the number of hardware bits are actually implemented in the clicintctl registers.
  *   Valid number is 1 - 8.
- * 4. __ECLIC_INTNUM  : Define the external interrupt number of ECLIC Unit
+ * 4. __ECLIC_INTNUM:  Define the external interrupt number of ECLIC Unit
+ * 5. __TEE_PRESENT:  Define whether TEE feature present, if present, ECLIC will present with S-Mode ECLIC feature
+ *   * 0: Not present
+ *   * 1: Present
  *
  */
 #ifdef __cplusplus
@@ -117,14 +120,14 @@ typedef struct {
 #define CLIC_CLICCFG_NLBIT_Pos                 1U                                       /*!< CLIC CLICCFG: NLBIT Position */
 #define CLIC_CLICCFG_NLBIT_Msk                 (0xFUL << CLIC_CLICCFG_NLBIT_Pos)        /*!< CLIC CLICCFG: NLBIT Mask */
 
-#define CLIC_CLICINFO_CTLBIT_Pos               21U                                      /*!< CLIC INTINFO: __ECLIC_GetInfoCtlbits() Position */
-#define CLIC_CLICINFO_CTLBIT_Msk               (0xFUL << CLIC_CLICINFO_CTLBIT_Pos)      /*!< CLIC INTINFO: __ECLIC_GetInfoCtlbits() Mask */
+#define CLIC_CLICINFO_CTLBIT_Pos               21U                                      /*!< CLIC INTINFO: CLICINTCTLBITS Position */
+#define CLIC_CLICINFO_CTLBIT_Msk               (0xFUL << CLIC_CLICINFO_CTLBIT_Pos)      /*!< CLIC INTINFO: CLICINTCTLBITS Mask */
 
 #define CLIC_CLICINFO_VER_Pos                  13U                                      /*!< CLIC CLICINFO: VERSION Position */
-#define CLIC_CLICINFO_VER_Msk                  (0xFFUL << CLIC_CLICCFG_NLBIT_Pos)       /*!< CLIC CLICINFO: VERSION Mask */
+#define CLIC_CLICINFO_VER_Msk                  (0xFFUL << CLIC_CLICINFO_VER_Pos)        /*!< CLIC CLICINFO: VERSION Mask */
 
 #define CLIC_CLICINFO_NUM_Pos                  0U                                       /*!< CLIC CLICINFO: NUM Position */
-#define CLIC_CLICINFO_NUM_Msk                  (0xFFFUL << CLIC_CLICINFO_NUM_Pos)       /*!< CLIC CLICINFO: NUM Mask */
+#define CLIC_CLICINFO_NUM_Msk                  (0x1FFFUL << CLIC_CLICINFO_NUM_Pos)      /*!< CLIC CLICINFO: NUM Mask */
 
 #define CLIC_INTIP_IP_Pos                      0U                                       /*!< CLIC INTIP: IP Position */
 #define CLIC_INTIP_IP_Msk                      (0x1UL << CLIC_INTIP_IP_Pos)             /*!< CLIC INTIP: IP Mask */
@@ -309,8 +312,10 @@ typedef enum IRQn {
  */
 __STATIC_FORCEINLINE void __ECLIC_SetCfgNlbits(uint32_t nlbits)
 {
-    ECLIC->CFG &= ~CLIC_CLICCFG_NLBIT_Msk;
-    ECLIC->CFG |= (uint8_t)((nlbits <<CLIC_CLICCFG_NLBIT_Pos) & CLIC_CLICCFG_NLBIT_Msk);
+    uint8_t temp = ECLIC->CFG;
+
+    ECLIC->CFG = (temp & ~CLIC_CLICCFG_NLBIT_Msk) | \
+                 ((uint8_t)((nlbits << CLIC_CLICCFG_NLBIT_Pos) & CLIC_CLICCFG_NLBIT_Msk));
 }
 
 /**
@@ -523,8 +528,10 @@ __STATIC_FORCEINLINE void __ECLIC_ClearPendingIRQ(IRQn_Type IRQn)
  */
 __STATIC_FORCEINLINE void __ECLIC_SetTrigIRQ(IRQn_Type IRQn, uint32_t trig)
 {
-    ECLIC->CTRL[IRQn].INTATTR &= ~CLIC_INTATTR_TRIG_Msk;
-    ECLIC->CTRL[IRQn].INTATTR |= (uint8_t)(trig << CLIC_INTATTR_TRIG_Pos);
+    uint8_t temp = ECLIC->CTRL[IRQn].INTATTR;
+
+    ECLIC->CTRL[IRQn].INTATTR = (temp & ~CLIC_INTATTR_TRIG_Msk) | \
+                                ((uint8_t)(trig << CLIC_INTATTR_TRIG_Pos));
 }
 
 /**
@@ -562,8 +569,10 @@ __STATIC_FORCEINLINE uint32_t __ECLIC_GetTrigIRQ(IRQn_Type IRQn)
  */
 __STATIC_FORCEINLINE void __ECLIC_SetShvIRQ(IRQn_Type IRQn, uint32_t shv)
 {
-    ECLIC->CTRL[IRQn].INTATTR &= ~CLIC_INTATTR_SHV_Msk;
-    ECLIC->CTRL[IRQn].INTATTR |= (uint8_t)(shv << CLIC_INTATTR_SHV_Pos);
+    uint8_t temp = ECLIC->CTRL[IRQn].INTATTR;
+
+    ECLIC->CTRL[IRQn].INTATTR = (temp & ~CLIC_INTATTR_SHV_Msk) | \
+                                ((uint8_t)(shv << CLIC_INTATTR_SHV_Pos));
 }
 
 /**
@@ -643,7 +652,7 @@ __STATIC_FORCEINLINE void __ECLIC_SetLevelIRQ(IRQn_Type IRQn, uint8_t lvl_abs)
     if (nlbits > intctlbits) {
         nlbits = intctlbits;
     }
-    uint8_t maxlvl = ((1 << nlbits) - 1);
+    uint8_t maxlvl = ((1UL << nlbits) - 1);
     if (lvl_abs > maxlvl) {
         lvl_abs = maxlvl;
     }
@@ -701,7 +710,7 @@ __STATIC_FORCEINLINE void __ECLIC_SetPriorityIRQ(IRQn_Type IRQn, uint8_t pri)
     uint8_t nlbits = __ECLIC_GetCfgNlbits();
     uint8_t intctlbits = (uint8_t)__ECLIC_INTCTLBITS;
     if (nlbits < intctlbits) {
-        uint8_t maxpri = ((1 << (intctlbits - nlbits)) - 1);
+        uint8_t maxpri = ((1UL << (intctlbits - nlbits)) - 1);
         if (pri > maxpri) {
             pri = maxpri;
         }
@@ -875,8 +884,10 @@ __STATIC_FORCEINLINE uint8_t __ECLIC_GetSth(void)
  */
 __STATIC_FORCEINLINE void __ECLIC_SetTrigIRQ_S(IRQn_Type IRQn, uint32_t trig)
 {
-    ECLIC->SCTRL[IRQn].INTATTR &= ~CLIC_INTATTR_TRIG_Msk;
-    ECLIC->SCTRL[IRQn].INTATTR |= (uint8_t)(trig << CLIC_INTATTR_TRIG_Pos);
+    uint8_t temp = ECLIC->SCTRL[IRQn].INTATTR;
+
+    ECLIC->SCTRL[IRQn].INTATTR = (temp & ~CLIC_INTATTR_TRIG_Msk) | \
+                                 ((uint8_t)(trig << CLIC_INTATTR_TRIG_Pos));
 }
 
 /**
@@ -915,8 +926,10 @@ __STATIC_FORCEINLINE uint8_t __ECLIC_GetTrigIRQ_S(IRQn_Type IRQn)
  */
 __STATIC_FORCEINLINE void __ECLIC_SetShvIRQ_S(IRQn_Type IRQn, uint32_t shv)
 {
-    ECLIC->SCTRL[IRQn].INTATTR &= ~CLIC_INTATTR_SHV_Msk;
-    ECLIC->SCTRL[IRQn].INTATTR |= (uint8_t)(shv << CLIC_INTATTR_SHV_Pos);
+    uint8_t temp = ECLIC->SCTRL[IRQn].INTATTR;
+
+    ECLIC->SCTRL[IRQn].INTATTR = (temp & ~CLIC_INTATTR_SHV_Msk) | \
+                                 ((uint8_t)(shv << CLIC_INTATTR_SHV_Pos));
 }
 
 /**
@@ -996,7 +1009,7 @@ __STATIC_FORCEINLINE void __ECLIC_SetLevelIRQ_S(IRQn_Type IRQn, uint8_t lvl_abs)
     if (nlbits > intctlbits) {
         nlbits = intctlbits;
     }
-    uint8_t maxlvl = ((1 << nlbits) - 1);
+    uint8_t maxlvl = ((1UL << nlbits) - 1);
     if (lvl_abs > maxlvl) {
         lvl_abs = maxlvl;
     }
@@ -1055,7 +1068,7 @@ __STATIC_FORCEINLINE void __ECLIC_SetPriorityIRQ_S(IRQn_Type IRQn, uint8_t pri)
     uint8_t nlbits = __ECLIC_GetCfgNlbits();
     uint8_t intctlbits = (uint8_t)__ECLIC_INTCTLBITS;
     if (nlbits < intctlbits) {
-        uint8_t maxpri = ((1 << (intctlbits - nlbits)) - 1);
+        uint8_t maxpri = ((1UL << (intctlbits - nlbits)) - 1);
         if (pri > maxpri) {
             pri = maxpri;
         }

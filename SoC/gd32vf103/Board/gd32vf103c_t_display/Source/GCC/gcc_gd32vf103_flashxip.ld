@@ -67,8 +67,8 @@ SECTIONS
   .init           :
   {
     /* vector table locate at ROM */
-    *(.vtable)
-    KEEP (*(SORT_NONE(.init)))
+    *(.text.vtable)
+    KEEP (*(SORT_NONE(.text.init)))
     . = ALIGN(4);
   } >ROM AT>ROM
 
@@ -183,6 +183,13 @@ SECTIONS
     PROVIDE( __global_pointer$ = . + 0x800 );
     *(.sdata .sdata.* .sdata*)
     *(.gnu.linkonce.s.*)
+    /* Fix undefined symbol: __eh_frame_start/__eh_frame_hdr_start/__eh_frame_end/__eh_frame_hdr_end */
+    PROVIDE_HIDDEN (__eh_frame_hdr_start = .);
+    *(.eh_frame_hdr)
+    PROVIDE_HIDDEN (__eh_frame_hdr_end = .);
+    PROVIDE_HIDDEN (__eh_frame_start = .);
+    *(.eh_frame)
+    PROVIDE_HIDDEN (__eh_frame_end = .);
     . = ALIGN(8);
   } >RAM AT>ROM
 

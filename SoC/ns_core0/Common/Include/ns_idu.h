@@ -29,44 +29,43 @@
 
 #include "ns.h"
 
-#define IDU_END_POINTER_REG_OFS                 0x4000
-#define IDU_END_POINTER_MASK_REG_OFS                 0x8000
+#define IDU_SEMAPHORE_STATUS_OFFSET                 0X80
+#define IDU_IRQ_HART0_EVENT_SEL                     0x100
+#define IDU_SOC_IRQ_AS_EVENT_EN_GRP0                0x180
+#define IDU_IRQ_SEND_RECEIVE_CORE_ID_OFFSET         0X3FFC
+#define IDU_SOC_INT_INDICATOR_OFFSET                0X4000
+#define IDU_SOC_INDICATOR_MASK_OFFSET               0X8000
 
-#define    IDU_INTER_CORE_INT_OFS                  76
+#define IDU_NMI_SEL_OFFSET                          0XC000
+#define IDU_NMI_LOCK_OFFSET                         0XC080
+#define IDU_CPU_NUM_OFFSET                          0XC084
+#define IDU_HART_NUM_OFFSET                         0XC088
+#define IDU_SEMAPHORE_NUM_OFFSET                    0XC08C
 
-#define    IDU_UDMA0_INT_OFS                  80
+uint32_t IDU_GetHartNum(uint32_t base);
+uint32_t IDU_GetProcessNum(uint32_t base);
+uint32_t IDU_GetSemaphoreNum(uint32_t base);
 
-#define    IDU_USART0_INT_OFS                  84
+uint32_t IDU_GetProcessxICI_Info(uint32_t base, uint32_t receive_core_id);
+uint32_t IDU_GetProcessxICI_Status(uint32_t base, uint32_t receive_core_id);
 
-#define    IDU_I2C0_INT_OFS                  88
-
-#define    IDU_I2C1_INT_OFS                  92
-
-#define    IDU_QSPI_XIP0_INT_OFS                  96
-
-#define    IDU_QSPI1_INT_OFS                  100
-
-#define    IDU_QSPI2_INT_OFS                  104
-
-#define    IDU_ADVANCED_TIMER0_INT_OFS                  108
-
-#define    IDU_RTC0_INT_OFS                  112
-
-#define    IDU_LGPIO0_INT_OFS                  116
-
-#define    IDU_SDIO0_INT_OFS                  120
-
-#define    IDU_SDIO0_DMA_INT_OFS                  124
-
-#define    IDU_SAI0_SAI0_A_INTR_INT_OFS                  128
-
-#define    IDU_SAI0_SAI0_B_INTR_INT_OFS                  132
-
-#define    IDU_DISP0_INT_OFS                  136
-
-#define    IDU_DCMI0_INT_OFS                  140
-
-#define    IDU_G2D0_INT_OFS                  144
+void IDU_ProcessxClearICI(uint32_t base, uint32_t core_id, uint32_t val);
+void IDU_SendICI(uint32_t base, uint32_t send_core_id, uint32_t receive_core_id);
+/* int distribution fcfc mode*/
+uint32_t IDU_IsFirstClaim(uint32_t base, uint32_t int_id, uint32_t core_id);
+uint32_t IDU_GetClaim(uint32_t base, uint32_t int_id);
+void IDU_SetClaim(uint32_t base, uint32_t int_id, uint32_t val);
+/* event */
+void IDU_SetEventSel(uint32_t base,uint32_t core_id, uint32_t val);
+void IDU_SetIrqAsEvent(uint32_t base, uint32_t int_id);
+/* semaphore */
+void IDU_SetSemaphoreStatus(uint32_t base, uint32_t id,uint32_t val);
+uint32_t IDU_GetSemaphoreStatus(uint32_t base, uint32_t id);
+uint32_t IDU_CheckSemaphoreStatus(uint32_t base, uint32_t id,uint32_t val);
+/* lock idu*/
+void IDU_LockNMI(uint32_t base);
+void IDU_SetNMISel(uint32_t base,uint32_t core_id,uint32_t val);
+uint32_t IDU_GetLockNMI(uint32_t base,uint32_t core_id);
 
 #ifdef __cplusplus
 }

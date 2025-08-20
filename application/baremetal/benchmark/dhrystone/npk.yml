@@ -2,14 +2,14 @@
 name: app-nsdk_dhrystone
 owner: nuclei
 version:
-description: Dhrystone Benchmark
+description: Dhrystone Benchmark, Version 2.1
 type: app
 keywords:
   - baremetal
   - benchmark
 category: baremetal application
 license:
-homepage:
+homepage: https://github.com/Keith-S-Thompson/dhrystone/tree/master/v2.1
 
 ## Package Dependency
 dependencies:
@@ -18,7 +18,6 @@ dependencies:
 
 ## Package Configurations
 configuration:
-configuration:
   dhry_mode:
     default_value: ground
     type: choice
@@ -26,26 +25,10 @@ configuration:
     choices:
       - name: ground
         description: Ground Rules
-        info:
-          - name: app_commonflags
-            value: >-
-              -O3 -flto -fno-inline -funroll-loops -Wno-implicit -mexplicit-relocs
-              -fno-builtin-printf -fno-common -falign-functions=4 -falign-jumps=4 -falign-loops=4
       - name: inline
         description: Inline
-        info:
-          - name: app_commonflags
-            value: >-
-              -O3 -flto -finline -funroll-loops -Wno-implicit -mexplicit-relocs -fno-builtin-printf
-              -fno-common -falign-functions=4 -falign-jumps=4 -falign-loops=4 -finline-functions
       - name: best
         description: Best Effort
-        info:
-          - name: app_commonflags
-            value: >-
-              -Ofast -flto -fwhole-program -finline -funroll-loops -Wno-implicit -mexplicit-relocs
-              -fno-builtin-printf -fno-common -falign-functions=4 -falign-jumps=4 -falign-loops=4
-              -finline-functions
 
 ## Set Configuration for other packages
 setconfig:
@@ -55,7 +38,7 @@ setconfig:
 ## Source Code Management
 codemanage:
   copyfiles:
-    - path: ["*.c", "*.h"]
+    - path: ["*.c", "*.h", "*.S"]
   incdirs:
     - path: ["./"]
   libdirs:
@@ -65,14 +48,52 @@ codemanage:
 buildconfig:
   - type: gcc
     common_flags: # flags need to be combined together across all packages
-      - flags: ${dhry_mode.info.app_commonflags}
+      - flags: >-
+              -O3 -fno-if-conversion -fno-if-conversion2 -flto -fno-inline -fno-builtin-printf -funroll-loops -falign-functions=12 -falign-jumps=16 -falign-loops=12
+
+        condition: $( ${dhry_mode} == 'ground' ) &&  $( ${cpu_series} == 1000 )
+      - flags: >-
+              -O3 -fno-if-conversion -flto -fno-inline -fno-builtin-printf -funroll-loops -falign-functions=6 -falign-jumps=16 -falign-loops=8
+
+        condition: $( ${dhry_mode} == 'ground' ) &&  $( ${cpu_series} != 1000 )
+      - flags: >-
+              -O3 -flto -finline -fno-builtin-printf -funroll-loops
+              -falign-functions=4 -falign-jumps=4 -falign-loops=8 -finline-functions
+
+        condition: $( ${dhry_mode} == 'inline' )
+      - flags: >-
+              -Ofast -flto -fwhole-program -finline -fno-builtin-printf -funroll-loops
+              -falign-functions=4 -falign-jumps=4 -falign-loops=8 -finline-functions
+
+        condition: $( ${dhry_mode} == 'best' )
+  - type: clang
+    common_flags: # flags need to be combined together across all packages
+      - flags: >-
+              -O3 -ffast-math -flto -fno-inline -fno-builtin-printf -funroll-loops -falign-functions=4 -falign-loops=4
+
+        condition: $( ${dhry_mode} == 'ground' )
+      - flags: >-
+              -O3 -ffast-math -flto -finline -fno-builtin-printf -funroll-loops -falign-functions=4 -falign-loops=4 -finline-functions
+
+        condition: $( ${dhry_mode} == 'inline' )
+      - flags: >-
+              -O3 -flto -finline -fno-builtin-printf -funroll-loops -falign-functions=4 -falign-loops=4 -finline-functions
+
+        condition: $( ${dhry_mode} == 'best' )
+
+  - type: zcc
+    common_flags: # flags need to be combined together across all packages
+      - flags: >-
+              -O3 -ffast-math -flto -fno-inline -fno-builtin-printf -funroll-loops -falign-functions=4 -falign-loops=4 -flate-loop-unroll -malign-branch
+
+        condition: $( ${dhry_mode} == 'ground' )
+      - flags: >-
+              -O3 -ffast-math -flto -finline -fno-builtin-printf -funroll-loops -falign-functions=4 -falign-loops=4 -finline-functions -flate-loop-unroll -malign-branch
+
+        condition: $( ${dhry_mode} == 'inline' )
+      - flags: >-
+              -O3 -flto -finline -fno-builtin-printf -funroll-loops -falign-functions=4 -falign-loops=4 -finline-functions -flate-loop-unroll -malign-branch
+
+        condition: $( ${dhry_mode} == 'best' )
     ldflags:
-    cflags:
-    asmflags:
-    cxxflags:
-    prebuild_steps: # could be override by app/bsp type
-      command:
-      description:
-    postbuild_steps: # could be override by app/bsp type
-      command:
-      description:
+      - flags: -Wl,-mllvm,--align-all-nofallthru-blocks=2 -fuse-size-lib

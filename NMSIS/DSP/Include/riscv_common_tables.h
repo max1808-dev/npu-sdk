@@ -27,11 +27,15 @@
  * limitations under the License.
  */
 
-#ifndef _RISCV_COMMON_TABLES_H
-#define _RISCV_COMMON_TABLES_H
+#ifndef RISCV_COMMON_TABLES_H
+#define RISCV_COMMON_TABLES_H
 
 #include "riscv_math_types.h"
 #include "dsp/fast_math_functions.h"
+
+#if defined (RISCV_FLOAT16_SUPPORTED)
+#include "riscv_common_tables_f16.h"
+#endif /* defined (RISCV_FLOAT16_SUPPORTED) */
 
 #ifdef   __cplusplus
 extern "C"

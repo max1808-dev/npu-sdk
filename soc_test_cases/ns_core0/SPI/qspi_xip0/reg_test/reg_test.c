@@ -241,15 +241,13 @@ static inline void __attribute__((optimize("O0"))) REG_CLK_DIS_CHECK(addr_xlen a
 {
     uint8_t volatile state1, state2, state3=0;
     
-    REG32(addr) = 0XFFFFFFFF;
-
     state1=(0==REG32(addr));
     
     for(int i =0;i<20;i++)
     {
         __NOP();
     }
-    if(index_for_clk_diable==2)
+    if(index_for_clk_diable==1)
     {
         index_for_clk_diable=0;
         #ifndef CFG_SIMULATION
@@ -416,12 +414,12 @@ uint32_t volatile delta_mcycle2;
     */
     REG_DefVal_CHECK(0x11040004,0x0);
 
-    /*testing for  SCKSAMPLE: addr=0x11040008*/
+    /*testing for  DDR_SCKSAMPLE: addr=0x11040008*/
     /*
     field_name: reserved                 field_range: 31:12            field_access: ro  
-    field_name: spi_scksample            field_range: 11:0             field_access: rw  
+    field_name: spi_ddr_scksample        field_range: 11:0             field_access: rw  
     */
-    REG_DefVal_CHECK(0x11040008,0x2);
+    REG_DefVal_CHECK(0x11040008,0x0);
 
     /*testing for  FORCE: addr=0x1104000c*/
     /*
@@ -456,7 +454,7 @@ uint32_t volatile delta_mcycle2;
     /*
     field_name: spi_version              field_range: 31:0             field_access: ro  
     */
-    REG_DefVal_CHECK(0x1104001c,0x10207);
+    REG_DefVal_CHECK(0x1104001c,0x20001);
 
     /*testing for EWR ADDR_WRAP: addr=0x11040020*/
     /*
@@ -490,8 +488,10 @@ uint32_t volatile delta_mcycle2;
 
     /*testing for RO FIFO_NUM: addr=0x11040030*/
     /*
-    field_name: spi_rx_num               field_range: 31:16            field_access: ro  
-    field_name: spi_tx_num               field_range: 15:0             field_access: ro  
+    field_name: reserved                 field_range: 31:19            field_access: ro  
+    field_name: spi_rx_num               field_range: 18:16            field_access: ro  
+    field_name: reserved                 field_range: 15:3             field_access: ro  
+    field_name: spi_tx_num               field_range: 2:0              field_access: ro  
     */
     REG_DefVal_CHECK(0x11040030,0x0);
 
@@ -528,7 +528,9 @@ uint32_t volatile delta_mcycle2;
 
     /*testing for  IE: addr=0x11040070*/
     /*
-    field_name: reserved                 field_range: 31:13            field_access: ro  
+    field_name: reserved                 field_range: 31:15            field_access: ro  
+    field_name: spi_cfg_err_en           field_range: 14:14            field_access: rw  
+    field_name: reserved                 field_range: 13:13            field_access: ro  
     field_name: spi_rx_done_en           field_range: 12:12            field_access: rw  
     field_name: spi_tx_done_en           field_range: 11:11            field_access: rw  
     field_name: reserved                 field_range: 10:8             field_access: ro  
@@ -543,10 +545,10 @@ uint32_t volatile delta_mcycle2;
     */
     REG_DefVal_CHECK(0x11040070,0x0);
 
-    /*testing for  RXEDGE: addr=0x11040080*/
+    /*testing for  SDR_SCKSAMPLE: addr=0x11040080*/
     /*
-    field_name: reserved                 field_range: 31:1             field_access: ro  
-    field_name: spi_rxedge               field_range: 0:0              field_access: rw  
+    field_name: reserved                 field_range: 31:12            field_access: ro  
+    field_name: spi_sdr_scksample        field_range: 11:0             field_access: rw  
     */
     REG_DefVal_CHECK(0x11040080,0x0);
 
@@ -561,6 +563,7 @@ uint32_t volatile delta_mcycle2;
     #if defined(__DCACHE_PRESENT) && __DCACHE_PRESENT == 1
         DisableDCache();
     #endif
+    __RV_CSR_CLEAR(CSR_MMISC_CTL,MMISC_CTL_BPU);
     start_mcycle1=__RV_CSR_READ(CSR_MCYCLE);
 
     /*testing for  SCKDIV: addr=0x11040000*/
@@ -590,18 +593,18 @@ uint32_t volatile delta_mcycle2;
 
     REG_PWR_Double_Check(0x11040004, 0x0, (0xAAAAAAAA & 0x3 | 0), 0x2, 0x3);
 
-    /*testing for  SCKSAMPLE: addr=0x11040008*/
+    /*testing for  DDR_SCKSAMPLE: addr=0x11040008*/
     /*
     field_name: reserved                 field_range: 31:12            field_access: ro  
-    field_name: spi_scksample            field_range: 11:0             field_access: rw  
+    field_name: spi_ddr_scksample        field_range: 11:0             field_access: rw  
     */
-    REG_PWR_Double_Check(0x11040008, 0x2, (0x00000000 & 0xfff | 0), 0x0, 0xfff);
+    REG_PWR_Double_Check(0x11040008, 0x0, (0x00000000 & 0xfff | 0), 0x0, 0xfff);
 
-    REG_PWR_Double_Check(0x11040008, 0x2, (0xFFFFFFFF & 0xfff | 0), 0xfff, 0xfff);
+    REG_PWR_Double_Check(0x11040008, 0x0, (0xFFFFFFFF & 0xfff | 0), 0xfff, 0xfff);
 
-    REG_PWR_Double_Check(0x11040008, 0x2, (0x55555555 & 0xfff | 0), 0x555, 0xfff);
+    REG_PWR_Double_Check(0x11040008, 0x0, (0x55555555 & 0xfff | 0), 0x555, 0xfff);
 
-    REG_PWR_Double_Check(0x11040008, 0x2, (0xAAAAAAAA & 0xfff | 0), 0xaaa, 0xfff);
+    REG_PWR_Double_Check(0x11040008, 0x0, (0xAAAAAAAA & 0xfff | 0), 0xaaa, 0xfff);
 
     /*testing for  FORCE: addr=0x1104000c*/
     /*
@@ -660,7 +663,7 @@ uint32_t volatile delta_mcycle2;
     /*
     field_name: spi_version              field_range: 31:0             field_access: ro  
     */
-    REG_RO_Double_Check(0x1104001c, 0x10207, 0xFFFFFFFF);
+    REG_RO_Double_Check(0x1104001c, 0x20001, 0xFFFFFFFF);
 
     /*testing for EWR ADDR_WRAP: addr=0x11040020*/
     /*
@@ -706,8 +709,10 @@ uint32_t volatile delta_mcycle2;
 
     /*testing for RO FIFO_NUM: addr=0x11040030*/
     /*
-    field_name: spi_rx_num               field_range: 31:16            field_access: ro  
-    field_name: spi_tx_num               field_range: 15:0             field_access: ro  
+    field_name: reserved                 field_range: 31:19            field_access: ro  
+    field_name: spi_rx_num               field_range: 18:16            field_access: ro  
+    field_name: reserved                 field_range: 15:3             field_access: ro  
+    field_name: spi_tx_num               field_range: 2:0              field_access: ro  
     */
     REG_RO_Double_Check(0x11040030, 0x0, 0xFFFFFFFF);
 
@@ -768,7 +773,9 @@ uint32_t volatile delta_mcycle2;
 
     /*testing for  IE: addr=0x11040070*/
     /*
-    field_name: reserved                 field_range: 31:13            field_access: ro  
+    field_name: reserved                 field_range: 31:15            field_access: ro  
+    field_name: spi_cfg_err_en           field_range: 14:14            field_access: rw  
+    field_name: reserved                 field_range: 13:13            field_access: ro  
     field_name: spi_rx_done_en           field_range: 12:12            field_access: rw  
     field_name: spi_tx_done_en           field_range: 11:11            field_access: rw  
     field_name: reserved                 field_range: 10:8             field_access: ro  
@@ -781,26 +788,26 @@ uint32_t volatile delta_mcycle2;
     field_name: spi_rx_irq_en            field_range: 1:1              field_access: rw  
     field_name: spi_tx_irq_en            field_range: 0:0              field_access: rw  
     */
-    REG_PWR_Double_Check(0x11040070, 0x0, (0x00000000 & 0x18bf | 0), 0x0, 0x18bf);
+    REG_PWR_Double_Check(0x11040070, 0x0, (0x00000000 & 0x58bf | 0), 0x0, 0x58bf);
 
-    REG_PWR_Double_Check(0x11040070, 0x0, (0xFFFFFFFF & 0x18bf | 0), 0x18bf, 0x18bf);
+    REG_PWR_Double_Check(0x11040070, 0x0, (0xFFFFFFFF & 0x58bf | 0), 0x58bf, 0x58bf);
 
-    REG_PWR_Double_Check(0x11040070, 0x0, (0x55555555 & 0x18bf | 0), 0x1015, 0x18bf);
+    REG_PWR_Double_Check(0x11040070, 0x0, (0x55555555 & 0x58bf | 0), 0x5015, 0x58bf);
 
-    REG_PWR_Double_Check(0x11040070, 0x0, (0xAAAAAAAA & 0x18bf | 0), 0x8aa, 0x18bf);
+    REG_PWR_Double_Check(0x11040070, 0x0, (0xAAAAAAAA & 0x58bf | 0), 0x8aa, 0x58bf);
 
-    /*testing for  RXEDGE: addr=0x11040080*/
+    /*testing for  SDR_SCKSAMPLE: addr=0x11040080*/
     /*
-    field_name: reserved                 field_range: 31:1             field_access: ro  
-    field_name: spi_rxedge               field_range: 0:0              field_access: rw  
+    field_name: reserved                 field_range: 31:12            field_access: ro  
+    field_name: spi_sdr_scksample        field_range: 11:0             field_access: rw  
     */
-    REG_PWR_Double_Check(0x11040080, 0x0, (0x00000000 & 0x1 | 0), 0x0, 0x1);
+    REG_PWR_Double_Check(0x11040080, 0x0, (0x00000000 & 0xfff | 0), 0x0, 0xfff);
 
-    REG_PWR_Double_Check(0x11040080, 0x0, (0xFFFFFFFF & 0x1 | 0), 0x1, 0x1);
+    REG_PWR_Double_Check(0x11040080, 0x0, (0xFFFFFFFF & 0xfff | 0), 0xfff, 0xfff);
 
-    REG_PWR_Double_Check(0x11040080, 0x0, (0x55555555 & 0x1 | 0), 0x1, 0x1);
+    REG_PWR_Double_Check(0x11040080, 0x0, (0x55555555 & 0xfff | 0), 0x555, 0xfff);
 
-    REG_PWR_Double_Check(0x11040080, 0x0, (0xAAAAAAAA & 0x1 | 0), 0x0, 0x1);
+    REG_PWR_Double_Check(0x11040080, 0x0, (0xAAAAAAAA & 0xfff | 0), 0xaaa, 0xfff);
 
     delta_mcycle1=__RV_CSR_READ(CSR_MCYCLE)-start_mcycle1;
 
@@ -839,18 +846,18 @@ uint32_t volatile delta_mcycle2;
 
     REG_PWR_Double_Check(0x11040004, 0x0, (0xAAAAAAAA & 0x3 | 0), 0x2, 0x3);
 
-    /*testing for  SCKSAMPLE: addr=0x11040008*/
+    /*testing for  DDR_SCKSAMPLE: addr=0x11040008*/
     /*
     field_name: reserved                 field_range: 31:12            field_access: ro  
-    field_name: spi_scksample            field_range: 11:0             field_access: rw  
+    field_name: spi_ddr_scksample        field_range: 11:0             field_access: rw  
     */
-    REG_PWR_Double_Check(0x11040008, 0x2, (0x00000000 & 0xfff | 0), 0x0, 0xfff);
+    REG_PWR_Double_Check(0x11040008, 0x0, (0x00000000 & 0xfff | 0), 0x0, 0xfff);
 
-    REG_PWR_Double_Check(0x11040008, 0x2, (0xFFFFFFFF & 0xfff | 0), 0xfff, 0xfff);
+    REG_PWR_Double_Check(0x11040008, 0x0, (0xFFFFFFFF & 0xfff | 0), 0xfff, 0xfff);
 
-    REG_PWR_Double_Check(0x11040008, 0x2, (0x55555555 & 0xfff | 0), 0x555, 0xfff);
+    REG_PWR_Double_Check(0x11040008, 0x0, (0x55555555 & 0xfff | 0), 0x555, 0xfff);
 
-    REG_PWR_Double_Check(0x11040008, 0x2, (0xAAAAAAAA & 0xfff | 0), 0xaaa, 0xfff);
+    REG_PWR_Double_Check(0x11040008, 0x0, (0xAAAAAAAA & 0xfff | 0), 0xaaa, 0xfff);
 
     /*testing for  FORCE: addr=0x1104000c*/
     /*
@@ -909,7 +916,7 @@ uint32_t volatile delta_mcycle2;
     /*
     field_name: spi_version              field_range: 31:0             field_access: ro  
     */
-    REG_RO_Double_Check(0x1104001c, 0x10207, 0xFFFFFFFF);
+    REG_RO_Double_Check(0x1104001c, 0x20001, 0xFFFFFFFF);
 
     /*testing for EWR ADDR_WRAP: addr=0x11040020*/
     /*
@@ -955,8 +962,10 @@ uint32_t volatile delta_mcycle2;
 
     /*testing for RO FIFO_NUM: addr=0x11040030*/
     /*
-    field_name: spi_rx_num               field_range: 31:16            field_access: ro  
-    field_name: spi_tx_num               field_range: 15:0             field_access: ro  
+    field_name: reserved                 field_range: 31:19            field_access: ro  
+    field_name: spi_rx_num               field_range: 18:16            field_access: ro  
+    field_name: reserved                 field_range: 15:3             field_access: ro  
+    field_name: spi_tx_num               field_range: 2:0              field_access: ro  
     */
     REG_RO_Double_Check(0x11040030, 0x0, 0xFFFFFFFF);
 
@@ -1017,7 +1026,9 @@ uint32_t volatile delta_mcycle2;
 
     /*testing for  IE: addr=0x11040070*/
     /*
-    field_name: reserved                 field_range: 31:13            field_access: ro  
+    field_name: reserved                 field_range: 31:15            field_access: ro  
+    field_name: spi_cfg_err_en           field_range: 14:14            field_access: rw  
+    field_name: reserved                 field_range: 13:13            field_access: ro  
     field_name: spi_rx_done_en           field_range: 12:12            field_access: rw  
     field_name: spi_tx_done_en           field_range: 11:11            field_access: rw  
     field_name: reserved                 field_range: 10:8             field_access: ro  
@@ -1030,26 +1041,26 @@ uint32_t volatile delta_mcycle2;
     field_name: spi_rx_irq_en            field_range: 1:1              field_access: rw  
     field_name: spi_tx_irq_en            field_range: 0:0              field_access: rw  
     */
-    REG_PWR_Double_Check(0x11040070, 0x0, (0x00000000 & 0x18bf | 0), 0x0, 0x18bf);
+    REG_PWR_Double_Check(0x11040070, 0x0, (0x00000000 & 0x58bf | 0), 0x0, 0x58bf);
 
-    REG_PWR_Double_Check(0x11040070, 0x0, (0xFFFFFFFF & 0x18bf | 0), 0x18bf, 0x18bf);
+    REG_PWR_Double_Check(0x11040070, 0x0, (0xFFFFFFFF & 0x58bf | 0), 0x58bf, 0x58bf);
 
-    REG_PWR_Double_Check(0x11040070, 0x0, (0x55555555 & 0x18bf | 0), 0x1015, 0x18bf);
+    REG_PWR_Double_Check(0x11040070, 0x0, (0x55555555 & 0x58bf | 0), 0x5015, 0x58bf);
 
-    REG_PWR_Double_Check(0x11040070, 0x0, (0xAAAAAAAA & 0x18bf | 0), 0x8aa, 0x18bf);
+    REG_PWR_Double_Check(0x11040070, 0x0, (0xAAAAAAAA & 0x58bf | 0), 0x8aa, 0x58bf);
 
-    /*testing for  RXEDGE: addr=0x11040080*/
+    /*testing for  SDR_SCKSAMPLE: addr=0x11040080*/
     /*
-    field_name: reserved                 field_range: 31:1             field_access: ro  
-    field_name: spi_rxedge               field_range: 0:0              field_access: rw  
+    field_name: reserved                 field_range: 31:12            field_access: ro  
+    field_name: spi_sdr_scksample        field_range: 11:0             field_access: rw  
     */
-    REG_PWR_Double_Check(0x11040080, 0x0, (0x00000000 & 0x1 | 0), 0x0, 0x1);
+    REG_PWR_Double_Check(0x11040080, 0x0, (0x00000000 & 0xfff | 0), 0x0, 0xfff);
 
-    REG_PWR_Double_Check(0x11040080, 0x0, (0xFFFFFFFF & 0x1 | 0), 0x1, 0x1);
+    REG_PWR_Double_Check(0x11040080, 0x0, (0xFFFFFFFF & 0xfff | 0), 0xfff, 0xfff);
 
-    REG_PWR_Double_Check(0x11040080, 0x0, (0x55555555 & 0x1 | 0), 0x1, 0x1);
+    REG_PWR_Double_Check(0x11040080, 0x0, (0x55555555 & 0xfff | 0), 0x555, 0xfff);
 
-    REG_PWR_Double_Check(0x11040080, 0x0, (0xAAAAAAAA & 0x1 | 0), 0x0, 0x1);
+    REG_PWR_Double_Check(0x11040080, 0x0, (0xAAAAAAAA & 0xfff | 0), 0xaaa, 0xfff);
 
     delta_mcycle2=__RV_CSR_READ(CSR_MCYCLE)-start_mcycle2;
 
@@ -1067,6 +1078,7 @@ uint32_t volatile delta_mcycle2;
     #if defined(__DCACHE_PRESENT) && __DCACHE_PRESENT == 1
         EnableDCache();
     #endif
+    __RV_CSR_SET(CSR_MMISC_CTL,MMISC_CTL_BPU);
     #ifdef MISC_HAS_QSPI_XIP0_HAS_CLK
 
     qspi_xip0_clk_en(DISABLE);
@@ -1086,10 +1098,10 @@ uint32_t volatile delta_mcycle2;
     */
     REG_CLK_DIS_CHECK(0x11040004);
 
-    /*testing for  SCKSAMPLE: addr=0x11040008*/
+    /*testing for  DDR_SCKSAMPLE: addr=0x11040008*/
     /*
     field_name: reserved                 field_range: 31:12            field_access: ro  
-    field_name: spi_scksample            field_range: 11:0             field_access: rw  
+    field_name: spi_ddr_scksample        field_range: 11:0             field_access: rw  
     */
     REG_CLK_DIS_CHECK(0x11040008);
 
@@ -1160,8 +1172,10 @@ uint32_t volatile delta_mcycle2;
 
     /*testing for RO FIFO_NUM: addr=0x11040030*/
     /*
-    field_name: spi_rx_num               field_range: 31:16            field_access: ro  
-    field_name: spi_tx_num               field_range: 15:0             field_access: ro  
+    field_name: reserved                 field_range: 31:19            field_access: ro  
+    field_name: spi_rx_num               field_range: 18:16            field_access: ro  
+    field_name: reserved                 field_range: 15:3             field_access: ro  
+    field_name: spi_tx_num               field_range: 2:0              field_access: ro  
     */
     REG_CLK_DIS_CHECK(0x11040030);
 
@@ -1198,7 +1212,9 @@ uint32_t volatile delta_mcycle2;
 
     /*testing for  IE: addr=0x11040070*/
     /*
-    field_name: reserved                 field_range: 31:13            field_access: ro  
+    field_name: reserved                 field_range: 31:15            field_access: ro  
+    field_name: spi_cfg_err_en           field_range: 14:14            field_access: rw  
+    field_name: reserved                 field_range: 13:13            field_access: ro  
     field_name: spi_rx_done_en           field_range: 12:12            field_access: rw  
     field_name: spi_tx_done_en           field_range: 11:11            field_access: rw  
     field_name: reserved                 field_range: 10:8             field_access: ro  
@@ -1213,10 +1229,10 @@ uint32_t volatile delta_mcycle2;
     */
     REG_CLK_DIS_CHECK(0x11040070);
 
-    /*testing for  RXEDGE: addr=0x11040080*/
+    /*testing for  SDR_SCKSAMPLE: addr=0x11040080*/
     /*
-    field_name: reserved                 field_range: 31:1             field_access: ro  
-    field_name: spi_rxedge               field_range: 0:0              field_access: rw  
+    field_name: reserved                 field_range: 31:12            field_access: ro  
+    field_name: spi_sdr_scksample        field_range: 11:0             field_access: rw  
     */
     REG_CLK_DIS_CHECK(0x11040080);
 
@@ -1245,10 +1261,10 @@ uint32_t volatile delta_mcycle2;
     */
     REG_CLK_DIS_CHECK(0x11040004);
 
-    /*testing for  SCKSAMPLE: addr=0x11040008*/
+    /*testing for  DDR_SCKSAMPLE: addr=0x11040008*/
     /*
     field_name: reserved                 field_range: 31:12            field_access: ro  
-    field_name: spi_scksample            field_range: 11:0             field_access: rw  
+    field_name: spi_ddr_scksample        field_range: 11:0             field_access: rw  
     */
     REG_CLK_DIS_CHECK(0x11040008);
 
@@ -1319,8 +1335,10 @@ uint32_t volatile delta_mcycle2;
 
     /*testing for RO FIFO_NUM: addr=0x11040030*/
     /*
-    field_name: spi_rx_num               field_range: 31:16            field_access: ro  
-    field_name: spi_tx_num               field_range: 15:0             field_access: ro  
+    field_name: reserved                 field_range: 31:19            field_access: ro  
+    field_name: spi_rx_num               field_range: 18:16            field_access: ro  
+    field_name: reserved                 field_range: 15:3             field_access: ro  
+    field_name: spi_tx_num               field_range: 2:0              field_access: ro  
     */
     REG_CLK_DIS_CHECK(0x11040030);
 
@@ -1357,7 +1375,9 @@ uint32_t volatile delta_mcycle2;
 
     /*testing for  IE: addr=0x11040070*/
     /*
-    field_name: reserved                 field_range: 31:13            field_access: ro  
+    field_name: reserved                 field_range: 31:15            field_access: ro  
+    field_name: spi_cfg_err_en           field_range: 14:14            field_access: rw  
+    field_name: reserved                 field_range: 13:13            field_access: ro  
     field_name: spi_rx_done_en           field_range: 12:12            field_access: rw  
     field_name: spi_tx_done_en           field_range: 11:11            field_access: rw  
     field_name: reserved                 field_range: 10:8             field_access: ro  
@@ -1372,10 +1392,10 @@ uint32_t volatile delta_mcycle2;
     */
     REG_CLK_DIS_CHECK(0x11040070);
 
-    /*testing for  RXEDGE: addr=0x11040080*/
+    /*testing for  SDR_SCKSAMPLE: addr=0x11040080*/
     /*
-    field_name: reserved                 field_range: 31:1             field_access: ro  
-    field_name: spi_rxedge               field_range: 0:0              field_access: rw  
+    field_name: reserved                 field_range: 31:12            field_access: ro  
+    field_name: spi_sdr_scksample        field_range: 11:0             field_access: rw  
     */
     REG_CLK_DIS_CHECK(0x11040080);
 
@@ -1396,12 +1416,12 @@ uint32_t volatile delta_mcycle2;
     */
     REG_DefVal_CHECK(0x11040004,0x0);
 
-    /*testing for  SCKSAMPLE: addr=0x11040008*/
+    /*testing for  DDR_SCKSAMPLE: addr=0x11040008*/
     /*
     field_name: reserved                 field_range: 31:12            field_access: ro  
-    field_name: spi_scksample            field_range: 11:0             field_access: rw  
+    field_name: spi_ddr_scksample        field_range: 11:0             field_access: rw  
     */
-    REG_DefVal_CHECK(0x11040008,0x2);
+    REG_DefVal_CHECK(0x11040008,0x0);
 
     /*testing for  FORCE: addr=0x1104000c*/
     /*
@@ -1436,7 +1456,7 @@ uint32_t volatile delta_mcycle2;
     /*
     field_name: spi_version              field_range: 31:0             field_access: ro  
     */
-    REG_DefVal_CHECK(0x1104001c,0x10207);
+    REG_DefVal_CHECK(0x1104001c,0x20001);
 
     /*testing for EWR ADDR_WRAP: addr=0x11040020*/
     /*
@@ -1470,8 +1490,10 @@ uint32_t volatile delta_mcycle2;
 
     /*testing for RO FIFO_NUM: addr=0x11040030*/
     /*
-    field_name: spi_rx_num               field_range: 31:16            field_access: ro  
-    field_name: spi_tx_num               field_range: 15:0             field_access: ro  
+    field_name: reserved                 field_range: 31:19            field_access: ro  
+    field_name: spi_rx_num               field_range: 18:16            field_access: ro  
+    field_name: reserved                 field_range: 15:3             field_access: ro  
+    field_name: spi_tx_num               field_range: 2:0              field_access: ro  
     */
     REG_DefVal_CHECK(0x11040030,0x0);
 
@@ -1508,7 +1530,9 @@ uint32_t volatile delta_mcycle2;
 
     /*testing for  IE: addr=0x11040070*/
     /*
-    field_name: reserved                 field_range: 31:13            field_access: ro  
+    field_name: reserved                 field_range: 31:15            field_access: ro  
+    field_name: spi_cfg_err_en           field_range: 14:14            field_access: rw  
+    field_name: reserved                 field_range: 13:13            field_access: ro  
     field_name: spi_rx_done_en           field_range: 12:12            field_access: rw  
     field_name: spi_tx_done_en           field_range: 11:11            field_access: rw  
     field_name: reserved                 field_range: 10:8             field_access: ro  
@@ -1523,10 +1547,10 @@ uint32_t volatile delta_mcycle2;
     */
     REG_DefVal_CHECK(0x11040070,0x0);
 
-    /*testing for  RXEDGE: addr=0x11040080*/
+    /*testing for  SDR_SCKSAMPLE: addr=0x11040080*/
     /*
-    field_name: reserved                 field_range: 31:1             field_access: ro  
-    field_name: spi_rxedge               field_range: 0:0              field_access: rw  
+    field_name: reserved                 field_range: 31:12            field_access: ro  
+    field_name: spi_sdr_scksample        field_range: 11:0             field_access: rw  
     */
     REG_DefVal_CHECK(0x11040080,0x0);
 

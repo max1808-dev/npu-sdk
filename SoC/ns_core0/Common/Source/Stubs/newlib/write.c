@@ -13,6 +13,7 @@ int putchar(int dat)
         USART_SendData(SOC_DEBUG_USART, '\r');
     }
     USART_SendData(SOC_DEBUG_USART, dat);
+    return dat;
 }
 
 __WEAK ssize_t _write(int fd, const void* ptr, size_t len)

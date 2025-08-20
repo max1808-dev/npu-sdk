@@ -4,10 +4,10 @@
     \version 2022-7-4, V1.0.3
 */
 Function description:
-    This demo shows the function of transforming the input RGB565 data to RGB565 stored in external SRAM0 using channel A & B as DISP input, 
+    This demo shows the function of transforming the input RGB565 data to RGB565 output using channel A & B as DISP input, 
 then DISP output without pixel convertion.
 Test result:
-    if DCMI output data stored in SRAM is same as the golden data, then print pass, if not print fail.
+    if DCMI output data is same as the golden data, then print pass, if not print fail.
 IO Connection information:
     for ku060 FPGA board
     pad_dcmi0_dcmi_hs: 

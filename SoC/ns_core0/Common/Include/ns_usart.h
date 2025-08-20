@@ -44,9 +44,6 @@ typedef struct {
     uint32_t USART_RX_WM_Timeout;           /*!< Specifies the receive watermark timeout num */
     uint32_t USART_TX_Data_Size;            /*!< Specifies the dma tx data size */
     uint32_t USART_RX_Data_Size;            /*!< Specifies the dma rx data size */
-    uint32_t USART_DMA_EN;                  /*!< Tx/Rx channel dma mode enable */
-    uint32_t USART_RX_DMA_EN;               /*!< Rx channel dma mode enable, this bit is actived when SEPARATE_EN bit is enable */
-    uint32_t USART_SEPARATE_EN;             /*!< Enable this bit can make tx and rx worked in cpu or dma mode independently */
 } USART_InitTypeDef;
 
 /**
@@ -72,7 +69,7 @@ typedef struct {
  * \retval 1: This is a valid USART periphral.
  */
 
-#define USART_BUF_DEPTH 16
+#define USART_BUF_DEPTH 8
 
 #define IS_USART_ALL_PERIPH(PERIPH)                 ( ((PERIPH) == USART0)                                                        || ((PERIPH) == USART1)                                                       || ((PERIPH) == USART2)                                                       || ((PERIPH) == USART3)                                                       || ((PERIPH) == USART4)                                                       || ((PERIPH) == USART5)                                                       || ((PERIPH) == USART6)                                                       || ((PERIPH) == USART7)                                                       || ((PERIPH) == USART8)                                                       || ((PERIPH) == USART9))
 
@@ -146,43 +143,9 @@ typedef struct {
                                      ((regval) == USART_TXCTRL_CFG_STOP_BIT_2BIT                )  \
                                                  )
 
-#define USART_TXCTRL_CONTINUOUS                   BIT(3)                                      /*!< TX channel continuous mode bitfield: -1'b0:  disable:  Disabled uDMA reloads -1'b1: enable: Enabled uDMA reloads and starts a new transfer At the end of the buffer transfer, the uDMA reloads the address / buffer size and starts a new transfer. */
-#define USART_TXCTRL_CONTINUOUS_OFS               3U                                          /*!< USART TXCTRL: CONTINUOUS Bit Offset */
-#define USART_TXCTRL_CONTINUOUS_VAL(regval)           (BIT(3) & ((uint32_t)(regval) << 3))        /*!< USART TXCTRL: CONTINUOUS Bit Value */  
-#define USART_TXCTRL_CONTINUOUS_DISABLE                0x0UL                                              /*!< DISABLE */
-#define USART_TXCTRL_CONTINUOUS_ENABLE                 BIT(3)                                                   /*!< ENABLE */
-
-/**
-  * \brief Check the USART uart_txctrl continuous bit parameters.
-  * \param regval bit value to be checked.
-  * \retval 0 This is not a valid continuous bit.
-  * \retval 1 This is a valid continuous bit.
-  */
-#define IS_USART_UART_TXCTRL_CONTINUOUS(regval)             (\
-                                       ((regval) == USART_TXCTRL_CONTINUOUS_DISABLE             ) || \
-                                       ((regval) == USART_TXCTRL_CONTINUOUS_ENABLE              )  \
-                                                 )
-
-#define USART_TXCTRL_CLR                          BIT(4)                                      /*!< TX channel clear and stop transfer: -1'b0:  disable Disable -1'b1:  enable Enable stop and clear the on-going transfer */
-#define USART_TXCTRL_CLR_OFS                      4U                                          /*!< USART TXCTRL: CLR Bit Offset */
-#define USART_TXCTRL_CLR_VAL(regval)                  (BIT(4) & ((uint32_t)(regval) << 4))        /*!< USART TXCTRL: CLR Bit Value */  
-#define USART_TXCTRL_CLR_DISABLE                       0x0UL                                              /*!< DISABLE */
-#define USART_TXCTRL_CLR_ENABLE                        BIT(4)                                                   /*!< ENABLE */
-
-/**
-  * \brief Check the USART uart_txctrl clr bit parameters.
-  * \param regval bit value to be checked.
-  * \retval 0 This is not a valid clr bit.
-  * \retval 1 This is a valid clr bit.
-  */
-#define IS_USART_UART_TXCTRL_CLR(regval)                    (\
-                                              ((regval) == USART_TXCTRL_CLR_DISABLE             ) || \
-                                              ((regval) == USART_TXCTRL_CLR_ENABLE              )  \
-                                                 )
-
-#define USART_TXCTRL_TXCNT_MASK                   BITS(16,20)                                   /*!< USART TXCTRL: TXCNT Bit Mask */  
+#define USART_TXCTRL_TXCNT_MASK                   BITS(16,19)                                   /*!< USART TXCTRL: TXCNT Bit Mask */  
 #define USART_TXCTRL_TXCNT_OFS                    16U                                          /*!< USART TXCTRL: TXCNT Bit Offset */
-#define USART_TXCTRL_TXCNT(regval)                (BITS(16,20) & ((uint32_t)(regval) << 16))        /*!< USART TXCTRL: TXCNT Bit Value */  
+#define USART_TXCTRL_TXCNT(regval)                (BITS(16,19) & ((uint32_t)(regval) << 16))        /*!< USART TXCTRL: TXCNT Bit Value */  
  
  /* ===== USART RXCTRL Register definition ===== */
 #define USART_RXCTRL_RXEN                         BIT(0)                                      /*!< Receive enable -1'b0:  disable:  -1'b1:  enable:  */
@@ -202,29 +165,9 @@ typedef struct {
                                              ((regval) == USART_RXCTRL_RXEN_ENABLE              )  \
                                                  )
 
-#define USART_RXCTRL_CONTINUOUS                   BIT(1)                                      /*!< RX channel continuous mode bitfield: -1'b0:  disable: Disabled uDMA reloads -1'b1:  enable: Enabled uDMA reloads and starts a new transfer At the end of the buffer transfer, the uDMA reloads the address / buffer size and starts a new transfer. */
-#define USART_RXCTRL_CONTINUOUS_OFS               1U                                          /*!< USART RXCTRL: CONTINUOUS Bit Offset */
-#define USART_RXCTRL_CONTINUOUS_VAL(regval)           (BIT(1) & ((uint32_t)(regval) << 1))        /*!< USART RXCTRL: CONTINUOUS Bit Value */  
-#define USART_RXCTRL_CONTINUOUS_DISABLE                0x0UL                                              /*!< DISABLE */
-#define USART_RXCTRL_CONTINUOUS_ENABLE                 BIT(1)                                                   /*!< ENABLE */
-
-/**
-  * \brief Check the USART uart_rxctrl continuous bit parameters.
-  * \param regval bit value to be checked.
-  * \retval 0 This is not a valid continuous bit.
-  * \retval 1 This is a valid continuous bit.
-  */
-#define IS_USART_UART_RXCTRL_CONTINUOUS(regval)             (\
-                                       ((regval) == USART_RXCTRL_CONTINUOUS_DISABLE             ) || \
-                                       ((regval) == USART_RXCTRL_CONTINUOUS_ENABLE              )  \
-                                                 )
-
-#define USART_RXCTRL_CLR                          BIT(2)                                      /*!< RX channel clear and stop transfer: 0: Disable 1: Enable: stop and clear the on-going transfer */
-#define USART_RXCTRL_CLR_OFS                      2U                                          /*!< USART RXCTRL: CLR Bit Offset */
-#define USART_RXCTRL_CLR_VAL(regval)                  (BIT(2) & ((uint32_t)(regval) << 2))        /*!< USART RXCTRL: CLR Bit Value */  
-#define USART_RXCTRL_RXCNT_MASK                   BITS(16,20)                                   /*!< USART RXCTRL: RXCNT Bit Mask */  
+#define USART_RXCTRL_RXCNT_MASK                   BITS(16,19)                                   /*!< USART RXCTRL: RXCNT Bit Mask */  
 #define USART_RXCTRL_RXCNT_OFS                    16U                                          /*!< USART RXCTRL: RXCNT Bit Offset */
-#define USART_RXCTRL_RXCNT(regval)                (BITS(16,20) & ((uint32_t)(regval) << 16))        /*!< USART RXCTRL: RXCNT Bit Value */  
+#define USART_RXCTRL_RXCNT(regval)                (BITS(16,19) & ((uint32_t)(regval) << 16))        /*!< USART RXCTRL: RXCNT Bit Value */  
  
  /* ===== USART INT_EN Register definition ===== */
 #define USART_INT_EN_TXIE                         BIT(0)                                      /*!< Transmit watermark interrupt enable -1'b0:  disable:  -1'b1:  enable:  */
@@ -448,10 +391,10 @@ typedef struct {
 #define USART_STATUS_CTS_FALL_FLAG                BIT(7)                                      /*!< CTS fall flag:  0: No fall change(from 1 to 0) occurred on the CTS status line 1: A fall change(from 1 to 0) occurred on the CTS status line */
 #define USART_STATUS_CTS_FALL_FLAG_OFS            7U                                          /*!< USART STATUS: CTS_FALL_FLAG Bit Offset */
 #define USART_STATUS_CTS_FALL_FLAG_VAL(regval)        (BIT(7) & ((uint32_t)(regval) << 7))        /*!< USART STATUS: CTS_FALL_FLAG Bit Value */  
-#define USART_STATUS_RX_FRAME_ERR_FLAG            BIT(8)                                      /*!< If rx line is low level in stop_bit mode, there will be a rx_frame_error status and write 1 to clear this status. */
+#define USART_STATUS_RX_FRAME_ERR_FLAG            BIT(8)                                      /*!< If there is low level in the middle of rx stop_bit frame, there will be a rx_frame_error status and write 1 to clear this status. */
 #define USART_STATUS_RX_FRAME_ERR_FLAG_OFS        8U                                          /*!< USART STATUS: RX_FRAME_ERR_FLAG Bit Offset */
 #define USART_STATUS_RX_FRAME_ERR_FLAG_VAL(regval)    (BIT(8) & ((uint32_t)(regval) << 8))        /*!< USART STATUS: RX_FRAME_ERR_FLAG Bit Value */  
-#define USART_STATUS_STOP_BIT_ERR_FLAG            BIT(9)                                      /*!< If the stop bit length of rx-line is not equal as stop cnf bit of USART_TXCTRL[2:1] register, there will be stop bit error */
+#define USART_STATUS_STOP_BIT_ERR_FLAG            BIT(9)                                      /*!< If the stop bit length of rx-line is less than as stop cnf bit of USART_TXCTRL[2:1] register, there will be stop bit error */
 #define USART_STATUS_STOP_BIT_ERR_FLAG_OFS        9U                                          /*!< USART STATUS: STOP_BIT_ERR_FLAG Bit Offset */
 #define USART_STATUS_STOP_BIT_ERR_FLAG_VAL(regval)    (BIT(9) & ((uint32_t)(regval) << 9))        /*!< USART STATUS: STOP_BIT_ERR_FLAG Bit Value */  
 #define USART_STATUS_RX_IDLE_TOUT_STATUS          BIT(12)                                      /*!< The receive timeout interrupt is asserted when the receive fifo in not empty, and no more data is received during a RX_IDLE_TOUT_NUM. */
@@ -818,10 +761,10 @@ typedef struct {
 #define USART_RX_WM_WM_TOUT_NUM(regval)          (BITS(0,31) & ((uint32_t)(regval) << 0))        /*!< USART RX WM: WM_TOUT_NUM Bit Value */  
  
  /* ===== USART RX_FIFO_LEFT_ENTRY Register definition ===== */
-#define USART_RX_FIFO_LEFT_ENTRY_LEFT_ENTRY                   BITS(0,4)                
+#define USART_RX_FIFO_LEFT_ENTRY_LEFT_ENTRY                   BITS(0,3)                
  
  /* ===== USART TX_FIFO_LEFT_ENTRY Register definition ===== */
-#define USART_TX_FIFO_LEFT_ENTRY_LEFT_ENTRY                   BITS(0,4)                
+#define USART_TX_FIFO_LEFT_ENTRY_LEFT_ENTRY                   BITS(0,3)                
  
  /* ===== USART TX_DATASIZE Register definition ===== */
 #define USART_TX_DATASIZE_NUM_MASK                     BITS(0,1)                                   /*!< USART TX DATASIZE: NUM Bit Mask */  

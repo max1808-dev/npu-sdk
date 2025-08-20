@@ -1,3 +1,4 @@
++incdir+$PROJ_SRC_ROOT/soc_verif/dcmi/ctests
 
 $PROJ_SRC_ROOT/soc_verif/dcmi/ctests/Dcmi_rgb565_in_rgb565_out/dcmi_int.c
 $PROJ_SRC_ROOT/soc_verif/dcmi/ctests/Dcmi_rgb565_in_rgb565_out/array_data.h
@@ -18,10 +19,6 @@ $PROJ_SRC_ROOT/soc_verif/dcmi/ctests/Dcmi_rgb565_in_gray_histen_out/dcmi_int.c
 $PROJ_SRC_ROOT/soc_verif/dcmi/ctests/Dcmi_rgb565_in_gray_histen_out/array_data.h
 $PROJ_SRC_ROOT/soc_verif/dcmi/ctests/Dcmi_rgb565_in_gray_histen_out/dcmi_int.simargs
 $PROJ_SRC_ROOT/soc_verif/dcmi/ctests/Dcmi_rgb565_in_gray_histen_out/README.TXT
-
-$PROJ_SRC_ROOT/soc_verif/dcmi/ctests/Dcmi_bus_err_int/dcmi_int.c
-$PROJ_SRC_ROOT/soc_verif/dcmi/ctests/Dcmi_bus_err_int/dcmi_int.simargs
-$PROJ_SRC_ROOT/soc_verif/dcmi/ctests/Dcmi_bus_err_int/README.TXT
 
 $PROJ_SRC_ROOT/soc_verif/dcmi/ctests/Dcmi_line_int/dcmi_int.c
 $PROJ_SRC_ROOT/soc_verif/dcmi/ctests/Dcmi_line_int/dcmi_int.simargs
@@ -53,3 +50,21 @@ $PROJ_SRC_ROOT/soc_verif/dcmi/ctests/Dcmi_rgb565_ab/dcmi_int.c
 $PROJ_SRC_ROOT/soc_verif/dcmi/ctests/Dcmi_rgb565_ab/array_data.h
 $PROJ_SRC_ROOT/soc_verif/dcmi/ctests/Dcmi_rgb565_ab/dcmi_int.simargs
 $PROJ_SRC_ROOT/soc_verif/dcmi/ctests/Dcmi_rgb565_ab/README.TXT
+
+$PROJ_SRC_ROOT/soc_verif/dcmi/ctests/Dcmi_rgb565_ab_disp_one_layer/main.c
+$PROJ_SRC_ROOT/soc_verif/dcmi/ctests/Dcmi_rgb565_ab_disp_one_layer/disp.c
+$PROJ_SRC_ROOT/soc_verif/dcmi/ctests/Dcmi_rgb565_ab_disp_one_layer/disp.h
+$PROJ_SRC_ROOT/soc_verif/dcmi/ctests/Dcmi_rgb565_ab_disp_one_layer/array_data.h
+$PROJ_SRC_ROOT/soc_verif/dcmi/ctests/Dcmi_rgb565_ab_disp_one_layer/dcmi_int.simargs
+$PROJ_SRC_ROOT/soc_verif/dcmi/ctests/Dcmi_rgb565_ab_disp_one_layer/README.TXT
+
+$PROJ_SRC_ROOT/soc_verif/dcmi/ctests/Dcmi_ab_g2d_disp_one_layer/main.c
+$PROJ_SRC_ROOT/soc_verif/dcmi/ctests/Dcmi_ab_g2d_disp_one_layer/disp_ctest.c
+$PROJ_SRC_ROOT/soc_verif/dcmi/ctests/Dcmi_ab_g2d_disp_one_layer/disp_ctest.h
+$PROJ_SRC_ROOT/soc_verif/dcmi/ctests/Dcmi_ab_g2d_disp_one_layer/dcmi_ctest.c
+$PROJ_SRC_ROOT/soc_verif/dcmi/ctests/Dcmi_ab_g2d_disp_one_layer/dcmi_ctest.h
+$PROJ_SRC_ROOT/soc_verif/dcmi/ctests/Dcmi_ab_g2d_disp_one_layer/g2d_ctest.c
+$PROJ_SRC_ROOT/soc_verif/dcmi/ctests/Dcmi_ab_g2d_disp_one_layer/g2d_ctest.h
+$PROJ_SRC_ROOT/soc_verif/dcmi/ctests/Dcmi_ab_g2d_disp_one_layer/array_data.h
+$PROJ_SRC_ROOT/soc_verif/dcmi/ctests/Dcmi_ab_g2d_disp_one_layer/dcmi_int.simargs
+$PROJ_SRC_ROOT/soc_verif/dcmi/ctests/Dcmi_ab_g2d_disp_one_layer/README.TXT

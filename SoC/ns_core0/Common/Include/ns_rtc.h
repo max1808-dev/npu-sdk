@@ -258,7 +258,7 @@
 #define RTC_CALR_CLK_CYCLE_DELTA_MASK         BITS(15,30)                                   /*!< RTC CALR: CLK_CYCLE_DELTA Bit Mask */  
 #define RTC_CALR_CLK_CYCLE_DELTA_OFS          15U                                          /*!< RTC CALR: CLK_CYCLE_DELTA Bit Offset */
 #define RTC_CALR_CLK_CYCLE_DELTA(regval)      (BITS(15,30) & ((uint32_t)(regval) << 15))        /*!< RTC CALR: CLK_CYCLE_DELTA Bit Value */  
-#define RTC_CALR_SIGN_BIT                     BIT(31)                                      /*!< Insert or mask rtc_clk cycle. -1'b0:    enabled: insert one rtc_clk cycle in timing window. -1'b1:    disabled:     mask one rtc_clk cycle in timing window. */
+#define RTC_CALR_SIGN_BIT                     BIT(31)                                      /*!< Insert or mask rtc_clk cycle. -1'b0:    enabled: insert one rtc_clk cycle in timing window. -1'b1:    disabled: mask one rtc_clk cycle in timing window. */
 #define RTC_CALR_SIGN_BIT_OFS                 31U                                          /*!< RTC CALR: SIGN_BIT Bit Offset */
 #define RTC_CALR_SIGN_BIT_VAL(regval)             (BIT(31) & ((uint32_t)(regval) << 31))        /*!< RTC CALR: SIGN_BIT Bit Value */  
 #define RTC_CALR_SIGN_BIT_ENABLED                  0x0UL                                                /*!< ENABLED */

@@ -2,30 +2,37 @@ TARGET := dhrystone
 
 NUCLEI_SDK_ROOT = ../../../..
 
+TOOLCHAIN ?= nuclei_gnu
 # supported mode
 ## ground: ground rules for dhrystone
 ## best: best effort rules for dhrystone
 DHRY_MODE ?= ground
 
+# Adjust CPU_SERIES according to passed CORE
+ifneq ($(findstring 20,$(CORE)),)
+CPU_SERIES ?= 200
+else ifneq ($(findstring 30,$(CORE)),)
 CPU_SERIES ?= 300
-
-ifeq ($(DHRY_MODE),ground)
-BENCH_FLAGS ?= -O3 -flto -fno-inline -funroll-loops -Wno-implicit -mexplicit-relocs -fno-builtin-printf -fno-common -falign-functions=4 -falign-jumps=4 -falign-loops=4
-else ifeq ($(DHRY_MODE),best)
-BENCH_FLAGS ?= -Ofast -flto -fwhole-program -finline -funroll-loops -Wno-implicit -mexplicit-relocs -fno-builtin-printf -fno-common -falign-functions=4 -falign-jumps=4 -falign-loops=4 -finline-functions
-else ifeq ($(DHRY_MODE),inline)
-BENCH_FLAGS ?= -O3 -flto -finline -funroll-loops -Wno-implicit -mexplicit-relocs -fno-builtin-printf -fno-common -falign-functions=4 -falign-jumps=4 -falign-loops=4 -finline-functions
+else ifneq ($(findstring 60,$(CORE)),)
+CPU_SERIES ?= 600
+else ifneq ($(findstring 90,$(CORE)),)
+CPU_SERIES ?= 900
+else ifneq ($(findstring 1000,$(CORE)),)
+CPU_SERIES ?= 1000
+else
+CPU_SERIES ?= 300
 endif
 
+-include toolchain_$(TOOLCHAIN).mk
+
 COMMON_FLAGS := $(BENCH_FLAGS)
+
+SRCDIRS = .
 
 C_SRCDIRS = .
 
 INCDIRS = .
 
 STDCLIB ?= newlib_small
-
-# Clean generated *.i and *.s
-CLEAN_OBJS += *.i *.s
 
 include $(NUCLEI_SDK_ROOT)/Build/Makefile.base

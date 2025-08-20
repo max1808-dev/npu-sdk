@@ -6,4 +6,7 @@ SRCDIRS = .
 
 INCDIRS = .
 
+COMPONENTS := SDMMC
+COMMON_FLAGS := -Os
+
 include $(NUCLEI_SDK_ROOT)/Build/Makefile.base

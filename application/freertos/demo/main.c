@@ -81,7 +81,7 @@
 
 /* The period of the example software timer, specified in milliseconds, and
 converted to ticks using the pdMS_TO_TICKS() macro. */
-#define mainSOFTWARE_TIMER_PERIOD_MS    pdMS_TO_TICKS(1000)
+#define mainSOFTWARE_TIMER_PERIOD_MS    pdMS_TO_TICKS(500)
 #define TASKDLYMS                       pdMS_TO_TICKS(100)
 #define mainQUEUE_LENGTH                (1)
 
@@ -169,6 +169,12 @@ static void vExampleTimerCallback(TimerHandle_t xTimer)
     execute periodically. */
     static int cnt = 0;
     printf("timers Callback %d\r\n", cnt++);
+#ifdef CFG_SIMULATION
+    if (cnt > 2) {
+        // directly exit if in nuclei internally simulation
+        SIMULATION_EXIT(0);
+    }
+#endif
 }
 
 void vApplicationTickHook(void)

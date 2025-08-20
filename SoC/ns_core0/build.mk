@@ -34,7 +34,17 @@ override CORE := core0_n300fd
 # SMP must be a number, and above 1
 # it will define c macro SMP_CPU_CNT to be SMP value
 # and define a ld symbol __SMP_CPU_CNT to be used by linker script
-# SMP ?= 
+SMP ?= 
+BOOT_HARTID ?= 0
+# HARTID_OFS is used to set hartid offset to the cpu hartid to get current hart index
+# for example, cpu hartid maybe 1, but hart index is 0, so the offset is 1
+# This is not neccessary for most cases, only useful in cases such as a multiple cpu
+# system, cpu0 has 1 hart, hartid is 0, cpu1 has 1 hart, hartid is 1, but cpu1
+# hart index is 0, so in this case set this value to 1
+HARTID_OFS ?=
+# JTAGSN must be a jtag serial number
+# If not specified, it will not bind serial number
+JTAGSN ?=
 
 # Per-Core HEAP and STACK Size Settings
 HEAPSZ ?= 2K
@@ -50,16 +60,13 @@ LINKER_SCRIPT ?= $(NUCLEI_SDK_SOC_BOARD)/Source/GCC/gcc_ns_core0_$(DOWNLOAD).ld
 ifeq ($(wildcard $(OPENOCD_CFG)),)
 $(error The openocd configuration file $(OPENOCD_CFG) for $(SOC) doesn't exist, please check!)
 endif
+# Allow non-existance of LINKER_SCRIPT, it might be generated
 ifeq ($(wildcard $(LINKER_SCRIPT)),)
-$(error The link script file $(LINKER_SCRIPT) for $(SOC) doesn't exist, please check!)
+$(warning The link script file $(LINKER_SCRIPT) for $(SOC) doesn't exist, please check!)
 endif
-# Add extra cflags for SoC related
-ifeq ($(DOWNLOAD), sram)
-COMMON_FLAGS += -DVECTOR_TABLE_REMAPPED
-endif
-# Add extra cflags for SoC related
-ifeq ($(DOWNLOAD), flash)
-COMMON_FLAGS += -DVECTOR_TABLE_REMAPPED
+
+ifeq ($(SIMULATION),1)
+COMMON_FLAGS += -gdwarf-4 -gstrict-dwarf
 endif
 
 ifneq ($(SMP),)
@@ -72,9 +79,10 @@ endif
 # Set RISCV_ARCH and RISCV_ABI
 CORE_UPPER = $(call uc, $(CORE))
 
-CORE0_N300FD_CORE_ARCH_ABI = rv32imafdc ilp32d
+CORE0_N300FD_CORE_ARCH_ABI = rv32imafdc ilp32d nuclei-300-series
 
 CORE_ARCH_ABI := $($(CORE_UPPER)_CORE_ARCH_ABI)
+ARCH_EXT ?= 
 # Handle Nuclei RISC-V ARCH/ABI/CMODEL/TUNE
 ## ARCH_EXT could be combination of in order of bkpv, legal combination is list as below:
 ## bp: Bitmanip and Packed SIMD Extension present
@@ -84,25 +92,41 @@ RISCV_ARCH ?= $(word 1, $(CORE_ARCH_ABI))$(ARCH_EXT)
 RISCV_ABI ?= $(word 2, $(CORE_ARCH_ABI))
 RISCV_TUNE ?= $(word 3, $(CORE_ARCH_ABI))
 
+COMMON_FLAGS += -mtune=nuclei-300-series
+# Handle QEMU Emulation
+ifneq ($(findstring u,$(CORE)),)
+QEMU_MACHINE := nuclei_u,download=$(DOWNLOAD)
+else
+QEMU_MACHINE := nuclei_n,download=$(DOWNLOAD)
+endif
+QEMU_CPU := nuclei-$(CORE),ext=$(ARCH_EXT)
+
 ##### Put your Source code Management configurations below #####
 
 INCDIRS += $(NUCLEI_SDK_SOC_COMMON)/Include
 
 C_SRCDIRS += $(NUCLEI_SDK_SOC_COMMON)/Source $(NUCLEI_SDK_SOC_COMMON)/Source/Drivers
 
-ifneq ($(findstring libncrt,$(STDCLIB)),)
-C_SRCDIRS += $(NUCLEI_SDK_SOC_COMMON)/Source/Stubs/libncrt
-else ifneq ($(findstring newlib,$(STDCLIB)),)
+# If semihosting is enabled, no stub function is needed
+ifeq ($(SEMIHOST),)
+ifneq ($(findstring newlib,$(STDCLIB)),)
 C_SRCDIRS += $(NUCLEI_SDK_SOC_COMMON)/Source/Stubs/newlib
 else
 # no stubs will be used
 endif
+endif
+
+ifneq ($(findstring libncrt,$(STDCLIB)),)
+# semihosting currently not ported to support libncrt
+C_SRCDIRS += $(NUCLEI_SDK_SOC_COMMON)/Source/Stubs/libncrt
+endif
 
 ASM_SRCS += $(NUCLEI_SDK_SOC_COMMON)/Source/GCC/startup_ns_core0.S \
-	        $(NUCLEI_SDK_SOC_COMMON)/Source/GCC/intexc_ns_core0.S
+	        $(NUCLEI_SDK_SOC_COMMON)/Source/GCC/intexc_ns_core0.S \
+			$(NUCLEI_SDK_SOC_COMMON)/Source/GCC/intexc_ns_core0_s.S
 
 # Add extra board related source files and header files
-VALID_NUCLEI_SDK_SOC_BOARD=$(wildcard $(NUCLEI_SDK_SOC_BOARD))
+VALID_NUCLEI_SDK_SOC_BOARD := $(wildcard $(NUCLEI_SDK_SOC_BOARD))
 ifneq ($(VALID_NUCLEI_SDK_SOC_BOARD),)
 INCDIRS   += $(VALID_NUCLEI_SDK_SOC_BOARD)/Include
 C_SRCDIRS += $(VALID_NUCLEI_SDK_SOC_BOARD)/Source

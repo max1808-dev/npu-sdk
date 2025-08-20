@@ -1,0 +1,75 @@
+diff --git a/SoC/ns_core0/Common/Source/Drivers/ns_nacc.c b/SoC/ns_core0/Common/Source/Drivers/ns_nacc.c
+index c294126..d07514f 100644
+--- a/SoC/ns_core0/Common/Source/Drivers/ns_nacc.c
++++ b/SoC/ns_core0/Common/Source/Drivers/ns_nacc.c
+@@ -284,7 +284,7 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
+       /* conv */
+       case NACC_CONVOLUTION:
+         in_ch_batch_size = (in_fm_ch + 63) / 64;  
+-        for (out_fm_split_bit = 64; out_fm_split_bit > 0; out_fm_split_bit -= 16) {
++        for (out_fm_split_bit = 64; out_fm_split_bit > 0; out_fm_split_bit--) {
+             if (in_fm_width <= out_fm_split_bit) {
+               out_fm_split_size = 0;
+               out_fm_split_width = out_fm_width;
+@@ -307,11 +307,11 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
+               in_fm_split_left_width = (out_fm_split_left_width - 1) * k_stride_x + k_size_x - padding_x;
+             }
+ 
+-            k_one_batch_size_max =  (820 - k_size_y * in_fm_split_width - out_fm_split_width) / (k_size_x * k_size_y * in_ch_batch_size + out_fm_split_width/16);
++            k_one_batch_size_max =  (630 - k_size_y * in_fm_split_width - out_fm_split_width) / (k_size_x * k_size_y * in_ch_batch_size + out_fm_split_width/16);
+             k_one_batch_size = NACC_MAX_DIVISORS(out_fm_ch, k_one_batch_size_max);
+             temp_res_batch_size = (k_one_batch_size + 15) / 16;
+             k_batch_size = out_fm_ch / k_one_batch_size;
+-            if ((k_one_batch_size_max < 820) && (out_fm_width % out_fm_split_bit > padding_x))
++            if ((k_one_batch_size_max < 630) && (out_fm_width % out_fm_split_bit > padding_x))
+               break;
+         }
+       //  printf("out_fm_split_bit = %d k_one_batch_size_max = %d\r\n", out_fm_split_bit, k_one_batch_size_max);
+@@ -432,6 +432,7 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
+ 
+         in_fm_start_split_w_offset =  in_fm_ch * (in_fm_split_width - (k_size_x - k_stride_x) - padding_x);
+         in_fm_mid_split_w_offset = in_fm_ch * (in_fm_split_width - (k_size_x - k_stride_x));
++        // in_fm_split_left_len = in_fm_ch * in_fm_split_left_width;
+         if (in_fm_ch <= 64) {
+           in_fm_split_left_len = in_fm_ch * in_fm_split_left_width;
+         } else {
+@@ -451,7 +452,7 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
+           printf("Constraint: dw_ch_mult must be <=3!!\r\n");
+         }
+ 
+-        for (out_fm_split_bit = 64; out_fm_split_bit > 0; out_fm_split_bit -= 16) {
++        for (out_fm_split_bit = 64; out_fm_split_bit > 0; out_fm_split_bit--) {
+            if (in_fm_width <= out_fm_split_bit) {
+              out_fm_split_size = 0;
+              out_fm_split_width = out_fm_width;
+@@ -473,7 +474,7 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
+              in_fm_split_width = (out_fm_split_width - 1) * k_stride_x + k_size_x;
+              in_fm_split_left_width = (out_fm_split_left_width - 1) * k_stride_x + k_size_x - padding_x;
+ 		       }
+-           if ((k_size_y * in_fm_split_width + k_size_x * k_size_y * k_one_batch_size * in_ch_batch_size + out_fm_split_width *  k_one_batch_size < 820) && (out_fm_width % out_fm_split_bit > padding_x))
++           if ((k_size_y * in_fm_split_width + k_size_x * k_size_y * k_one_batch_size * in_ch_batch_size + out_fm_split_width *  k_one_batch_size < 630) && (out_fm_width % out_fm_split_bit > padding_x))
+               break;
+         }
+ 
+@@ -596,8 +597,8 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
+         /* NACC memory base configuration */
+         ifm_mem_base = 0;
+         k_mem_base = out_fm_width;
+-        k_one_batch_size_max = (820 - k_mem_base)/((matrix_b_ysize+15)/16);
+-        if (k_one_batch_size_max > 820) {
++        k_one_batch_size_max = (630 - k_mem_base)/((matrix_b_ysize+15)/16);
++        if (k_one_batch_size_max > 630) {
+           printf("Constraint: memory overflow!!\r\n");
+         }
+ 
+@@ -805,8 +806,8 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
+   
+         k_trans_len = in_fm_width*in_fm_ch;
+         fm_trans_len = in_fm_width*in_fm_ch;
+-        k_one_batch_size_max = ((820 - out_fm_width*4)/(in_fm_width*((in_fm_ch+63)/64))-1);           
+-        if (k_one_batch_size_max > 820) {
++        k_one_batch_size_max = ((630 - out_fm_width*4)/(in_fm_width*((in_fm_ch+63)/64))-1);           
++        if (k_one_batch_size_max > 630) {
+           printf("Constraint: memory overflow!!\r\n");
+         }
+ 

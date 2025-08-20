@@ -28,12 +28,14 @@ uint8_t src_buffer_8[G2D_BUFFER] = {0x12,0x23,0x56,0x78,0x89,0x91,0x12,0x34,0x45
                                     0x21,0x32,0x65,0x87,0x98,0xa0,0x21,0x43,0x54,0x65,0x7c,0x8d,0x9e,0xa0,0x43,0x54,};
 
 uint8_t dst_buffer_8[G2D_ARGB8888_OUT_BUFFER] = {0};
-uint8_t dst_calc_buffer_8[G2D_ARGB8888_OUT_BUFFER] =  {0}; 
-uint8_t state0 = 1;
+uint8_t dst_calc_buffer_8[G2D_ARGB8888_OUT_BUFFER] =  {0};
 
-G2D_HandleTypeDef hg2d;
-G2D_CLUTCfgTypeDef g2dClut;
-G2D_LayerCfgTypeDef g2dLayerCfg;
+static void memory_init(void)
+{
+    for (int i = 0; i<G2D_ARGB8888_OUT_BUFFER; i++) {
+        REG8(CAL_ADDR(G2D_IN_BUF_ACC_ADDR_BASE + i)) = src_buffer_8[i];
+    }
+}
 
 void pixel_extend(uint32_t source_mode, uint32_t width, uint32_t height, uint32_t alpha_mode, uint32_t g2d_ground)
 {
@@ -47,13 +49,11 @@ void pixel_extend(uint32_t source_mode, uint32_t width, uint32_t height, uint32_
     output_byte_num = width * height * 4;
 
     if (g2d_ground == G2D_FORE) {
-        printf("Foreground pixel extend!\r\n");
         pre_alpha = FORE_PRE_ALPHA;
         pre_red = FORE_PRE_RED;
         pre_green = FORE_PRE_GREEN;
         pre_blue = FORE_PRE_BLUE;
     } else if(g2d_ground == G2D_BACK) {
-        printf("Background pixel extend!\r\n");
         pre_alpha = BACK_PRE_ALPHA;
         pre_red = BACK_PRE_RED;
         pre_green = BACK_PRE_GREEN;
@@ -64,7 +64,6 @@ void pixel_extend(uint32_t source_mode, uint32_t width, uint32_t height, uint32_
     }
 
     if ((source_mode == G2D_FPCTL_FPF_ARGB8888) || (source_mode == G2D_BPCTL_BPF_ARGB8888)) {
-        printf("source_mode : G2D_ARGB8888\r\n");
         for (uint32_t i = 0;i < output_byte_num;i += 4) {
             dst_calc_buffer_8[i] = src_buffer_8[i];
             dst_calc_buffer_8[i + 1] = src_buffer_8[i + 1];
@@ -81,7 +80,6 @@ void pixel_extend(uint32_t source_mode, uint32_t width, uint32_t height, uint32_
             }
         }
     } else if ((source_mode == G2D_FPCTL_FPF_RGB888) || (source_mode == G2D_BPCTL_BPF_RGB888)) {
-        printf("source_mode : G2D_RGB888\r\n");
         for (uint32_t i = 0;i < output_byte_num;i += 4) {
             gap_byte_num = (uint32_t)i / 4;
             dst_calc_buffer_8[i] = src_buffer_8[i - gap_byte_num];
@@ -96,7 +94,6 @@ void pixel_extend(uint32_t source_mode, uint32_t width, uint32_t height, uint32_
             }
         }
     } else if ((source_mode == G2D_FPCTL_FPF_RGB565) || (source_mode == G2D_BPCTL_BPF_RGB565)) {
-        printf("source_mode : G2D_RGB565\r\n");
         for (uint32_t i = 0;i < output_byte_num;i += 4) {
             dst_calc_buffer_8[i] = RGB565_GET_B_BYTE(src_buffer_8[i / 2]);
             dst_calc_buffer_8[i + 1] = RGB565_GET_G_BYTE(src_buffer_8[i / 2],src_buffer_8[i / 2 + 1]);
@@ -110,7 +107,6 @@ void pixel_extend(uint32_t source_mode, uint32_t width, uint32_t height, uint32_
             }
         }
     } else if ((source_mode == G2D_FPCTL_FPF_ARGB1555) || (source_mode == G2D_BPCTL_BPF_ARGB1555)) {
-        printf("source_mode : G2D_ARGB1555\r\n");
         for (uint32_t i = 0;i < output_byte_num;i += 4) {
             dst_calc_buffer_8[i] = ARGB1555_GET_B_BYTE(src_buffer_8[i / 2]);
             dst_calc_buffer_8[i + 1] = ARGB1555_GET_G_BYTE(src_buffer_8[i / 2],src_buffer_8[i / 2 + 1]);
@@ -124,7 +120,6 @@ void pixel_extend(uint32_t source_mode, uint32_t width, uint32_t height, uint32_
             }
         }
     } else if ((source_mode == G2D_FPCTL_FPF_ARGB4444) || (source_mode == G2D_BPCTL_BPF_ARGB4444)) {
-        printf("source_mode : G2D_ARGB4444\r\n");
         for (uint32_t i = 0;i < output_byte_num;i += 4) {
             dst_calc_buffer_8[i] = ARGB4444_GET_B_BYTE(src_buffer_8[i / 2]);
             dst_calc_buffer_8[i + 1] = ARGB4444_GET_G_BYTE(src_buffer_8[i / 2]);
@@ -138,7 +133,6 @@ void pixel_extend(uint32_t source_mode, uint32_t width, uint32_t height, uint32_
             }
         }
     } else if ((source_mode == G2D_FPCTL_FPF_L8) || (source_mode == G2D_BPCTL_BPF_L8)) {                        
-        printf("source_mode : G2D_L8\r\n");
         for (uint32_t i = 0;i < output_byte_num;i += 4) {
             dst_calc_buffer_8[i] = lut_buffer_8[src_buffer_8[i / 4] * 4];
             dst_calc_buffer_8[i + 1] = lut_buffer_8[src_buffer_8[i / 4] * 4 + 1];
@@ -152,7 +146,6 @@ void pixel_extend(uint32_t source_mode, uint32_t width, uint32_t height, uint32_
             }
         }
     } else if ((source_mode == G2D_FPCTL_FPF_AL44) || (source_mode == G2D_BPCTL_BPF_AL44)) {                    
-        printf("source_mode : G2D_AL44\r\n");
         for (uint32_t i = 0;i < output_byte_num;i += 4) {
             dst_calc_buffer_8[i] = lut_buffer_8[AL44_GET_L_BYTE(src_buffer_8[i / 4]) * 4];
             dst_calc_buffer_8[i + 1] = lut_buffer_8[AL44_GET_L_BYTE(src_buffer_8[i / 4]) * 4 + 1];
@@ -166,7 +159,6 @@ void pixel_extend(uint32_t source_mode, uint32_t width, uint32_t height, uint32_
             }
         }
     } else if ((source_mode == G2D_FPCTL_FPF_AL88) || (source_mode == G2D_BPCTL_BPF_AL88)) {                    
-        printf("source_mode : G2D_AL88\r\n");
         for (uint32_t i = 0;i < output_byte_num;i += 4) {
             dst_calc_buffer_8[i] = lut_buffer_8[src_buffer_8[i / 2] * 4];
             dst_calc_buffer_8[i + 1] = lut_buffer_8[src_buffer_8[i / 2] * 4 + 1];
@@ -180,7 +172,6 @@ void pixel_extend(uint32_t source_mode, uint32_t width, uint32_t height, uint32_
             }
         }
     } else if ((source_mode == G2D_FPCTL_FPF_L4) || (source_mode == G2D_BPCTL_BPF_L4)) {                        
-        printf("source_mode : G2D_L4\r\n");
         for (uint32_t i = 0;i < output_byte_num;i += 4) {
             if (i % 8 == 0) {
                 dst_calc_buffer_8[i] = lut_buffer_8[L4_GET_L_BYTE(src_buffer_8[i / 8]) * 4];                   
@@ -208,7 +199,6 @@ void pixel_extend(uint32_t source_mode, uint32_t width, uint32_t height, uint32_
             }
         }
     } else if((source_mode == G2D_FPCTL_FPF_A8) || (source_mode == G2D_BPCTL_BPF_A8)) {
-        printf("source_mode : G2D_A8\r\n");
         for (uint32_t i = 0;i < output_byte_num;i += 4) {
             dst_calc_buffer_8[i] = pre_blue;
             dst_calc_buffer_8[i + 1] = pre_green;
@@ -222,7 +212,6 @@ void pixel_extend(uint32_t source_mode, uint32_t width, uint32_t height, uint32_
             }
         }
     } else if ((source_mode == G2D_FPCTL_FPF_A4) || (source_mode == G2D_BPCTL_BPF_A4)) {
-        printf("source_mode : G2D_FP_A4\r\n");
         for (uint32_t i = 0;i < output_byte_num;i += 4) {
             if (i % 8 == 0) {
                 dst_calc_buffer_8[i] = pre_blue;
@@ -277,13 +266,11 @@ void pixel_compress(uint32_t destination_mode, uint32_t width, uint32_t height)
     }
 
     if (destination_mode == G2D_DPCTL_DPF_RGB888) {
-       printf("destination_mode : G2D_DP_RGB888\r\n");
        output_byte_num =  width * height * 3;
        for (uint32_t i = 0;i < output_byte_num;i++) {
            dst_calc_buffer_8[i] = tmp_RGBBuffer[i];
        }
     } else if (destination_mode == G2D_DPCTL_DPF_RGB565) {
-        printf("destination_mode : G2D_DP_RGB565\r\n");
         output_byte_num =  width * height * 2;
         for (uint32_t i = 0;i < output_byte_num;i += 2) {
            gap_byte_num = i / 2;
@@ -291,7 +278,6 @@ void pixel_compress(uint32_t destination_mode, uint32_t width, uint32_t height)
            dst_calc_buffer_8[i + 1] = RGB565_DROP_H_BYTE(tmp_RGBBuffer[i + gap_byte_num + 1], tmp_RGBBuffer[i + gap_byte_num + 2]);
         }
     } else if (destination_mode == G2D_DPCTL_DPF_ARGB1555) {
-        printf("destination_mode : G2D_DP_ARGB1555\r\n");
         output_byte_num =  width * height * 2;
         for (uint32_t i = 0;i < output_byte_num;i += 2) {
            gap_byte_num = i / 2;
@@ -299,7 +285,6 @@ void pixel_compress(uint32_t destination_mode, uint32_t width, uint32_t height)
            dst_calc_buffer_8[i + 1] = ARGB1555_DROP_H_BYTE(tmp_RGBBuffer[i + gap_byte_num + 1], tmp_RGBBuffer[i + gap_byte_num + 2], tmp_AlphaBuffer[i / 2]);
         }
     } else if (destination_mode == G2D_DPCTL_DPF_ARGB4444) {
-        printf("destination_mode : G2D_DP_ARGB4444\r\n");
         output_byte_num =  width * height * 2;
         for (uint32_t i = 0;i < output_byte_num;i += 2) {
            gap_byte_num = i / 2;
@@ -311,28 +296,24 @@ void pixel_compress(uint32_t destination_mode, uint32_t width, uint32_t height)
 
 void g2d_init(void)
 {
+    G2D_HandleTypeDef hg2d = {0};
+    
+    G2D_LayerCfgTypeDef g2dLayerCfg = {0};
+    
     uint32_t fore_src_mode = FORE_SRC_FORM;
     uint32_t fore_alpha_mode = FORE_ALPHA_MODE;
     uint32_t des_color_mode = DES_COLOR_FORM;
     uint32_t width = G2D_WIDTH;
     uint32_t height = G2D_HEIGHT;
     uint32_t i = 0;
+    uint8_t state0 = 1;
 
-    #ifdef MISC_HAS_G2D0_HAS_CLK
-    g2d0_clk_en(ENABLE);
-    #endif
+    memory_init();
 
-    #ifdef MISC_HAS_G2D0_RST
-    g2d0_set_rst(DISABLE);
-    g2d0_set_rst(ENABLE);
-    #endif
-
-    printf("dst buffer calculate start!\r\n");
     pixel_extend(fore_src_mode, width, height, fore_alpha_mode, G2D_FORE);
     if(des_color_mode != G2D_DPCTL_DPF_ARGB8888) {
         pixel_compress(des_color_mode, width, height);
     }
-    printf("G2D M2M PFC reg Start!\r\n");
 
     hg2d.Instance = G2D0;
     /* Memory-to memory mode of pixel format conversion */
@@ -343,21 +324,9 @@ void g2d_init(void)
     hg2d.Init.OutputOffset = 0;
 
     while(__HAL_G2D_GET_IT_SOURCE(&hg2d, G2D_CTL_TEN_ENABLE) || (hg2d.Instance->FPCTL & G2D_FPCTL_FLLEN) || (hg2d.Instance->BPCTL & G2D_BPCTL_BLLEN)) {}
-    printf("LUT loading start!\r\n");
-    __HAL_G2D_ENABLE_IT(&hg2d, G2D_CTL_TAEIE_ENABLE);
-    __HAL_G2D_ENABLE_IT(&hg2d, G2D_CTL_WCFIE_ENABLE);
-    __HAL_G2D_ENABLE_IT(&hg2d, G2D_CTL_LACIE_ENABLE);
-    __HAL_G2D_ENABLE_IT(&hg2d, G2D_CTL_LLFIE_ENABLE);
-
-    g2dClut.pCLUT = ADDR32P(lut_buffer_8);
-    /* define the color format of the CLUT */
-    g2dClut.CLUTColorMode = G2D_FPCTL_FLPF_ARGB8888;
-    /* define the size of the CLUT used for the foreground */
-    g2dClut.Size = G2D_FPCTL_FCNP(255);
-    G2D_CLUTLoad(&hg2d, g2dClut, G2D_FORE);
-
-    while(__HAL_G2D_GET_IT_SOURCE(&hg2d, G2D_CTL_TEN_ENABLE) || (hg2d.Instance->FPCTL & G2D_FPCTL_FLLEN) || (hg2d.Instance->BPCTL & G2D_BPCTL_BLLEN)) {}
+#ifndef CFG_SIMULATION
     printf("G2D transfer start!\r\n");
+#endif
     __HAL_G2D_CLEAR_FLAG(&hg2d, G2D_INTC_LLFIFC);
 
     G2D_Init(&hg2d);
@@ -374,10 +343,9 @@ void g2d_init(void)
     G2D_ConfigLayer(&hg2d, G2D_FORE);
     G2D_SetLineMark(&hg2d, 3);
     __HAL_G2D_ENABLE_IT(&hg2d, G2D_CTL_FTFIE_ENABLE);
-    G2D_Start(&hg2d, ADDR32(src_buffer_8), ADDR32(dst_buffer_8), G2D_WIDTH, G2D_HEIGHT);
+    G2D_Start(&hg2d, (uint32_t)(CAL_ADDR(G2D_IN_BUF_ACC_ADDR_BASE)), (uint32_t)(CAL_ADDR(G2D_OUT_BUF_ACC_ADDR_BASE)), G2D_WIDTH, G2D_HEIGHT);
 
     while(__HAL_G2D_GET_FLAG(&hg2d, G2D_INTF_FTFIF) == RESET) {}
-    printf("G2D Transfer Complete!\r\n");
 
     __HAL_G2D_CLEAR_FLAG(&hg2d,G2D_INTC_TLMIFC);
     __HAL_G2D_CLEAR_FLAG(&hg2d,G2D_INTC_FTFIFC);
@@ -386,9 +354,7 @@ void g2d_init(void)
     __HAL_G2D_CLEAR_FLAG(&hg2d,G2D_INTC_FTFIFC);
 
     for (i = 0;i < DES_BUFFER;i++) {
-        if(dst_calc_buffer_8[i] != dst_buffer_8[i]) {
-            printf("index :%d data is not same,dst_buffer:%x dst_calc_buffer_8 :%x\r\n", i, dst_buffer_8[i], dst_calc_buffer_8[i]);
-            printf("\r\n G2D_M2M_PFC  test fail\r\n");
+        if(dst_calc_buffer_8[i] != ((uint8_t*)(CAL_ADDR(G2D_OUT_BUF_ACC_ADDR_BASE)))[i]) {
             state0 = 0;
             break;
         }
@@ -397,7 +363,5 @@ void g2d_init(void)
     if (state0 == 0) {
         simulation_fail();
         while(1);
-    } else {
-        ;
-    }  
+    } 
 }

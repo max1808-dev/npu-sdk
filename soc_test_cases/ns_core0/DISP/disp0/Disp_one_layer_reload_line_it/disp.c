@@ -1,7 +1,11 @@
 #include "disp.h"
 
-DISP_HandleTypeDef  DISP_Handler;
-DISP_LayerCfgTypeDef pLayerCfg;
+#define DISP_LAY0_BUF_ACC_ADDR_BASE           (0x8000000 + 1048576 - 0x200)
+#define DISP_LAY1_BUF_ACC_ADDR_BASE           (0x8000000 + 1048576 - 0x100)
+
+DISP_HandleTypeDef  DISP_Handler = {0};
+DISP_LayerCfgTypeDef pLayerCfg = {0};
+_disp_dev lcddisp = {0};
 
 uint8_t framebufferaddr[DISP_ARGB8888_BUFFER] = {0x12,0x5a,0xa5,0xaa,0x55,0xa5,0x12,0x56,0x34,0x78,0x12,0x78,0x12,0x78,0x34,0x78,
                                                  0x13,0x5b,0xa6,0xaa,0x56,0xa6,0x13,0x56,0x35,0x79,0x13,0x78,0x13,0x79,0x35,0x78,
@@ -15,10 +19,18 @@ uint8_t framebufferaddr1[DISP_ARGB8888_BUFFER] = {0x01,0x01,0x01,0x01,0x01,0x01,
                                                   0x01,0x01,0x01,0x01,0x01,0x01,0x01,0x01,0x01,0x01,0x01,0x01,0x01,0x01,0x01,0x01,
                                                   0x01,0x01,0x01,0x01,0x01,0x01,0x01,0x01,0x01,0x01,0x01,0x01,0x01,0x01,0x01,0x01,};
 
-_disp_dev lcddisp;
+static void memory_init(void)
+{
+    for (int i = 0; i<DISP_ARGB8888_BUFFER; i++) {
+        REG8(CAL_ADDR(DISP_LAY0_BUF_ACC_ADDR_BASE + i)) = framebufferaddr[i];
+        REG8(CAL_ADDR(DISP_LAY1_BUF_ACC_ADDR_BASE + i)) = framebufferaddr1[i];
+    }
+}
 
 void LCD_Init(uint32_t layernum)
 {
+    memory_init();
+    
     lcddisp.pwidth = WIDTH;
     lcddisp.pheight = HEIGHT;
     lcddisp.hsw = HSW;
@@ -57,7 +69,7 @@ void LCD_Init(uint32_t layernum)
     pLayerCfg.AlphaConfig = CONFIG_ALPHA;
     pLayerCfg.BlendingFactor1 = 4 << 8;
     pLayerCfg.BlendingFactor2 = 5;
-    pLayerCfg.FBStartAddress = ADDR32(framebufferaddr);
+    pLayerCfg.FBStartAddress = (uint32_t)(CAL_ADDR(DISP_LAY0_BUF_ACC_ADDR_BASE));
     pLayerCfg.ImageWidth = lcddisp.pwidth;
     pLayerCfg.ImageHeight = lcddisp.pheight;
     pLayerCfg.Backcolor.Red = 0x3f;
@@ -70,7 +82,7 @@ void LCD_Init(uint32_t layernum)
     if (layernum == TWO_LAYER) {
         pLayerCfg.PixelFormat = LCD_LAYER2_PIXFORMAT;
         pLayerCfg.Alpha = 100;
-        pLayerCfg.FBStartAddress = ADDR32(framebufferaddr1);
+        pLayerCfg.FBStartAddress = (uint32_t)(CAL_ADDR(DISP_LAY1_BUF_ACC_ADDR_BASE));
         DISP_Layer1WindowConfig(&DISP_Handler, &pLayerCfg);
     }
 }

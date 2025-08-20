@@ -1,12 +1,14 @@
 TARGET := whetstone
 
 NUCLEI_SDK_ROOT = ../../../..
+TOOLCHAIN ?= nuclei_gnu
 
-BENCH_FLAGS ?= -O3 -funroll-loops -fsingle-precision-constant
+-include toolchain_$(TOOLCHAIN).mk
 
 COMMON_FLAGS := $(BENCH_FLAGS)
 
-LDFLAGS := -lm
+# When using libncrt library, no need to link with -lm
+LDLIBS := -lm
 
 STDCLIB ?= newlib_small
 

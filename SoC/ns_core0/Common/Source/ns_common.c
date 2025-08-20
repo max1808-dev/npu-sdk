@@ -1,6 +1,4 @@
-
-#include "ns_sdk_hal.h"
-#include <stdio.h>
+#include "nuclei_sdk_soc.h"
 
 __STATIC_FORCEINLINE uint64_t get_timer_freq(void)
 {
@@ -9,21 +7,21 @@ __STATIC_FORCEINLINE uint64_t get_timer_freq(void)
 
 uint32_t measure_cpu_freq(uint32_t n)
 {
+    uint32_t start_mcycle, delta_mcycle;
     uint32_t start_mtime, delta_mtime;
     uint64_t mtime_freq = get_timer_freq();
 
     uint32_t tmp = (uint32_t)SysTimer_GetLoadValue();
     do {
         start_mtime = (uint32_t)SysTimer_GetLoadValue();
+        start_mcycle = __RV_CSR_READ(CSR_MCYCLE);
     } while (start_mtime == tmp);
-
-    uint32_t start_mcycle = __RV_CSR_READ(CSR_MCYCLE);
 
     do {
         delta_mtime = (uint32_t)SysTimer_GetLoadValue() - start_mtime;
     } while (delta_mtime < n);
 
-    uint32_t delta_mcycle = __RV_CSR_READ(CSR_MCYCLE) - start_mcycle;
+    delta_mcycle = __RV_CSR_READ(CSR_MCYCLE) - start_mcycle;
 
     return (delta_mcycle / delta_mtime) * mtime_freq
            + ((delta_mcycle % delta_mtime) * mtime_freq) / delta_mtime;
@@ -58,19 +56,9 @@ void delay_1ms(uint32_t count)
         delta_mtime = SysTimer_GetLoadValue() - start_mtime;
     } while (delta_mtime < delay_ticks);
 }
-
-#ifdef SIMULATION_XLSPIKE
-
-void xlspike_exit(int status)
-{
-    
-    UART0->RXFIFO = status;
-    uart_write(UART0, 4);
-}
-#endif
-
 void simulation_pass(void)
 {
+
 #if defined(CORE1_STOP_ON_RESET)
     core1_stop_on_reset(DISABLE);
 #endif
@@ -143,10 +131,23 @@ void do_check(void)
 #if defined(SOC_MISC_CORE1_RST_N)
     soc_misc_core1_rst_n(ENABLE);
 #endif
+#if CFG_SIMULATION
     __asm__ __volatile__(
     "csrrwi gp,mscratch,8"
     :
     :
     :"gp"
     );
+#else
+    printf("do_check!\r\n");
+    printf("dump test!\r\n");
+#endif
 }
+
+/* map core local memory(DLM/ILM) to system address */
+
+#ifndef CFG_SIMULATION
+#define dbg_printf(argc,argv...) ({printf(argc,##argv);} )
+#else
+#define dbg_printf(argc,argv...)
+#endif 

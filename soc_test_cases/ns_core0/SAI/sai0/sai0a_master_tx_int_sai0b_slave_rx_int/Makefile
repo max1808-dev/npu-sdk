@@ -1,0 +1,9 @@
+TARGET = SAI_sai0_sai0a_master_tx_int_sai0b_slave_rx_int
+
+NUCLEI_SDK_ROOT = ../../../../..
+
+SRCDIRS = .
+
+INCDIRS = .
+
+include $(NUCLEI_SDK_ROOT)/Build/Makefile.base

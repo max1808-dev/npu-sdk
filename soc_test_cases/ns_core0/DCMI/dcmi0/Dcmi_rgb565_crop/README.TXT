@@ -5,10 +5,10 @@
 */
 Function description:
     This demo shows the function of transforming the input RGB565 data to RGB565, RGB888, Gray data and single R/G/B, 
-single Hist R/G/B channel data stored in external SRAM0.
+single Hist R/G/B channel output.
 Test result:
     use model to generate source data as DCMI input, and enable the crop function, then start DCMI transfer, if DCMI output 
-data stored in SRAM is same as the golden data croped, then print pass, if not print fail.
+data is same as the golden data croped, then print pass, if not print fail.
 IO Connection information:
     for ku060 FPGA board
     pad_dcmi0_dcmi_hs: 

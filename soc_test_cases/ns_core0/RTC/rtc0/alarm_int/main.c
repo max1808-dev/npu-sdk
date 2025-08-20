@@ -17,7 +17,6 @@
   */
 
 #include <stdio.h>
-#include "ns_libopt.h"
 #include "ns_sdk_hal.h"
 
 /**

@@ -1,0 +1,48 @@
+## Package Base Information
+name: app-nsdk_dhrystone_v2.2
+owner: nuclei
+version:
+description: Dhrystone Benchmark, Version 2.2
+type: app
+keywords:
+  - baremetal
+  - benchmark
+category: baremetal application
+license:
+homepage: https://github.com/Keith-S-Thompson/dhrystone/tree/master/v2.2
+
+## Package Dependency
+dependencies:
+  - name: sdk-nuclei_sdk
+    version:
+
+## Package Configurations
+configuration:
+
+## Set Configuration for other packages
+setconfig:
+  - config: stdclib
+    value: newlib_small
+
+## Source Code Management
+codemanage:
+  copyfiles:
+    - path: ["*.c", "*.h", "*.S"]
+  incdirs:
+    - path: ["./"]
+  libdirs:
+  ldlibs:
+
+## Build Configuration
+buildconfig:
+  - type: gcc
+    common_flags: # flags need to be combined together across all packages
+      - flags: -O3 -Wno-implicit-int -Wno-implicit-function-declaration
+  - type: clang
+    common_flags: # flags need to be combined together across all packages
+      - flags: -O3 -Wno-implicit-int -Wno-implicit-function-declaration
+  - type: zcc
+    common_flags: # flags need to be combined together across all packages
+      - flags: -O3 -Wno-implicit-int -Wno-implicit-function-declaration
+    ldflags:
+      - flags: -Wl,-mllvm,--align-all-nofallthru-blocks=2 -fuse-size-lib

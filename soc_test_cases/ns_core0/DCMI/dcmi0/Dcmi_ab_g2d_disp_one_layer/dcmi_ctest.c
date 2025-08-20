@@ -1,10 +1,9 @@
 #include "dcmi_ctest.h"
 #include "g2d_ctest.h"
 
-DCMI_HandleTypeDef  DCMI_Handler;
-uint32_t *rgb565_addr;    /* point to the address A of RGB565 channel */
-uint32_t *rgb565_addr_b;  /* point to the address B of RGB565 channel */
-
+DCMI_HandleTypeDef  DCMI_Handler = {0};
+uint32_t rgb565_addr;    /* store the address A of RGB565 channel */
+uint32_t rgb565_addr_b;  /* store the address B of RGB565 channel */
 void dcmi_config(void)
 {
     DCMI_Handler.Instance = DCMI0;	
@@ -20,8 +19,8 @@ void dcmi_config(void)
     DCMI_Handler.Init.OutputFmt = DCMI_CTL_OFMT_RGB;
     DCMI_Handler.OutCrl.RGB565EN = DCMI_OUT_CTL_RGB565EN_ENABLE; 
     DCMI_Handler.OutCrl.RGB565ABEN = DCMI_OUT_CTL_RGB565ABEN_ENABLE;     
-    DCMI_Handler.OutLowAddr.RGB565LowAAddr = ADDR32(rgb565_addr);
-    DCMI_Handler.OutLowAddr.RGB565LowBAddr = ADDR32(rgb565_addr_b);
+    DCMI_Handler.OutLowAddr.RGB565LowAAddr = (uint32_t)(rgb565_addr);
+    DCMI_Handler.OutLowAddr.RGB565LowBAddr = (uint32_t)(rgb565_addr_b);
 
     DCMI_Init(&DCMI_Handler);
 }

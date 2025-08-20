@@ -1,6 +1,5 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include "ns_libopt.h"
 #include "ns_sdk_hal.h"
 
 void print_misa(void)

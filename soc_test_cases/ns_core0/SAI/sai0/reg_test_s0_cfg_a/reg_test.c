@@ -241,15 +241,13 @@ static inline void __attribute__((optimize("O0"))) REG_CLK_DIS_CHECK(addr_xlen a
 {
     uint8_t volatile state1, state2, state3=0;
     
-    REG32(addr) = 0XFFFFFFFF;
-
     state1=(0==REG32(addr));
     
     for(int i =0;i<20;i++)
     {
         __NOP();
     }
-    if(index_for_clk_diable==2)
+    if(index_for_clk_diable==1)
     {
         index_for_clk_diable=0;
         #ifndef CFG_SIMULATION
@@ -442,7 +440,8 @@ uint32_t volatile delta_mcycle2;
 
     /*testing for  AUDIOCTRL: addr=0x102a000c*/
     /*
-    field_name: reserved                 field_range: 31:22            field_access: ro  
+    field_name: reserved                 field_range: 31:23            field_access: ro  
+    field_name: copy_mono                field_range: 22:22            field_access: rw  
     field_name: ckpol                    field_range: 21:21            field_access: rw  
     field_name: portn                    field_range: 20:17            field_access: rw  
     field_name: rest_of_frl              field_range: 16:11            field_access: rw  
@@ -510,6 +509,7 @@ uint32_t volatile delta_mcycle2;
     #if defined(__DCACHE_PRESENT) && __DCACHE_PRESENT == 1
         DisableDCache();
     #endif
+    __RV_CSR_CLEAR(CSR_MMISC_CTL,MMISC_CTL_BPU);
     start_mcycle1=__RV_CSR_READ(CSR_MCYCLE);
 
     /*testing for  GEN_CFG0: addr=0x102a0000*/
@@ -571,7 +571,8 @@ uint32_t volatile delta_mcycle2;
 
     /*testing for  AUDIOCTRL: addr=0x102a000c*/
     /*
-    field_name: reserved                 field_range: 31:22            field_access: ro  
+    field_name: reserved                 field_range: 31:23            field_access: ro  
+    field_name: copy_mono                field_range: 22:22            field_access: rw  
     field_name: ckpol                    field_range: 21:21            field_access: rw  
     field_name: portn                    field_range: 20:17            field_access: rw  
     field_name: rest_of_frl              field_range: 16:11            field_access: rw  
@@ -583,13 +584,13 @@ uint32_t volatile delta_mcycle2;
     field_name: mono                     field_range: 1:1              field_access: rw  
     field_name: saien                    field_range: 0:0              field_access: rw  
     */
-    REG_PWR_Double_Check(0x102a000c, 0x0, (0x00000000 & 0x3ffffe | 0), 0x0, 0x3ffffe);
+    REG_PWR_Double_Check(0x102a000c, 0x0, (0x00000000 & 0x7ffffe | 0), 0x0, 0x7ffffe);
 
-    REG_PWR_Double_Check(0x102a000c, 0x0, (0xFFFFFFFF & 0x3ffffe | 0), 0x3ffffe, 0x3ffffe);
+    REG_PWR_Double_Check(0x102a000c, 0x0, (0xFFFFFFFF & 0x7ffffe | 0), 0x7ffffe, 0x7ffffe);
 
-    REG_PWR_Double_Check(0x102a000c, 0x0, (0x55555555 & 0x3ffffe | 0), 0x155554, 0x3ffffe);
+    REG_PWR_Double_Check(0x102a000c, 0x0, (0x55555555 & 0x7ffffe | 0), 0x555554, 0x7ffffe);
 
-    REG_PWR_Double_Check(0x102a000c, 0x0, (0xAAAAAAAA & 0x3ffffe | 0), 0x2aaaaa, 0x3ffffe);
+    REG_PWR_Double_Check(0x102a000c, 0x0, (0xAAAAAAAA & 0x7ffffe | 0), 0x2aaaaa, 0x7ffffe);
 
     /*testing for  FIFOCTRL: addr=0x102a0010*/
     /*
@@ -727,7 +728,8 @@ uint32_t volatile delta_mcycle2;
 
     /*testing for  AUDIOCTRL: addr=0x102a000c*/
     /*
-    field_name: reserved                 field_range: 31:22            field_access: ro  
+    field_name: reserved                 field_range: 31:23            field_access: ro  
+    field_name: copy_mono                field_range: 22:22            field_access: rw  
     field_name: ckpol                    field_range: 21:21            field_access: rw  
     field_name: portn                    field_range: 20:17            field_access: rw  
     field_name: rest_of_frl              field_range: 16:11            field_access: rw  
@@ -739,13 +741,13 @@ uint32_t volatile delta_mcycle2;
     field_name: mono                     field_range: 1:1              field_access: rw  
     field_name: saien                    field_range: 0:0              field_access: rw  
     */
-    REG_PWR_Double_Check(0x102a000c, 0x0, (0x00000000 & 0x3ffffe | 0), 0x0, 0x3ffffe);
+    REG_PWR_Double_Check(0x102a000c, 0x0, (0x00000000 & 0x7ffffe | 0), 0x0, 0x7ffffe);
 
-    REG_PWR_Double_Check(0x102a000c, 0x0, (0xFFFFFFFF & 0x3ffffe | 0), 0x3ffffe, 0x3ffffe);
+    REG_PWR_Double_Check(0x102a000c, 0x0, (0xFFFFFFFF & 0x7ffffe | 0), 0x7ffffe, 0x7ffffe);
 
-    REG_PWR_Double_Check(0x102a000c, 0x0, (0x55555555 & 0x3ffffe | 0), 0x155554, 0x3ffffe);
+    REG_PWR_Double_Check(0x102a000c, 0x0, (0x55555555 & 0x7ffffe | 0), 0x555554, 0x7ffffe);
 
-    REG_PWR_Double_Check(0x102a000c, 0x0, (0xAAAAAAAA & 0x3ffffe | 0), 0x2aaaaa, 0x3ffffe);
+    REG_PWR_Double_Check(0x102a000c, 0x0, (0xAAAAAAAA & 0x7ffffe | 0), 0x2aaaaa, 0x7ffffe);
 
     /*testing for  FIFOCTRL: addr=0x102a0010*/
     /*
@@ -830,6 +832,7 @@ uint32_t volatile delta_mcycle2;
     #if defined(__DCACHE_PRESENT) && __DCACHE_PRESENT == 1
         EnableDCache();
     #endif
+    __RV_CSR_SET(CSR_MMISC_CTL,MMISC_CTL_BPU);
     #ifdef MISC_HAS_SAI0_HAS_CLK
 
     sai0_clk_en(DISABLE);
@@ -875,7 +878,8 @@ uint32_t volatile delta_mcycle2;
 
     /*testing for  AUDIOCTRL: addr=0x102a000c*/
     /*
-    field_name: reserved                 field_range: 31:22            field_access: ro  
+    field_name: reserved                 field_range: 31:23            field_access: ro  
+    field_name: copy_mono                field_range: 22:22            field_access: rw  
     field_name: ckpol                    field_range: 21:21            field_access: rw  
     field_name: portn                    field_range: 20:17            field_access: rw  
     field_name: rest_of_frl              field_range: 16:11            field_access: rw  
@@ -983,7 +987,8 @@ uint32_t volatile delta_mcycle2;
 
     /*testing for  AUDIOCTRL: addr=0x102a000c*/
     /*
-    field_name: reserved                 field_range: 31:22            field_access: ro  
+    field_name: reserved                 field_range: 31:23            field_access: ro  
+    field_name: copy_mono                field_range: 22:22            field_access: rw  
     field_name: ckpol                    field_range: 21:21            field_access: rw  
     field_name: portn                    field_range: 20:17            field_access: rw  
     field_name: rest_of_frl              field_range: 16:11            field_access: rw  
@@ -1083,7 +1088,8 @@ uint32_t volatile delta_mcycle2;
 
     /*testing for  AUDIOCTRL: addr=0x102a000c*/
     /*
-    field_name: reserved                 field_range: 31:22            field_access: ro  
+    field_name: reserved                 field_range: 31:23            field_access: ro  
+    field_name: copy_mono                field_range: 22:22            field_access: rw  
     field_name: ckpol                    field_range: 21:21            field_access: rw  
     field_name: portn                    field_range: 20:17            field_access: rw  
     field_name: rest_of_frl              field_range: 16:11            field_access: rw  

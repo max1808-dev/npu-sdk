@@ -20,14 +20,14 @@
 #include "ns_iomux.h"
 
 /**
- * @file     ns__iomux.c
+ * @file     ns_iomux.c
  * @brief    This file contains all the functions prototypes for the IOMUX firmware
   */
 
 /**
   * \brief  Configurates the specified pad oval.
   * \param  IO_MUX_BASE: the IO_MUX base address.
-  * \param  PER_iof_num: specifies the iof number from 0 to 31.
+  * \param  per_iof_num: specifies the iof number from 0 to 31.
   * \param  pad_num:  specifies the LGPIO pin from 0 to 31.
   * \param  hs_ls: high speed/low speed
   * \param  pad_grp: pad group.
@@ -43,13 +43,13 @@ uint8_t iomux_iof_oval_cfg(unsigned long IO_MUX_BASE, uint32_t per_iof_num,uint3
                 while(1);
             REG32((IO_MUX_BASE + LS_SRC_SEL_OFS    + 0x4 * pad_num))= per_iof_num ; 
             REG32((IO_MUX_BASE + HS_CHNL_SEL_OFS + 0x4 * pad_num))= hs_ls ; 
-            REG32((IO_MUX_BASE + CNTRL_SEL_OFS + 0x4 * pad_num)) |=  DO_SEL_HS | OE_SEL ;   
+            REG32((IO_MUX_BASE + CNTRL_SEL_OFS + 0x4 * pad_num)) |=  DO_SEL_HS | OE_SEL_HS_CHANNEL ;   
             break;
         case 1:
         case 2:
         case 3: 
             REG32((IO_MUX_BASE + HS_CHNL_SEL_OFS + 0x4 * per_iof_num))= hs_ls ; 
-            REG32((IO_MUX_BASE + CNTRL_SEL_OFS + 0x4 * per_iof_num))|=  DO_SEL_HS | OE_SEL; 
+            REG32((IO_MUX_BASE + CNTRL_SEL_OFS + 0x4 * per_iof_num))|=  DO_SEL_HS | OE_SEL_HS_CHANNEL; 
             break;    
      
         default:
@@ -60,7 +60,7 @@ uint8_t iomux_iof_oval_cfg(unsigned long IO_MUX_BASE, uint32_t per_iof_num,uint3
 /**
   * \brief  Configurates the specified pad ival.
   * \param  IO_MUX_BASE: the IO_MUX base address.
-  * \param  PER_iof_num: specifies the iof number from 0 to 31.
+  * \param  per_iof_num: specifies the iof number from 0 to 31.
   * \param  pad_num:  specifies the LGPIO pin from 0 to 31.
   * \param  hs_ls: high speed/low speed
   * \param  pad_grp: pad group.
@@ -75,6 +75,7 @@ uint8_t iomux_iof_ival_cfg(unsigned long IO_MUX_BASE, uint32_t per_iof_num,uint3
                 while(1);
             REG32((IO_MUX_BASE + LS_SRC0_IVAL_SEL_OFS + 0x4 * per_iof_num))= pad_num ;    
             REG32((IO_MUX_BASE + CNTRL_SEL_OFS + 0x4 * pad_num))|= 0x1 ;  
+            REG32((IO_MUX_BASE + CNTRL_SEL_OFS + 0x4 * pad_num))&= ~(BIT(3)) ;
             break;            
         case 1:
         case 2:
@@ -90,27 +91,27 @@ uint8_t iomux_iof_ival_cfg(unsigned long IO_MUX_BASE, uint32_t per_iof_num,uint3
 /**
   * \brief  Configurates the specified pad oval.
   * \param  IO_MUX_BASE: the IO_MUX base address.
-  * \param  PER_iof_num: specifies the iof number from 0 to 31.
+  * \param  per_iof_num: specifies the iof number from 0 to 31.
   * \param  pad_num:  specifies the LGPIO pin from 0 to 31.
   * \param  hs_ls: high speed/low speed
   * \param  phy_cntr_sel: reserved.
   * \param  phy_cntr: reserved.
   */
 
-void iomux_ls_iof_oval_cfg(unsigned long IO_MUX_BASE, uint32_t PER_iof_num,uint32_t pad_num, uint8_t hs_ls,uint8_t  phy_cntr_sel,uint32_t phy_cntr)
+void iomux_ls_iof_oval_cfg(unsigned long IO_MUX_BASE, uint32_t per_iof_num,uint32_t pad_num, uint8_t hs_ls,uint8_t  phy_cntr_sel,uint32_t phy_cntr)
 {
    switch(hs_ls)
    {
        case 0:
-            REG32((IO_MUX_BASE + LS_SRC_SEL_OFS    + 0x4 * pad_num))= PER_iof_num ; 
+            REG32((IO_MUX_BASE + LS_SRC_SEL_OFS    + 0x4 * pad_num))= per_iof_num ; 
             REG32((IO_MUX_BASE + HS_CHNL_SEL_OFS + 0x4 * pad_num))= hs_ls ; 
-            REG32((IO_MUX_BASE + CNTRL_SEL_OFS + 0x4 * pad_num)) |=  DO_SEL_HS | OE_SEL ;   
+            REG32((IO_MUX_BASE + CNTRL_SEL_OFS + 0x4 * pad_num)) |=  DO_SEL_HS | OE_SEL_HS_CHANNEL ;   
             break;
         case 1:
         case 2:
         case 3: 
-            REG32((IO_MUX_BASE + HS_CHNL_SEL_OFS + 0x4 * PER_iof_num))= hs_ls ; 
-            REG32((IO_MUX_BASE + CNTRL_SEL_OFS + 0x4 * PER_iof_num))|=  DO_SEL_HS | OE_SEL; 
+            REG32((IO_MUX_BASE + HS_CHNL_SEL_OFS + 0x4 * per_iof_num))= hs_ls ; 
+            REG32((IO_MUX_BASE + CNTRL_SEL_OFS + 0x4 * per_iof_num))|=  DO_SEL_HS | OE_SEL_HS_CHANNEL; 
             break;    
      
         default:
@@ -121,25 +122,26 @@ void iomux_ls_iof_oval_cfg(unsigned long IO_MUX_BASE, uint32_t PER_iof_num,uint3
 /**
   * \brief  Configurates the specified pad ival.
   * \param  IO_MUX_BASE: the IO_MUX base address.
-  * \param  PER_iof_num: specifies the iof number from 0 to 31.
+  * \param  per_iof_num: specifies the iof number from 0 to 31.
   * \param  pad_num:  specifies the LGPIO pin from 0 to 31.
   * \param  hs_ls: high speed/low speed
   * \param  phy_cntr_sel: reserved.
   * \param  phy_cntr: reserved.
   */
-void iomux_ls_iof_ival_cfg(unsigned long IO_MUX_BASE, uint32_t PER_iof_num,uint32_t pad_num, uint8_t hs_ls ,uint8_t  phy_cntr_sel,uint32_t phy_cntr)
+void iomux_ls_iof_ival_cfg(unsigned long IO_MUX_BASE, uint32_t per_iof_num,uint32_t pad_num, uint8_t hs_ls ,uint8_t  phy_cntr_sel,uint32_t phy_cntr)
 {
      switch(hs_ls)
     {
         case 0:
-            REG32((IO_MUX_BASE + LS_SRC0_IVAL_SEL_OFS + 0x4 * PER_iof_num))= pad_num ;    
+            REG32((IO_MUX_BASE + LS_SRC0_IVAL_SEL_OFS + 0x4 * per_iof_num))= pad_num ;    
             REG32((IO_MUX_BASE + CNTRL_SEL_OFS + 0x4 * pad_num))|= 0x1 ;  
+             REG32((IO_MUX_BASE + CNTRL_SEL_OFS + 0x4 * pad_num))&= ~(BIT(3)) ;
             break;            
         case 1:
         case 2:
         case 3: 
-            REG32((IO_MUX_BASE + HS_CHNL_SEL_OFS + 0x4 * PER_iof_num))= hs_ls ; 
-            REG32((IO_MUX_BASE + CNTRL_SEL_OFS + 0x4 * PER_iof_num))|=  DO_SEL_HS |  IE_SEL;      
+            REG32((IO_MUX_BASE + HS_CHNL_SEL_OFS + 0x4 * per_iof_num))= hs_ls ; 
+            REG32((IO_MUX_BASE + CNTRL_SEL_OFS + 0x4 * per_iof_num))|=  DO_SEL_HS |  IE_SEL;      
             break;
         default:
             break    ;                                                             
@@ -180,19 +182,19 @@ void iomux_ls_iof_pulldown_cfg(unsigned long IO_MUX_BASE, uint32_t pad_num, uint
 /**
   * \brief  Configurates the specified pad only in low speed mode.
   * \param  IO_MUX_BASE: the IO_MUX base address.
-  * \param  PER_iof_ival_num : specified peripheral the iof number of ival.
-  * \param  PER_iof_oval_num : specified peripheral the iof number of oval.
+  * \param  per_iof_ival_num : specified peripheral the iof number of ival.
+  * \param  per_iof_oval_num : specified peripheral the iof number of oval.
   * \param  pad_num:  specifies the pad number.
   * \param  hs_ls: high speed/low speed
   * \param  phy_cntr_sel: reserved.
   * \param  phy_cntr: reserved.
   */
-void iomux_ls_iof_loopback_cfg(unsigned long IO_MUX_BASE, uint32_t PER_iof_ival_num ,uint32_t PER_iof_oval_num ,uint32_t pad_num, uint8_t hs_ls ,uint8_t  phy_cntr_sel,uint32_t phy_cntr)
+void iomux_ls_iof_loopback_cfg(unsigned long IO_MUX_BASE, uint32_t per_iof_ival_num ,uint32_t per_iof_oval_num ,uint32_t pad_num, uint8_t hs_ls ,uint8_t  phy_cntr_sel,uint32_t phy_cntr)
 {              
-    REG32((IO_MUX_BASE + LS_SRC_SEL_OFS    + 0x4 * pad_num))= PER_iof_oval_num ; 
+    REG32((IO_MUX_BASE + LS_SRC_SEL_OFS    + 0x4 * pad_num))= per_iof_oval_num ; 
     REG32((IO_MUX_BASE + HS_CHNL_SEL_OFS + 0x4 * pad_num))= hs_ls ; 
-    REG32((IO_MUX_BASE + CNTRL_SEL_OFS + 0x4 * pad_num)) |=  DO_SEL_HS | OE_SEL ;  
-    REG32((IO_MUX_BASE + LS_SRC0_IVAL_SEL_OFS + 0x4 * PER_iof_ival_num))= pad_num ;    
+    REG32((IO_MUX_BASE + CNTRL_SEL_OFS + 0x4 * pad_num)) |=  DO_SEL_HS | OE_SEL_HS_CHANNEL ;  
+    REG32((IO_MUX_BASE + LS_SRC0_IVAL_SEL_OFS + 0x4 * per_iof_ival_num))= pad_num ;    
     REG32((IO_MUX_BASE + CNTRL_SEL_OFS + 0x4 * pad_num))|= 0x1 ;               
 }
 

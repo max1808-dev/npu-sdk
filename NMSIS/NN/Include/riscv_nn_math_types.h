@@ -22,8 +22,8 @@
  * Title:        riscv_nn_math_types.h
  * Description:  Compiler include and basic types
  *
- * $Date:        4 January 2023
- * $Revision:    V.1.3.2
+ * $Date:        15 August 2023
+ * $Revision:    V.1.3.3
  *
  * Target :  RISC-V Cores
  * -------------------------------------------------------------------- */
@@ -40,6 +40,7 @@
 extern "C" {
 #endif
 
+
 /* Compiler specific diagnostic adjustment */
 #if   defined(__GNUC__)
   #pragma GCC diagnostic push
@@ -54,6 +55,8 @@ extern "C" {
 #elif defined(__TASKING__)
 
 #elif defined(_MSC_VER)
+
+#elif defined (__ICCRISCV__ )
 
 #else
 #error Unknown compiler
@@ -112,6 +115,24 @@ extern "C" {
 /* evaluate RISCV DSP feature */
 #if (defined(__RISCV_FEATURE_DSP) && (__RISCV_FEATURE_DSP == 1))
   #define RISCV_MATH_DSP                    1
+/* only define N1/N2/N3 when rv32 dsp extension enabled */
+#if (defined (__riscv_xxldsp))
+  #undef NUCLEI_DSP_DEFAULT
+  #define NUCLEI_DSP_DEFAULT 1
+#endif
+#if (defined (__riscv_xxldspn1x))
+  #undef NUCLEI_DSP_N1
+  #define NUCLEI_DSP_N1 1
+#endif
+#if (defined (__riscv_xxldspn2x))
+  #undef NUCLEI_DSP_N2
+  #define NUCLEI_DSP_N2 1
+#endif
+#if (defined (__riscv_xxldspn3x))
+  #undef NUCLEI_DSP_N3
+  #define NUCLEI_DSP_N3 1
+#endif
+
 #endif
 
 /* evaluate RISCV Vector feature */
@@ -136,6 +157,8 @@ extern "C" {
 #elif defined(__TASKING__)
 
 #elif defined(_MSC_VER)
+
+#elif defined (__ICCRISCV__ )
 
 #else
 #error Unknown compiler

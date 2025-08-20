@@ -1,6 +1,6 @@
 #include <errno.h>
 #include <sys/time.h>
-#include "ns_sdk_soc.h"
+#include "nuclei_sdk_soc.h"
 
 __WEAK int _gettimeofday(struct timeval *tp, void *tzp)
 {

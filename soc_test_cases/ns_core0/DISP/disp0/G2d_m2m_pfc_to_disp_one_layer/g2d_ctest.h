@@ -56,6 +56,9 @@
 #define ARGB4444_DROP_L_BYTE(valLow, valMid)                 ((valMid & 0xf0) | (valLow & 0xf0) >> 4)
 #define ARGB4444_DROP_H_BYTE(valHigh, valAlpha)              ((valAlpha & 0xf0) | (valHigh & 0xf0) >> 4)
 
+#define G2D_IN_BUF_ACC_ADDR_BASE            (0x8000000 + 1048576 - 0x200)
+#define G2D_OUT_BUF_ACC_ADDR_BASE           (0x8000000 + 1048576 - 0x100)
+
 extern void g2d_init(void);
 
 #endif

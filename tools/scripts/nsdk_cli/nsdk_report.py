@@ -66,7 +66,23 @@ def get_expected(config, app, cfg_name):
             app_cfgexpected = dict()
     else:
         app_cfgexpected = dict()
-    app_expected = merge_two_config(app_expected, app_cfgexpected)
+
+    if found_app_expected and found_app_expecteds and \
+            app == found_app_expected and app == found_app_expecteds:
+        app_expected = merge_two_config(app_expected, app_cfgexpected)
+    elif found_app_expected and app == found_app_expected and len(app_expected) > 0:
+        app_expected = app_expected
+    elif found_app_expecteds and app == found_app_expecteds and len(app_cfgexpected) > 0:
+        app_expected = app_cfgexpected
+    else:
+        tmp_app_expected = merge_two_config(app_expected, app_cfgexpected)
+        if len(app_cfgexpected) and len(app_expected):
+            if len(found_app_expecteds) > len(found_app_expected):
+                tmp_app_expected = app_cfgexpected
+            elif len(found_app_expecteds) < len(found_app_expected):
+                tmp_app_expected = app_expected
+        app_expected = tmp_app_expected
+
     return app_expected
 
 
@@ -588,9 +604,12 @@ def parse_result2dict(result):
                 continue
             apptype = appresult[cfg]["result"]["type"]
             appsubtype = appresult[cfg]["result"].get("subtype", "")
+            appvalue = appresult[cfg]["result"].get("value", None)
             if appsubtype == "":
                 appsubtype = "default"
             if apptype == "unknown":
+                continue
+            if not appvalue:
                 continue
             if apptype not in csvdict[cfg]:
                 csvdict[cfg][apptype] = dict()
@@ -607,7 +626,7 @@ def parse_result2dict(result):
 
             if "value" not in csvdict[cfg][apptype][appsubtype]:
                 csvdict[cfg][apptype][appsubtype]["value"] = dict()
-            csvdict[cfg][apptype][appsubtype]["value"].update(appresult[cfg]["result"]["value"])
+            csvdict[cfg][apptype][appsubtype]["value"].update(appvalue)
             csvdict[cfg][apptype][appsubtype]["size"] = appresult[cfg]["size"]
     return csvdict
 

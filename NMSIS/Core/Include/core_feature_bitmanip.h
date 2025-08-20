@@ -49,12 +49,15 @@
  *
  * API header file can be found in lib/gcc/riscv-nuclei-elf/<gcc_ver>/include/rvintrin.h
  *
+ * For Nuclei GCC 13/Clang 17 and later version, this intrinsic header no longer existed, please take care.
+ *
  *   @{
  */
 /** @} */ /* End of Doxygen Group NMSIS_Core_Bitmanip_Intrinsic */
 
 #if defined(__INC_INTRINSIC_API) && (__INC_INTRINSIC_API == 1)
-#include <rvintrin.h>
+// deleted in gcc13, you can directly use b extension intrinisc api
+//#include <rvintrin.h>
 #endif
 
 #endif /* defined(__BITMANIP_PRESENT) && (__BITMANIP_PRESENT == 1) */

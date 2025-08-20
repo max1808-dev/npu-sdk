@@ -2,14 +2,14 @@
 name: app-nsdk_whetstone
 owner: nuclei
 version:
-description: Whetstone Benchmark
+description: Whetstone Benchmark, Roy Longbottom Version
 type: app
 keywords:
   - baremetal
   - benchmark
 category: baremetal application
 license:
-homepage:
+homepage: http://www.roylongbottom.org.uk/whetstone.htm
 
 ## Package Dependency
 dependencies:
@@ -18,12 +18,6 @@ dependencies:
 
 ## Package Configurations
 configuration:
-  # https://yaml-multiline.info/
-  app_commonflags:
-    value: >-
-      -O3 -funroll-loops -fsingle-precision-constant
-    type: text
-    description: Application Compile Flags
 
 ## Set Configuration for other packages
 setconfig:
@@ -38,20 +32,19 @@ codemanage:
     - path: ["./"]
   libdirs:
   ldlibs:
+    # only link with math library when using newlib library
+    # no need for libncrt library
     - libs: ["m"]
+      condition: $( startswith(${stdclib}, "newlib") )
 
 ## Build Configuration
 buildconfig:
   - type: gcc
     common_flags: # flags need to be combined together across all packages
-      - flags: ${app_commonflags}
-    ldflags:
-    cflags:
-    asmflags:
-    cxxflags:
-    prebuild_steps: # could be override by app/bsp type
-      command:
-      description:
-    postbuild_steps: # could be override by app/bsp type
-      command:
-      description:
+      - flags: -Ofast -fsingle-precision-constant -mstrict-align -funroll-all-loops -falign-functions=8 -falign-jumps=8 -falign-loops=8
+  - type: clang
+    common_flags: # flags need to be combined together across all packages
+      - flags: -O3 -ffast-math -funroll-loops
+  - type: zcc
+    common_flags: # flags need to be combined together across all packages
+      - flags: -O3 -ffast-math -funroll-loops -flto

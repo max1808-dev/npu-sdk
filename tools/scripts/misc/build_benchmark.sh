@@ -45,7 +45,7 @@ function do_bench {
 
 function do_all_benches {
     local genloc=${1:-$gen_elf_loc}
-    for core_series in n205-200 n305-300 n300fd-300 n600-600 n600fd-600 n900-900 n900fd-900 nx600-600 nx600fd-600 nx900-900 nx900fd-900
+    for core_series in n203-200 n300-300 n300fd-300 n600-600 n600fd-600 n900-900 n900fd-900 nx600-600 nx600fd-600 nx900-900 nx900fd-900 ux1000fd-1000
     do
         for stdclib in newlib_small libncrt_small
         do
@@ -89,8 +89,12 @@ function dobench_for_runmode {
         if [ "x$RUNMODE" == "x" ] ; then
             runmode=default
         fi
+        # for runmode=cache, need to run on sram area
+        if [ "x$RUNMODE" == "xcache" ] ; then
+            export DOWNLOAD=sram
+        fi
         do_all_benches $genloc/$runmode
-        unset RUNMODE
+        unset RUNMODE DOWNLOAD
     done
 }
 
@@ -100,6 +104,7 @@ function collect_buildinfo {
     echo "Nuclei SDK Version: on $(git rev-parse --abbrev-ref HEAD) branch, $(git describe --always --abbrev=10 --dirty --tags 2>&1)" >> $benchbuild
     echo -n "GCC Version: " >> $benchbuild
     riscv-nuclei-elf-gcc -v >> $benchbuild 2>&1
+    riscv64-unknown-elf-gcc -v >> $benchbuild 2>&1
 }
 
 gen_elf_loc=${LOGDIR}

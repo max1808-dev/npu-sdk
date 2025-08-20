@@ -1,1 +1,2 @@
 +TEST_NAME=DISP_one_layer_ud_mirror
++TEST_LOOPBACK=disp_self_check_connect

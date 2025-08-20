@@ -241,15 +241,13 @@ static inline void __attribute__((optimize("O0"))) REG_CLK_DIS_CHECK(addr_xlen a
 {
     uint8_t volatile state1, state2, state3=0;
     
-    REG32(addr) = 0XFFFFFFFF;
-
     state1=(0==REG32(addr));
     
     for(int i =0;i<20;i++)
     {
         __NOP();
     }
-    if(index_for_clk_diable==2)
+    if(index_for_clk_diable==1)
     {
         index_for_clk_diable=0;
         #ifndef CFG_SIMULATION
@@ -432,16 +430,17 @@ uint32_t volatile delta_mcycle2;
     */
     REG_DefVal_CHECK(0x1102002c,0x4c000);
 
-    /*testing for  TXDATA: addr=0x11020030*/
+    /*testing for EWR TXDATA: addr=0x11020030*/
     /*
-    field_name: reserved                 field_range: 31:8             field_access: ro  
-    field_name: txdata                   field_range: 7:0              field_access: rw  
+    field_name: txdata                   field_range: 31:0             field_access: rw  
     */
     REG_DefVal_CHECK(0x11020030,0x0);
 
     /*testing for  INT_IE: addr=0x11020038*/
     /*
-    field_name: reserved                 field_range: 31:5             field_access: ro  
+    field_name: reserved                 field_range: 31:7             field_access: ro  
+    field_name: addr_match_int_ie        field_range: 6:6              field_access: rw  
+    field_name: stop_detect_int_ie       field_range: 5:5              field_access: rw  
     field_name: time_out_enable          field_range: 4:4              field_access: rw  
     field_name: rxfifo_wm_int_ie         field_range: 3:3              field_access: rw  
     field_name: txfifo_wm_int_ie         field_range: 2:2              field_access: rw  
@@ -505,15 +504,15 @@ uint32_t volatile delta_mcycle2;
 
     /*testing for  TXFIFO_WM: addr=0x1102007c*/
     /*
-    field_name: reserved                 field_range: 31:2             field_access: ro  
-    field_name: wm_cnt                   field_range: 1:0              field_access: rw  
+    field_name: reserved                 field_range: 31:4             field_access: ro  
+    field_name: wm_cnt                   field_range: 3:0              field_access: rw  
     */
     REG_DefVal_CHECK(0x1102007c,0x0);
 
     /*testing for  RXFIFO_WM: addr=0x11020080*/
     /*
-    field_name: reserved                 field_range: 31:2             field_access: ro  
-    field_name: wm_cnt                   field_range: 1:0              field_access: rw  
+    field_name: reserved                 field_range: 31:4             field_access: ro  
+    field_name: wm_cnt                   field_range: 3:0              field_access: rw  
     */
     REG_DefVal_CHECK(0x11020080,0x0);
 
@@ -528,7 +527,7 @@ uint32_t volatile delta_mcycle2;
     /*
     field_name: version_num              field_range: 31:0             field_access: ro  
     */
-    REG_DefVal_CHECK(0x1102009c,0x10402);
+    REG_DefVal_CHECK(0x1102009c,0x10405);
 
     /*********************TEST FOR CLOCK DIVISION 1*********************/
 
@@ -541,6 +540,7 @@ uint32_t volatile delta_mcycle2;
     #if defined(__DCACHE_PRESENT) && __DCACHE_PRESENT == 1
         DisableDCache();
     #endif
+    __RV_CSR_CLEAR(CSR_MMISC_CTL,MMISC_CTL_BPU);
     start_mcycle1=__RV_CSR_READ(CSR_MCYCLE);
 
     /*testing for EWR DIV: addr=0x11020028*/
@@ -580,35 +580,30 @@ uint32_t volatile delta_mcycle2;
 
     REG_PWR_Double_Check(0x1102002c, 0x4c000, (0xAAAAAAAA & 0x1ceb7f | 0), 0x8aa2a, 0x1ceb7f);
 
-    /*testing for  TXDATA: addr=0x11020030*/
+    /*testing for EWR TXDATA: addr=0x11020030*/
     /*
-    field_name: reserved                 field_range: 31:8             field_access: ro  
-    field_name: txdata                   field_range: 7:0              field_access: rw  
+    field_name: txdata                   field_range: 31:0             field_access: rw  
     */
-    REG_PWR_Double_Check(0x11020030, 0x0, (0x00000000 & 0xff | 0), 0x0, 0xff);
-
-    REG_PWR_Double_Check(0x11020030, 0x0, (0xFFFFFFFF & 0xff | 0), 0xff, 0xff);
-
-    REG_PWR_Double_Check(0x11020030, 0x0, (0x55555555 & 0xff | 0), 0x55, 0xff);
-
-    REG_PWR_Double_Check(0x11020030, 0x0, (0xAAAAAAAA & 0xff | 0), 0xaa, 0xff);
+    REG_EWR_Double_Check(0x11020030, 0x0);
 
     /*testing for  INT_IE: addr=0x11020038*/
     /*
-    field_name: reserved                 field_range: 31:5             field_access: ro  
+    field_name: reserved                 field_range: 31:7             field_access: ro  
+    field_name: addr_match_int_ie        field_range: 6:6              field_access: rw  
+    field_name: stop_detect_int_ie       field_range: 5:5              field_access: rw  
     field_name: time_out_enable          field_range: 4:4              field_access: rw  
     field_name: rxfifo_wm_int_ie         field_range: 3:3              field_access: rw  
     field_name: txfifo_wm_int_ie         field_range: 2:2              field_access: rw  
     field_name: arbitration_lost_int_ie  field_range: 1:1              field_access: rw  
     field_name: eot_int_ie               field_range: 0:0              field_access: rw  
     */
-    REG_PWR_Double_Check(0x11020038, 0x0, (0x00000000 & 0x1f | 0), 0x0, 0x1f);
+    REG_PWR_Double_Check(0x11020038, 0x0, (0x00000000 & 0x7f | 0), 0x0, 0x7f);
 
-    REG_PWR_Double_Check(0x11020038, 0x0, (0xFFFFFFFF & 0x1f | 0), 0x1f, 0x1f);
+    REG_PWR_Double_Check(0x11020038, 0x0, (0xFFFFFFFF & 0x7f | 0), 0x7f, 0x7f);
 
-    REG_PWR_Double_Check(0x11020038, 0x0, (0x55555555 & 0x1f | 0), 0x15, 0x1f);
+    REG_PWR_Double_Check(0x11020038, 0x0, (0x55555555 & 0x7f | 0), 0x55, 0x7f);
 
-    REG_PWR_Double_Check(0x11020038, 0x0, (0xAAAAAAAA & 0x1f | 0), 0xa, 0x1f);
+    REG_PWR_Double_Check(0x11020038, 0x0, (0xAAAAAAAA & 0x7f | 0), 0x2a, 0x7f);
 
     /*testing for  SLAVE_ADDRESS: addr=0x1102003c*/
     /*
@@ -707,29 +702,29 @@ uint32_t volatile delta_mcycle2;
 
     /*testing for  TXFIFO_WM: addr=0x1102007c*/
     /*
-    field_name: reserved                 field_range: 31:2             field_access: ro  
-    field_name: wm_cnt                   field_range: 1:0              field_access: rw  
+    field_name: reserved                 field_range: 31:4             field_access: ro  
+    field_name: wm_cnt                   field_range: 3:0              field_access: rw  
     */
-    REG_PWR_Double_Check(0x1102007c, 0x0, (0x00000000 & 0x3 | 0), 0x0, 0x3);
+    REG_PWR_Double_Check(0x1102007c, 0x0, (0x00000000 & 0xf | 0), 0x0, 0xf);
 
-    REG_PWR_Double_Check(0x1102007c, 0x0, (0xFFFFFFFF & 0x3 | 0), 0x3, 0x3);
+    REG_PWR_Double_Check(0x1102007c, 0x0, (0xFFFFFFFF & 0xf | 0), 0xf, 0xf);
 
-    REG_PWR_Double_Check(0x1102007c, 0x0, (0x55555555 & 0x3 | 0), 0x1, 0x3);
+    REG_PWR_Double_Check(0x1102007c, 0x0, (0x55555555 & 0xf | 0), 0x5, 0xf);
 
-    REG_PWR_Double_Check(0x1102007c, 0x0, (0xAAAAAAAA & 0x3 | 0), 0x2, 0x3);
+    REG_PWR_Double_Check(0x1102007c, 0x0, (0xAAAAAAAA & 0xf | 0), 0xa, 0xf);
 
     /*testing for  RXFIFO_WM: addr=0x11020080*/
     /*
-    field_name: reserved                 field_range: 31:2             field_access: ro  
-    field_name: wm_cnt                   field_range: 1:0              field_access: rw  
+    field_name: reserved                 field_range: 31:4             field_access: ro  
+    field_name: wm_cnt                   field_range: 3:0              field_access: rw  
     */
-    REG_PWR_Double_Check(0x11020080, 0x0, (0x00000000 & 0x3 | 0), 0x0, 0x3);
+    REG_PWR_Double_Check(0x11020080, 0x0, (0x00000000 & 0xf | 0), 0x0, 0xf);
 
-    REG_PWR_Double_Check(0x11020080, 0x0, (0xFFFFFFFF & 0x3 | 0), 0x3, 0x3);
+    REG_PWR_Double_Check(0x11020080, 0x0, (0xFFFFFFFF & 0xf | 0), 0xf, 0xf);
 
-    REG_PWR_Double_Check(0x11020080, 0x0, (0x55555555 & 0x3 | 0), 0x1, 0x3);
+    REG_PWR_Double_Check(0x11020080, 0x0, (0x55555555 & 0xf | 0), 0x5, 0xf);
 
-    REG_PWR_Double_Check(0x11020080, 0x0, (0xAAAAAAAA & 0x3 | 0), 0x2, 0x3);
+    REG_PWR_Double_Check(0x11020080, 0x0, (0xAAAAAAAA & 0xf | 0), 0xa, 0xf);
 
     /*testing for RO DEBUG: addr=0x11020098*/
     /*
@@ -742,7 +737,7 @@ uint32_t volatile delta_mcycle2;
     /*
     field_name: version_num              field_range: 31:0             field_access: ro  
     */
-    REG_RO_Double_Check(0x1102009c, 0x10402, 0xFFFFFFFF);
+    REG_RO_Double_Check(0x1102009c, 0x10405, 0xFFFFFFFF);
 
     delta_mcycle1=__RV_CSR_READ(CSR_MCYCLE)-start_mcycle1;
 
@@ -791,35 +786,30 @@ uint32_t volatile delta_mcycle2;
 
     REG_PWR_Double_Check(0x1102002c, 0x4c000, (0xAAAAAAAA & 0x1ceb7f | 0), 0x8aa2a, 0x1ceb7f);
 
-    /*testing for  TXDATA: addr=0x11020030*/
+    /*testing for EWR TXDATA: addr=0x11020030*/
     /*
-    field_name: reserved                 field_range: 31:8             field_access: ro  
-    field_name: txdata                   field_range: 7:0              field_access: rw  
+    field_name: txdata                   field_range: 31:0             field_access: rw  
     */
-    REG_PWR_Double_Check(0x11020030, 0x0, (0x00000000 & 0xff | 0), 0x0, 0xff);
-
-    REG_PWR_Double_Check(0x11020030, 0x0, (0xFFFFFFFF & 0xff | 0), 0xff, 0xff);
-
-    REG_PWR_Double_Check(0x11020030, 0x0, (0x55555555 & 0xff | 0), 0x55, 0xff);
-
-    REG_PWR_Double_Check(0x11020030, 0x0, (0xAAAAAAAA & 0xff | 0), 0xaa, 0xff);
+    REG_EWR_Double_Check(0x11020030, 0x0);
 
     /*testing for  INT_IE: addr=0x11020038*/
     /*
-    field_name: reserved                 field_range: 31:5             field_access: ro  
+    field_name: reserved                 field_range: 31:7             field_access: ro  
+    field_name: addr_match_int_ie        field_range: 6:6              field_access: rw  
+    field_name: stop_detect_int_ie       field_range: 5:5              field_access: rw  
     field_name: time_out_enable          field_range: 4:4              field_access: rw  
     field_name: rxfifo_wm_int_ie         field_range: 3:3              field_access: rw  
     field_name: txfifo_wm_int_ie         field_range: 2:2              field_access: rw  
     field_name: arbitration_lost_int_ie  field_range: 1:1              field_access: rw  
     field_name: eot_int_ie               field_range: 0:0              field_access: rw  
     */
-    REG_PWR_Double_Check(0x11020038, 0x0, (0x00000000 & 0x1f | 0), 0x0, 0x1f);
+    REG_PWR_Double_Check(0x11020038, 0x0, (0x00000000 & 0x7f | 0), 0x0, 0x7f);
 
-    REG_PWR_Double_Check(0x11020038, 0x0, (0xFFFFFFFF & 0x1f | 0), 0x1f, 0x1f);
+    REG_PWR_Double_Check(0x11020038, 0x0, (0xFFFFFFFF & 0x7f | 0), 0x7f, 0x7f);
 
-    REG_PWR_Double_Check(0x11020038, 0x0, (0x55555555 & 0x1f | 0), 0x15, 0x1f);
+    REG_PWR_Double_Check(0x11020038, 0x0, (0x55555555 & 0x7f | 0), 0x55, 0x7f);
 
-    REG_PWR_Double_Check(0x11020038, 0x0, (0xAAAAAAAA & 0x1f | 0), 0xa, 0x1f);
+    REG_PWR_Double_Check(0x11020038, 0x0, (0xAAAAAAAA & 0x7f | 0), 0x2a, 0x7f);
 
     /*testing for  SLAVE_ADDRESS: addr=0x1102003c*/
     /*
@@ -918,29 +908,29 @@ uint32_t volatile delta_mcycle2;
 
     /*testing for  TXFIFO_WM: addr=0x1102007c*/
     /*
-    field_name: reserved                 field_range: 31:2             field_access: ro  
-    field_name: wm_cnt                   field_range: 1:0              field_access: rw  
+    field_name: reserved                 field_range: 31:4             field_access: ro  
+    field_name: wm_cnt                   field_range: 3:0              field_access: rw  
     */
-    REG_PWR_Double_Check(0x1102007c, 0x0, (0x00000000 & 0x3 | 0), 0x0, 0x3);
+    REG_PWR_Double_Check(0x1102007c, 0x0, (0x00000000 & 0xf | 0), 0x0, 0xf);
 
-    REG_PWR_Double_Check(0x1102007c, 0x0, (0xFFFFFFFF & 0x3 | 0), 0x3, 0x3);
+    REG_PWR_Double_Check(0x1102007c, 0x0, (0xFFFFFFFF & 0xf | 0), 0xf, 0xf);
 
-    REG_PWR_Double_Check(0x1102007c, 0x0, (0x55555555 & 0x3 | 0), 0x1, 0x3);
+    REG_PWR_Double_Check(0x1102007c, 0x0, (0x55555555 & 0xf | 0), 0x5, 0xf);
 
-    REG_PWR_Double_Check(0x1102007c, 0x0, (0xAAAAAAAA & 0x3 | 0), 0x2, 0x3);
+    REG_PWR_Double_Check(0x1102007c, 0x0, (0xAAAAAAAA & 0xf | 0), 0xa, 0xf);
 
     /*testing for  RXFIFO_WM: addr=0x11020080*/
     /*
-    field_name: reserved                 field_range: 31:2             field_access: ro  
-    field_name: wm_cnt                   field_range: 1:0              field_access: rw  
+    field_name: reserved                 field_range: 31:4             field_access: ro  
+    field_name: wm_cnt                   field_range: 3:0              field_access: rw  
     */
-    REG_PWR_Double_Check(0x11020080, 0x0, (0x00000000 & 0x3 | 0), 0x0, 0x3);
+    REG_PWR_Double_Check(0x11020080, 0x0, (0x00000000 & 0xf | 0), 0x0, 0xf);
 
-    REG_PWR_Double_Check(0x11020080, 0x0, (0xFFFFFFFF & 0x3 | 0), 0x3, 0x3);
+    REG_PWR_Double_Check(0x11020080, 0x0, (0xFFFFFFFF & 0xf | 0), 0xf, 0xf);
 
-    REG_PWR_Double_Check(0x11020080, 0x0, (0x55555555 & 0x3 | 0), 0x1, 0x3);
+    REG_PWR_Double_Check(0x11020080, 0x0, (0x55555555 & 0xf | 0), 0x5, 0xf);
 
-    REG_PWR_Double_Check(0x11020080, 0x0, (0xAAAAAAAA & 0x3 | 0), 0x2, 0x3);
+    REG_PWR_Double_Check(0x11020080, 0x0, (0xAAAAAAAA & 0xf | 0), 0xa, 0xf);
 
     /*testing for RO DEBUG: addr=0x11020098*/
     /*
@@ -953,7 +943,7 @@ uint32_t volatile delta_mcycle2;
     /*
     field_name: version_num              field_range: 31:0             field_access: ro  
     */
-    REG_RO_Double_Check(0x1102009c, 0x10402, 0xFFFFFFFF);
+    REG_RO_Double_Check(0x1102009c, 0x10405, 0xFFFFFFFF);
 
     delta_mcycle2=__RV_CSR_READ(CSR_MCYCLE)-start_mcycle2;
 
@@ -971,6 +961,7 @@ uint32_t volatile delta_mcycle2;
     #if defined(__DCACHE_PRESENT) && __DCACHE_PRESENT == 1
         EnableDCache();
     #endif
+    __RV_CSR_SET(CSR_MMISC_CTL,MMISC_CTL_BPU);
     #ifdef MISC_HAS_I2C0_HAS_CLK
 
     i2c0_clk_en(DISABLE);
@@ -1006,16 +997,17 @@ uint32_t volatile delta_mcycle2;
     */
     REG_CLK_DIS_CHECK(0x1102002c);
 
-    /*testing for  TXDATA: addr=0x11020030*/
+    /*testing for EWR TXDATA: addr=0x11020030*/
     /*
-    field_name: reserved                 field_range: 31:8             field_access: ro  
-    field_name: txdata                   field_range: 7:0              field_access: rw  
+    field_name: txdata                   field_range: 31:0             field_access: rw  
     */
     REG_CLK_DIS_CHECK(0x11020030);
 
     /*testing for  INT_IE: addr=0x11020038*/
     /*
-    field_name: reserved                 field_range: 31:5             field_access: ro  
+    field_name: reserved                 field_range: 31:7             field_access: ro  
+    field_name: addr_match_int_ie        field_range: 6:6              field_access: rw  
+    field_name: stop_detect_int_ie       field_range: 5:5              field_access: rw  
     field_name: time_out_enable          field_range: 4:4              field_access: rw  
     field_name: rxfifo_wm_int_ie         field_range: 3:3              field_access: rw  
     field_name: txfifo_wm_int_ie         field_range: 2:2              field_access: rw  
@@ -1079,15 +1071,15 @@ uint32_t volatile delta_mcycle2;
 
     /*testing for  TXFIFO_WM: addr=0x1102007c*/
     /*
-    field_name: reserved                 field_range: 31:2             field_access: ro  
-    field_name: wm_cnt                   field_range: 1:0              field_access: rw  
+    field_name: reserved                 field_range: 31:4             field_access: ro  
+    field_name: wm_cnt                   field_range: 3:0              field_access: rw  
     */
     REG_CLK_DIS_CHECK(0x1102007c);
 
     /*testing for  RXFIFO_WM: addr=0x11020080*/
     /*
-    field_name: reserved                 field_range: 31:2             field_access: ro  
-    field_name: wm_cnt                   field_range: 1:0              field_access: rw  
+    field_name: reserved                 field_range: 31:4             field_access: ro  
+    field_name: wm_cnt                   field_range: 3:0              field_access: rw  
     */
     REG_CLK_DIS_CHECK(0x11020080);
 
@@ -1145,16 +1137,17 @@ uint32_t volatile delta_mcycle2;
     */
     REG_CLK_DIS_CHECK(0x1102002c);
 
-    /*testing for  TXDATA: addr=0x11020030*/
+    /*testing for EWR TXDATA: addr=0x11020030*/
     /*
-    field_name: reserved                 field_range: 31:8             field_access: ro  
-    field_name: txdata                   field_range: 7:0              field_access: rw  
+    field_name: txdata                   field_range: 31:0             field_access: rw  
     */
     REG_CLK_DIS_CHECK(0x11020030);
 
     /*testing for  INT_IE: addr=0x11020038*/
     /*
-    field_name: reserved                 field_range: 31:5             field_access: ro  
+    field_name: reserved                 field_range: 31:7             field_access: ro  
+    field_name: addr_match_int_ie        field_range: 6:6              field_access: rw  
+    field_name: stop_detect_int_ie       field_range: 5:5              field_access: rw  
     field_name: time_out_enable          field_range: 4:4              field_access: rw  
     field_name: rxfifo_wm_int_ie         field_range: 3:3              field_access: rw  
     field_name: txfifo_wm_int_ie         field_range: 2:2              field_access: rw  
@@ -1218,15 +1211,15 @@ uint32_t volatile delta_mcycle2;
 
     /*testing for  TXFIFO_WM: addr=0x1102007c*/
     /*
-    field_name: reserved                 field_range: 31:2             field_access: ro  
-    field_name: wm_cnt                   field_range: 1:0              field_access: rw  
+    field_name: reserved                 field_range: 31:4             field_access: ro  
+    field_name: wm_cnt                   field_range: 3:0              field_access: rw  
     */
     REG_CLK_DIS_CHECK(0x1102007c);
 
     /*testing for  RXFIFO_WM: addr=0x11020080*/
     /*
-    field_name: reserved                 field_range: 31:2             field_access: ro  
-    field_name: wm_cnt                   field_range: 1:0              field_access: rw  
+    field_name: reserved                 field_range: 31:4             field_access: ro  
+    field_name: wm_cnt                   field_range: 3:0              field_access: rw  
     */
     REG_CLK_DIS_CHECK(0x11020080);
 
@@ -1276,16 +1269,17 @@ uint32_t volatile delta_mcycle2;
     */
     REG_DefVal_CHECK(0x1102002c,0x4c000);
 
-    /*testing for  TXDATA: addr=0x11020030*/
+    /*testing for EWR TXDATA: addr=0x11020030*/
     /*
-    field_name: reserved                 field_range: 31:8             field_access: ro  
-    field_name: txdata                   field_range: 7:0              field_access: rw  
+    field_name: txdata                   field_range: 31:0             field_access: rw  
     */
     REG_DefVal_CHECK(0x11020030,0x0);
 
     /*testing for  INT_IE: addr=0x11020038*/
     /*
-    field_name: reserved                 field_range: 31:5             field_access: ro  
+    field_name: reserved                 field_range: 31:7             field_access: ro  
+    field_name: addr_match_int_ie        field_range: 6:6              field_access: rw  
+    field_name: stop_detect_int_ie       field_range: 5:5              field_access: rw  
     field_name: time_out_enable          field_range: 4:4              field_access: rw  
     field_name: rxfifo_wm_int_ie         field_range: 3:3              field_access: rw  
     field_name: txfifo_wm_int_ie         field_range: 2:2              field_access: rw  
@@ -1349,15 +1343,15 @@ uint32_t volatile delta_mcycle2;
 
     /*testing for  TXFIFO_WM: addr=0x1102007c*/
     /*
-    field_name: reserved                 field_range: 31:2             field_access: ro  
-    field_name: wm_cnt                   field_range: 1:0              field_access: rw  
+    field_name: reserved                 field_range: 31:4             field_access: ro  
+    field_name: wm_cnt                   field_range: 3:0              field_access: rw  
     */
     REG_DefVal_CHECK(0x1102007c,0x0);
 
     /*testing for  RXFIFO_WM: addr=0x11020080*/
     /*
-    field_name: reserved                 field_range: 31:2             field_access: ro  
-    field_name: wm_cnt                   field_range: 1:0              field_access: rw  
+    field_name: reserved                 field_range: 31:4             field_access: ro  
+    field_name: wm_cnt                   field_range: 3:0              field_access: rw  
     */
     REG_DefVal_CHECK(0x11020080,0x0);
 
@@ -1372,7 +1366,7 @@ uint32_t volatile delta_mcycle2;
     /*
     field_name: version_num              field_range: 31:0             field_access: ro  
     */
-    REG_DefVal_CHECK(0x1102009c,0x10402);
+    REG_DefVal_CHECK(0x1102009c,0x10405);
 
     #endif
 

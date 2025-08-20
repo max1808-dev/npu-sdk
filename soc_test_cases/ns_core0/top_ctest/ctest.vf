@@ -1,26 +1,19 @@
-$PROJ_SRC_ROOT/soc_verif/nuclei_ctest_gen/sdk/top_ctest/jtag_ctest/jtag_dbg_2line/main.c
-$PROJ_SRC_ROOT/soc_verif/nuclei_ctest_gen/sdk/top_ctest/jtag_ctest/jtag_dbg_2line/main.simargs
-$PROJ_SRC_ROOT/soc_verif/nuclei_ctest_gen/sdk/top_ctest/jtag_ctest/jtag_dbg_2line/Makefile
-$PROJ_SRC_ROOT/soc_verif/nuclei_ctest_gen/sdk/top_ctest/jtag_ctest/jtag_dbg_2line/README.TXT
+$PROJ_SRC_ROOT/soc_verif/ns_subrepo/top_ctest/jtag_ctest/jtag_chain_2wire/main.c
+$PROJ_SRC_ROOT/soc_verif/ns_subrepo/top_ctest/jtag_ctest/jtag_chain_2wire/main.simargs
+$PROJ_SRC_ROOT/soc_verif/ns_subrepo/top_ctest/jtag_ctest/jtag_chain_2wire/README.TXT
 
-$PROJ_SRC_ROOT/soc_verif/nuclei_ctest_gen/sdk/top_ctest/jtag_ctest/jtag_dbg_4line/main.c
-$PROJ_SRC_ROOT/soc_verif/nuclei_ctest_gen/sdk/top_ctest/jtag_ctest/jtag_dbg_4line/main.simargs
-$PROJ_SRC_ROOT/soc_verif/nuclei_ctest_gen/sdk/top_ctest/jtag_ctest/jtag_dbg_4line/Makefile
-$PROJ_SRC_ROOT/soc_verif/nuclei_ctest_gen/sdk/top_ctest/jtag_ctest/jtag_dbg_4line/README.TXT
+$PROJ_SRC_ROOT/soc_verif/ns_subrepo/top_ctest/jtag_ctest/jtag_chain_4wire/main.c
+$PROJ_SRC_ROOT/soc_verif/ns_subrepo/top_ctest/jtag_ctest/jtag_chain_4wire/main.simargs
+$PROJ_SRC_ROOT/soc_verif/ns_subrepo/top_ctest/jtag_ctest/jtag_chain_4wire/README.TXT
 
-$PROJ_SRC_ROOT/soc_verif/nuclei_ctest_gen/sdk/top_ctest/sram_ctest/sram_cpu_mode_test/main.c
-$PROJ_SRC_ROOT/soc_verif/nuclei_ctest_gen/sdk/top_ctest/sram_ctest/sram_cpu_mode_test/Makefile
+$PROJ_SRC_ROOT/soc_verif/ns_subrepo/top_ctest/sram_ctest/sram_cpu_mode_test/main.c
 
-$PROJ_SRC_ROOT/soc_verif/nuclei_ctest_gen/sdk/top_ctest/sram_ctest/big_sram_internal_test/main.c
-$PROJ_SRC_ROOT/soc_verif/nuclei_ctest_gen/sdk/top_ctest/sram_ctest/big_sram_internal_test/Makefile
+$PROJ_SRC_ROOT/soc_verif/ns_subrepo/top_ctest/sram_ctest/big_sram_internal_test/main.c
 
-$PROJ_SRC_ROOT/soc_verif/nuclei_ctest_gen/sdk/top_ctest/sram_ctest/full_addr_scan/main.c
-$PROJ_SRC_ROOT/soc_verif/nuclei_ctest_gen/sdk/top_ctest/sram_ctest/full_addr_scan/Makefile
-$PROJ_SRC_ROOT/soc_verif/nuclei_ctest_gen/sdk/top_ctest/sram_ctest/full_addr_scan/main.simargs
+$PROJ_SRC_ROOT/soc_verif/ns_subrepo/top_ctest/sram_ctest/full_addr_scan/main.c
+$PROJ_SRC_ROOT/soc_verif/ns_subrepo/top_ctest/sram_ctest/full_addr_scan/main.simargs
 
-$PROJ_SRC_ROOT/soc_verif/nuclei_ctest_gen/sdk/top_ctest/sram_ctest/tb_sram_scan/main.c
-$PROJ_SRC_ROOT/soc_verif/nuclei_ctest_gen/sdk/top_ctest/sram_ctest/tb_sram_scan/Makefile
-$PROJ_SRC_ROOT/soc_verif/nuclei_ctest_gen/sdk/top_ctest/sram_ctest/tb_sram_scan/main.simargs
+$PROJ_SRC_ROOT/soc_verif/ns_subrepo/top_ctest/sram_ctest/tb_sram_scan/main.c
+$PROJ_SRC_ROOT/soc_verif/ns_subrepo/top_ctest/sram_ctest/tb_sram_scan/main.simargs
 
-$PROJ_SRC_ROOT/soc_verif/nuclei_ctest_gen/sdk/top_ctest/sram_ctest/sram_dma_mode_test/main.c
-$PROJ_SRC_ROOT/soc_verif/nuclei_ctest_gen/sdk/top_ctest/sram_ctest/sram_dma_mode_test/Makefile
+$PROJ_SRC_ROOT/soc_verif/ns_subrepo/top_ctest/sram_ctest/sram_dma_mode_test/main.c

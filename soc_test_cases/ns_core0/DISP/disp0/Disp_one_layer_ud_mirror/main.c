@@ -5,10 +5,7 @@
 
 #define DISP_LUT_BUFFER 1024
 
-extern _disp_dev lcddisp;
 extern DISP_HandleTypeDef  DISP_Handler;
-extern DISP_LayerCfgTypeDef pLayerCfg;
-extern uint8_t framebufferaddr[DISP_ARGB8888_BUFFER];
 
 uint8_t lut_buffer_8[DISP_LUT_BUFFER] = {0x12,0x5a,0xa5,0xaa,0x55,0xa5,0x12,0x56,0x34,0x78,0x12,0x78,0x12,0x78,0x34,0x78,
                                     0x12,0x5a,0xa5,0xaa,0x55,0xa5,0x12,0x56,0x34,0x78,0x12,0x78,0x12,0x78,0x34,0x78,
@@ -75,7 +72,7 @@ uint8_t lut_buffer_8[DISP_LUT_BUFFER] = {0x12,0x5a,0xa5,0xaa,0x55,0xa5,0x12,0x56
                                     0x12,0x5a,0xa5,0xaa,0x55,0xa5,0x12,0x56,0x34,0x78,0x12,0x78,0x12,0x78,0x34,0x78,
                                     0x12,0x5a,0xa5,0xaa,0x55,0xa5,0x12,0x56,0x34,0x78,0x12,0x78,0x12,0x78,0x34,0x78,};
 
-int main(void)
+void main(void)
 {
     #ifdef MISC_HAS_DISP0_HAS_CLK
     disp0_clk_en(ENABLE);
@@ -85,7 +82,7 @@ int main(void)
     disp0_set_rst(ENABLE);
     #endif
     #ifdef MISC_HAS_DISP_PIX_CLK_DIV
-    disp_pix_clk_div(3);
+    disp_pix_clk_div(60);
     #endif
 
     #ifdef MISC_HAS_RTC0_HAS_CLK
@@ -101,23 +98,26 @@ int main(void)
     #if defined(__DCACHE_PRESENT) && __DCACHE_PRESENT == 1
     DisableDCache();
     #endif
-
-    printf("lut buffer transfer start!\r\n");
+    uint8_t *lut_buffer_layer1 = (uint8_t*)(LAYER1_SRAM);
+    uint8_t *lut_buffer_layer2 = (uint8_t*)(LAYER2_SRAM);
     
-    uint8_t *lut_buffer_layer1 = ADDR8P(LAYER1_SRAM);
-    uint8_t *lut_buffer_layer2 = ADDR8P(LAYER2_SRAM);
+#ifndef CFG_SIMULATION 
+    printf("lut buffer transfer start!\r\n");
+#endif
+    /* for L8, AL44, AL88, need loading CLUT */
     for (uint32_t i = 0; i < DISP_LUT_BUFFER; i++) {
         lut_buffer_layer1[i] = lut_buffer_8[i];
         lut_buffer_layer2[i] = lut_buffer_8[i];
     }
-
+#ifndef CFG_SIMULATION
     printf("DISP register Start\r\n");
-    
+#endif
+    /* initial foreground layer */
     LCD_Init(ONE_LAYER);
     /* enable up and down mirror, color frame buffer start address must be the first pixel of last line */
     DISP_Layer0MirrorConfig(&DISP_Handler, DISP_L0MIR_UDMR, ENABLE);
-    
-    __HAL_DISP_RELOAD_CONFIG(&DISP_Handler);
+    /* reload register immediately and enable DISP */
+    __HAL_DISP_RELOAD_IM_CONFIG(&DISP_Handler);
     __HAL_DISP_ENABLE(&DISP_Handler);
 
     while (1) {
@@ -132,5 +132,5 @@ int main(void)
         }   
     }
 
-    return 0;
+    while (1);
 }

@@ -8,8 +8,7 @@
 #define DES_COLOR_FORM      G2D_DPCTL_DPF_RGB565
 #define DES_BUFFER          G2D_ARGB8888_OUT_BUFFER
 
-G2D_HandleTypeDef hg2d;
-G2D_LayerCfgTypeDef g2dLayerCfg;
+G2D_HandleTypeDef hg2d = {0};
 
 void g2d_init(void)
 {

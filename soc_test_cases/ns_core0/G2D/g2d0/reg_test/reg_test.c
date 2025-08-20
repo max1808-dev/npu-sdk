@@ -241,15 +241,13 @@ static inline void __attribute__((optimize("O0"))) REG_CLK_DIS_CHECK(addr_xlen a
 {
     uint8_t volatile state1, state2, state3=0;
     
-    REG32(addr) = 0XFFFFFFFF;
-
     state1=(0==REG32(addr));
     
     for(int i =0;i<20;i++)
     {
         __NOP();
     }
-    if(index_for_clk_diable==2)
+    if(index_for_clk_diable==1)
     {
         index_for_clk_diable=0;
         #ifndef CFG_SIMULATION
@@ -591,7 +589,7 @@ uint32_t volatile delta_mcycle2;
     /*
     field_name: ver                      field_range: 31:0             field_access: ro  
     */
-    REG_DefVal_CHECK(0x10070080,0x10008);
+    REG_DefVal_CHECK(0x10070080,0x10101);
 
     /*********************TEST FOR CLOCK DIVISION 1*********************/
 
@@ -604,6 +602,7 @@ uint32_t volatile delta_mcycle2;
     #if defined(__DCACHE_PRESENT) && __DCACHE_PRESENT == 1
         DisableDCache();
     #endif
+    __RV_CSR_CLEAR(CSR_MMISC_CTL,MMISC_CTL_BPU);
     start_mcycle1=__RV_CSR_READ(CSR_MCYCLE);
 
     /*testing for  CTL: addr=0x10070000*/
@@ -892,7 +891,7 @@ uint32_t volatile delta_mcycle2;
     /*
     field_name: ver                      field_range: 31:0             field_access: ro  
     */
-    REG_RO_Double_Check(0x10070080, 0x10008, 0xFFFFFFFF);
+    REG_RO_Double_Check(0x10070080, 0x10101, 0xFFFFFFFF);
 
     delta_mcycle1=__RV_CSR_READ(CSR_MCYCLE)-start_mcycle1;
 
@@ -1190,7 +1189,7 @@ uint32_t volatile delta_mcycle2;
     /*
     field_name: ver                      field_range: 31:0             field_access: ro  
     */
-    REG_RO_Double_Check(0x10070080, 0x10008, 0xFFFFFFFF);
+    REG_RO_Double_Check(0x10070080, 0x10101, 0xFFFFFFFF);
 
     delta_mcycle2=__RV_CSR_READ(CSR_MCYCLE)-start_mcycle2;
 
@@ -1208,6 +1207,7 @@ uint32_t volatile delta_mcycle2;
     #if defined(__DCACHE_PRESENT) && __DCACHE_PRESENT == 1
         EnableDCache();
     #endif
+    __RV_CSR_SET(CSR_MMISC_CTL,MMISC_CTL_BPU);
     #ifdef MISC_HAS_G2D0_HAS_CLK
 
     g2d0_clk_en(DISABLE);
@@ -1798,7 +1798,7 @@ uint32_t volatile delta_mcycle2;
     /*
     field_name: ver                      field_range: 31:0             field_access: ro  
     */
-    REG_DefVal_CHECK(0x10070080,0x10008);
+    REG_DefVal_CHECK(0x10070080,0x10101);
 
     #endif
 

@@ -241,15 +241,13 @@ static inline void __attribute__((optimize("O0"))) REG_CLK_DIS_CHECK(addr_xlen a
 {
     uint8_t volatile state1, state2, state3=0;
     
-    REG32(addr) = 0XFFFFFFFF;
-
     state1=(0==REG32(addr));
     
     for(int i =0;i<20;i++)
     {
         __NOP();
     }
-    if(index_for_clk_diable==2)
+    if(index_for_clk_diable==1)
     {
         index_for_clk_diable=0;
         #ifndef CFG_SIMULATION
@@ -499,7 +497,11 @@ uint32_t volatile delta_mcycle2;
 
     /*testing for  IE: addr=0x10030074*/
     /*
-    field_name: reserved                 field_range: 31:11            field_access: ro  
+    field_name: reserved                 field_range: 31:15            field_access: ro  
+    field_name: boot_ack_fail_en         field_range: 14:14            field_access: rw  
+    field_name: boot_ack_pass_en         field_range: 13:13            field_access: rw  
+    field_name: voltage_switch_fail_en   field_range: 12:12            field_access: rw  
+    field_name: voltage_switch_pass_en   field_range: 11:11            field_access: rw  
     field_name: busy0_end_en             field_range: 10:10            field_access: rw  
     field_name: block_done_en            field_range: 9:9              field_access: rw  
     field_name: irq_check_en             field_range: 8:8              field_access: rw  
@@ -549,6 +551,13 @@ uint32_t volatile delta_mcycle2;
     */
     REG_DefVal_CHECK(0x10030094,0x0);
 
+    /*testing for  PAD_CTRL: addr=0x10030098*/
+    /*
+    field_name: reserved                 field_range: 31:10            field_access: ro  
+    field_name: pad_ctrl                 field_range: 9:0              field_access: rw  
+    */
+    REG_DefVal_CHECK(0x10030098,0x3ff);
+
     /*********************TEST FOR CLOCK DIVISION 1*********************/
 
     #if defined(__CCM_PRESENT) && __CCM_PRESENT == 1 && __DCACHE_PRESENT == 1
@@ -560,6 +569,7 @@ uint32_t volatile delta_mcycle2;
     #if defined(__DCACHE_PRESENT) && __DCACHE_PRESENT == 1
         DisableDCache();
     #endif
+    __RV_CSR_CLEAR(CSR_MMISC_CTL,MMISC_CTL_BPU);
     start_mcycle1=__RV_CSR_READ(CSR_MCYCLE);
 
     /*testing for EWR CMD_ARG: addr=0x10030024*/
@@ -708,7 +718,11 @@ uint32_t volatile delta_mcycle2;
 
     /*testing for  IE: addr=0x10030074*/
     /*
-    field_name: reserved                 field_range: 31:11            field_access: ro  
+    field_name: reserved                 field_range: 31:15            field_access: ro  
+    field_name: boot_ack_fail_en         field_range: 14:14            field_access: rw  
+    field_name: boot_ack_pass_en         field_range: 13:13            field_access: rw  
+    field_name: voltage_switch_fail_en   field_range: 12:12            field_access: rw  
+    field_name: voltage_switch_pass_en   field_range: 11:11            field_access: rw  
     field_name: busy0_end_en             field_range: 10:10            field_access: rw  
     field_name: block_done_en            field_range: 9:9              field_access: rw  
     field_name: irq_check_en             field_range: 8:8              field_access: rw  
@@ -721,13 +735,13 @@ uint32_t volatile delta_mcycle2;
     field_name: rx_irq_en                field_range: 1:1              field_access: rw  
     field_name: tx_irq_en                field_range: 0:0              field_access: rw  
     */
-    REG_PWR_Double_Check(0x10030074, 0x0, (0x00000000 & 0x7ff | 0), 0x0, 0x7ff);
+    REG_PWR_Double_Check(0x10030074, 0x0, (0x00000000 & 0x7fff | 0), 0x0, 0x7fff);
 
-    REG_PWR_Double_Check(0x10030074, 0x0, (0xFFFFFFFF & 0x7ff | 0), 0x7ff, 0x7ff);
+    REG_PWR_Double_Check(0x10030074, 0x0, (0xFFFFFFFF & 0x7fff | 0), 0x7fff, 0x7fff);
 
-    REG_PWR_Double_Check(0x10030074, 0x0, (0x55555555 & 0x7ff | 0), 0x555, 0x7ff);
+    REG_PWR_Double_Check(0x10030074, 0x0, (0x55555555 & 0x7fff | 0), 0x5555, 0x7fff);
 
-    REG_PWR_Double_Check(0x10030074, 0x0, (0xAAAAAAAA & 0x7ff | 0), 0x2aa, 0x7ff);
+    REG_PWR_Double_Check(0x10030074, 0x0, (0xAAAAAAAA & 0x7fff | 0), 0x2aaa, 0x7fff);
 
     /*testing for EWR SAMPLE_DDR: addr=0x10030078*/
     /*
@@ -775,6 +789,19 @@ uint32_t volatile delta_mcycle2;
     REG_PWR_Double_Check(0x10030094, 0x0, (0x55555555 & 0x0 | 0), 0x0, 0x0);
 
     REG_PWR_Double_Check(0x10030094, 0x0, (0xAAAAAAAA & 0x0 | 0), 0x0, 0x0);
+
+    /*testing for  PAD_CTRL: addr=0x10030098*/
+    /*
+    field_name: reserved                 field_range: 31:10            field_access: ro  
+    field_name: pad_ctrl                 field_range: 9:0              field_access: rw  
+    */
+    REG_PWR_Double_Check(0x10030098, 0x3ff, (0x00000000 & 0x3ff | 0), 0x0, 0x3ff);
+
+    REG_PWR_Double_Check(0x10030098, 0x3ff, (0xFFFFFFFF & 0x3ff | 0), 0x3ff, 0x3ff);
+
+    REG_PWR_Double_Check(0x10030098, 0x3ff, (0x55555555 & 0x3ff | 0), 0x155, 0x3ff);
+
+    REG_PWR_Double_Check(0x10030098, 0x3ff, (0xAAAAAAAA & 0x3ff | 0), 0x2aa, 0x3ff);
 
     delta_mcycle1=__RV_CSR_READ(CSR_MCYCLE)-start_mcycle1;
 
@@ -932,7 +959,11 @@ uint32_t volatile delta_mcycle2;
 
     /*testing for  IE: addr=0x10030074*/
     /*
-    field_name: reserved                 field_range: 31:11            field_access: ro  
+    field_name: reserved                 field_range: 31:15            field_access: ro  
+    field_name: boot_ack_fail_en         field_range: 14:14            field_access: rw  
+    field_name: boot_ack_pass_en         field_range: 13:13            field_access: rw  
+    field_name: voltage_switch_fail_en   field_range: 12:12            field_access: rw  
+    field_name: voltage_switch_pass_en   field_range: 11:11            field_access: rw  
     field_name: busy0_end_en             field_range: 10:10            field_access: rw  
     field_name: block_done_en            field_range: 9:9              field_access: rw  
     field_name: irq_check_en             field_range: 8:8              field_access: rw  
@@ -945,13 +976,13 @@ uint32_t volatile delta_mcycle2;
     field_name: rx_irq_en                field_range: 1:1              field_access: rw  
     field_name: tx_irq_en                field_range: 0:0              field_access: rw  
     */
-    REG_PWR_Double_Check(0x10030074, 0x0, (0x00000000 & 0x7ff | 0), 0x0, 0x7ff);
+    REG_PWR_Double_Check(0x10030074, 0x0, (0x00000000 & 0x7fff | 0), 0x0, 0x7fff);
 
-    REG_PWR_Double_Check(0x10030074, 0x0, (0xFFFFFFFF & 0x7ff | 0), 0x7ff, 0x7ff);
+    REG_PWR_Double_Check(0x10030074, 0x0, (0xFFFFFFFF & 0x7fff | 0), 0x7fff, 0x7fff);
 
-    REG_PWR_Double_Check(0x10030074, 0x0, (0x55555555 & 0x7ff | 0), 0x555, 0x7ff);
+    REG_PWR_Double_Check(0x10030074, 0x0, (0x55555555 & 0x7fff | 0), 0x5555, 0x7fff);
 
-    REG_PWR_Double_Check(0x10030074, 0x0, (0xAAAAAAAA & 0x7ff | 0), 0x2aa, 0x7ff);
+    REG_PWR_Double_Check(0x10030074, 0x0, (0xAAAAAAAA & 0x7fff | 0), 0x2aaa, 0x7fff);
 
     /*testing for EWR SAMPLE_DDR: addr=0x10030078*/
     /*
@@ -1000,6 +1031,19 @@ uint32_t volatile delta_mcycle2;
 
     REG_PWR_Double_Check(0x10030094, 0x0, (0xAAAAAAAA & 0x0 | 0), 0x0, 0x0);
 
+    /*testing for  PAD_CTRL: addr=0x10030098*/
+    /*
+    field_name: reserved                 field_range: 31:10            field_access: ro  
+    field_name: pad_ctrl                 field_range: 9:0              field_access: rw  
+    */
+    REG_PWR_Double_Check(0x10030098, 0x3ff, (0x00000000 & 0x3ff | 0), 0x0, 0x3ff);
+
+    REG_PWR_Double_Check(0x10030098, 0x3ff, (0xFFFFFFFF & 0x3ff | 0), 0x3ff, 0x3ff);
+
+    REG_PWR_Double_Check(0x10030098, 0x3ff, (0x55555555 & 0x3ff | 0), 0x155, 0x3ff);
+
+    REG_PWR_Double_Check(0x10030098, 0x3ff, (0xAAAAAAAA & 0x3ff | 0), 0x2aa, 0x3ff);
+
     delta_mcycle2=__RV_CSR_READ(CSR_MCYCLE)-start_mcycle2;
 
     sdio0_clk_div(0);
@@ -1016,6 +1060,7 @@ uint32_t volatile delta_mcycle2;
     #if defined(__DCACHE_PRESENT) && __DCACHE_PRESENT == 1
         EnableDCache();
     #endif
+    __RV_CSR_SET(CSR_MMISC_CTL,MMISC_CTL_BPU);
     #ifdef MISC_HAS_SDIO0_HAS_CLK
 
     sdio0_clk_en(DISABLE);
@@ -1118,7 +1163,11 @@ uint32_t volatile delta_mcycle2;
 
     /*testing for  IE: addr=0x10030074*/
     /*
-    field_name: reserved                 field_range: 31:11            field_access: ro  
+    field_name: reserved                 field_range: 31:15            field_access: ro  
+    field_name: boot_ack_fail_en         field_range: 14:14            field_access: rw  
+    field_name: boot_ack_pass_en         field_range: 13:13            field_access: rw  
+    field_name: voltage_switch_fail_en   field_range: 12:12            field_access: rw  
+    field_name: voltage_switch_pass_en   field_range: 11:11            field_access: rw  
     field_name: busy0_end_en             field_range: 10:10            field_access: rw  
     field_name: block_done_en            field_range: 9:9              field_access: rw  
     field_name: irq_check_en             field_range: 8:8              field_access: rw  
@@ -1167,6 +1216,13 @@ uint32_t volatile delta_mcycle2;
     field_name: stop                     field_range: 0:0              field_access: w1c 
     */
     REG_CLK_DIS_CHECK(0x10030094);
+
+    /*testing for  PAD_CTRL: addr=0x10030098*/
+    /*
+    field_name: reserved                 field_range: 31:10            field_access: ro  
+    field_name: pad_ctrl                 field_range: 9:0              field_access: rw  
+    */
+    REG_CLK_DIS_CHECK(0x10030098);
 
     sdio0_clk_en(ENABLE);
 
@@ -1276,7 +1332,11 @@ uint32_t volatile delta_mcycle2;
 
     /*testing for  IE: addr=0x10030074*/
     /*
-    field_name: reserved                 field_range: 31:11            field_access: ro  
+    field_name: reserved                 field_range: 31:15            field_access: ro  
+    field_name: boot_ack_fail_en         field_range: 14:14            field_access: rw  
+    field_name: boot_ack_pass_en         field_range: 13:13            field_access: rw  
+    field_name: voltage_switch_fail_en   field_range: 12:12            field_access: rw  
+    field_name: voltage_switch_pass_en   field_range: 11:11            field_access: rw  
     field_name: busy0_end_en             field_range: 10:10            field_access: rw  
     field_name: block_done_en            field_range: 9:9              field_access: rw  
     field_name: irq_check_en             field_range: 8:8              field_access: rw  
@@ -1325,6 +1385,13 @@ uint32_t volatile delta_mcycle2;
     field_name: stop                     field_range: 0:0              field_access: w1c 
     */
     REG_CLK_DIS_CHECK(0x10030094);
+
+    /*testing for  PAD_CTRL: addr=0x10030098*/
+    /*
+    field_name: reserved                 field_range: 31:10            field_access: ro  
+    field_name: pad_ctrl                 field_range: 9:0              field_access: rw  
+    */
+    REG_CLK_DIS_CHECK(0x10030098);
 
     sdio0_set_rst(ENABLE);
 
@@ -1426,7 +1493,11 @@ uint32_t volatile delta_mcycle2;
 
     /*testing for  IE: addr=0x10030074*/
     /*
-    field_name: reserved                 field_range: 31:11            field_access: ro  
+    field_name: reserved                 field_range: 31:15            field_access: ro  
+    field_name: boot_ack_fail_en         field_range: 14:14            field_access: rw  
+    field_name: boot_ack_pass_en         field_range: 13:13            field_access: rw  
+    field_name: voltage_switch_fail_en   field_range: 12:12            field_access: rw  
+    field_name: voltage_switch_pass_en   field_range: 11:11            field_access: rw  
     field_name: busy0_end_en             field_range: 10:10            field_access: rw  
     field_name: block_done_en            field_range: 9:9              field_access: rw  
     field_name: irq_check_en             field_range: 8:8              field_access: rw  
@@ -1475,6 +1546,13 @@ uint32_t volatile delta_mcycle2;
     field_name: stop                     field_range: 0:0              field_access: w1c 
     */
     REG_DefVal_CHECK(0x10030094,0x0);
+
+    /*testing for  PAD_CTRL: addr=0x10030098*/
+    /*
+    field_name: reserved                 field_range: 31:10            field_access: ro  
+    field_name: pad_ctrl                 field_range: 9:0              field_access: rw  
+    */
+    REG_DefVal_CHECK(0x10030098,0x3ff);
 
     #endif
 

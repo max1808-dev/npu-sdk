@@ -1,138 +1,35 @@
+/**
+  * Copyright (c) 2019 Nuclei Limited. All rights reserved.
+  *
+  * SPDX-License-Identifier: Apache-2.0
+  *
+  * Licensed under the Apache License, Version 2.0 (the License); you may
+  * not use this file except in compliance with the License.
+  * You may obtain a copy of the License at
+  *
+  * www.apache.org/licenses/LICENSE-2.0
+  *
+  * Unless required by applicable law or agreed to in writing, software
+  * distributed under the License is distributed on an AS IS BASIS, WITHOUT
+  * WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  * See the License for the specific language governing permissions and
+  * limitations under the License.
+  */
+
 #include <stdio.h>
 #include "ns_sdk_hal.h"
 
-#define BLKSIZE 32
-uint8_t tempbuff[BLKSIZE] = {0};
-uint8_t readrxfifo[BLKSIZE] = {0};
-uint32_t n = 0, j = 0;
-uint8_t clkdiv = 0;
-uint8_t state = 0;
+#define BLKSIZE     128
+#define BLKNUM      1
+#define DATASIZE    BLKSIZE/4
+uint32_t txdata[DATASIZE] = {0};
+uint32_t rxdata[DATASIZE] = {0};
 
-extern SDIO_CmdInitTypeDef SDIO_CmdInitStructure;
-extern SDIO_DataSetupTypeDef SDIO_DataSetupStruct;
+volatile uint32_t rx_index, tx_index = 0;
 
-void sdr_1bit_wr_cmd()
-{
-    int32_t status = 0;
-    SDIO_SetDateTimeout(SDIO0, 0xffffffff);
+SDIO_CmdInitTypeDef sdio_cmdinit;
 
-    /* CDM0 cfg for entering into idle state */
-    SDIO_CmdInitStructInit(SDIO0, &SDIO_CmdInitStructure);
-    SDIO_CmdInitStructure.SDIO_Argument = 0x0;
-    SDIO_CmdInitStructure.SDIO_CmdIndex = SDMMC_CMD_GO_IDLE_STATE;
-    SDIO_CmdInitStructure.SDIO_No_Rsp = SDIO_CMD_OP_RSP_NO;
-    SDIO_CmdInitStructure.SDIO_No_Rsp_Len = SDIO_CMD_OP_RSP_LEN_48;
-    SDIO_CmdInitStructure.SDIO_CrcEn = SDIO_CMD_OP_CRC_ENABLE;
-    SDIO_SendCommand(SDIO0, &SDIO_CmdInitStructure);
-    do{
-        status = SDIO_GetFlagStatus(SDIO0, SDIO_STATUS_EOT);  
-    }while(status == 0); 
-    SDIO_ClearFlag(SDIO0, SDIO_STATUS_EOT);
-
-    /* CMD1 for checking device */
-    SDIO_CmdInitStructInit(SDIO0, &SDIO_CmdInitStructure);
-    SDIO_CmdInitStructure.SDIO_Argument = 0x0;
-    SDIO_CmdInitStructure.SDIO_CmdIndex = SDMMC_CMD_SEND_OP_COND;
-    SDIO_CmdInitStructure.SDIO_No_Rsp = SDIO_CMD_OP_RSP_YES;
-    SDIO_CmdInitStructure.SDIO_No_Rsp_Len = SDIO_CMD_OP_RSP_LEN_48;
-    SDIO_CmdInitStructure.SDIO_CrcEn = SDIO_CMD_OP_CRC_ENABLE;
-    SDIO_SendCommand(SDIO0, &SDIO_CmdInitStructure);
-    do{
-        status = SDIO_GetFlagStatus(SDIO0, SDIO_STATUS_EOT);  
-    }while(status == 0); 
-    SDIO_ClearFlag(SDIO0, SDIO_STATUS_EOT);
-
-    SDIO_CmdInitStructInit(SDIO0, &SDIO_CmdInitStructure);
-    SDIO_CmdInitStructure.SDIO_Argument = 0xc0ff8080;
-    SDIO_CmdInitStructure.SDIO_CmdIndex = SDMMC_CMD_SEND_OP_COND;
-    SDIO_CmdInitStructure.SDIO_No_Rsp = SDIO_CMD_OP_RSP_YES;
-    SDIO_CmdInitStructure.SDIO_No_Rsp_Len = SDIO_CMD_OP_RSP_LEN_48;
-    SDIO_CmdInitStructure.SDIO_CrcEn = SDIO_CMD_OP_CRC_ENABLE;
-    SDIO_SendCommand(SDIO0, &SDIO_CmdInitStructure);
-    do{
-        status = SDIO_GetFlagStatus(SDIO0, SDIO_STATUS_EOT);  
-    }while(status == 0); 
-    SDIO_ClearFlag(SDIO0, SDIO_STATUS_EOT);
-
-    /* CDM7 cfg for adjusting trans mode */
-    SDIO_CmdInitStructInit(SDIO0, &SDIO_CmdInitStructure);
-    SDIO_CmdInitStructure.SDIO_Argument = 0x10000;
-    SDIO_CmdInitStructure.SDIO_CmdIndex = SDMMC_CMD_SEL_DESEL_CARD;
-    SDIO_CmdInitStructure.SDIO_No_Rsp = SDIO_CMD_OP_RSP_YES;
-    SDIO_CmdInitStructure.SDIO_No_Rsp_Len = SDIO_CMD_OP_RSP_LEN_48;
-    SDIO_CmdInitStructure.SDIO_CrcEn = SDIO_CMD_OP_CRC_ENABLE;
-    SDIO_SendCommand(SDIO0, &SDIO_CmdInitStructure);
-    do{
-        status = SDIO_GetFlagStatus(SDIO0, SDIO_STATUS_EOT);  
-    }while(status == 0); 
-    SDIO_ClearFlag(SDIO0, SDIO_STATUS_EOT);
-
-    printf("init finish\n");
-
-    /* for cfg CMD24 to write data */
-    SDIO_Clock_Set(SDIO0, 0x31);
-    SDIO_DataSetupStructInit(SDIO0, &SDIO_DataSetupStruct);
-    SDIO_DataSetupStruct.Data_en = SDIO_DATA_SETUP_CHANNEL_ENABLE;
-    SDIO_DataSetupStruct.Data_rwn = SDIO_DATA_SETUP_RWN_WRITE;
-    SDIO_DataSetupStruct.Data_mode = SDIO_DATA_SETUP_MODE_SINGLE;
-    SDIO_DataSetupStruct.Block_num = SDIO_DATA_SETUP_BLOCK_NUM(0);
-    SDIO_DataSetupStruct.Block_size = SDIO_DATA_SETUP_BLOCK_SIZE(BLKSIZE*4-1);
-    SDIO_DataSetup(SDIO0, &SDIO_DataSetupStruct);
-
-    /* CMD24 for writting data */
-    SDIO_CmdInitStructInit(SDIO0, &SDIO_CmdInitStructure);
-    SDIO_CmdInitStructure.SDIO_No_Rsp = SDIO_CMD_OP_RSP_NO;
-    SDIO_CmdInitStructure.SDIO_No_Rsp_Len = SDIO_CMD_OP_RSP_LEN_136;
-    SDIO_CmdInitStructure.SDIO_CrcEn = SDIO_CMD_OP_CRC_ENABLE;
-    SDIO_CmdInitStructure.SDIO_Busy = SDIO_CMD_OP_BUSY_DISABLE;
-    SDIO_CmdInitStructure.SDIO_Power_Up = SDIO_CMD_OP_POWER_UP_DISABLE;
-    SDIO_CmdInitStructure.SDIO_CmdIndex = SDMMC_CMD_WRITE_SINGLE_BLOCK;
-    SDIO_CmdInitStructure.SDIO_Argument = 0x0;
-    SDIO_SendCommand(SDIO0, &SDIO_CmdInitStructure);
-
-    while(n < BLKSIZE)
-    {
-        while(SDIO_GET_IP_FLAG(SDIO0, SDIO_IP_TXFULL));  
-        SDIO_SendData(SDIO0, tempbuff[n]);
-        n++;
-    }
-    do{
-        status = SDIO_GetFlagStatus(SDIO0, SDIO_STATUS_EOT);  
-    }while(status == 0); 
-    SDIO_ClearFlag(SDIO0, SDIO_STATUS_EOT);  
-
-    /* for cfg CMD24 to read data */
-    SDIO_DataSetupStructInit(SDIO0, &SDIO_DataSetupStruct);
-    SDIO_DataSetupStruct.Data_en = SDIO_DATA_SETUP_CHANNEL_ENABLE;
-    SDIO_DataSetupStruct.Data_rwn = SDIO_DATA_SETUP_RWN_READ;
-    SDIO_DataSetupStruct.Data_mode = SDIO_DATA_SETUP_MODE_SINGLE;
-    SDIO_DataSetupStruct.Block_num = SDIO_DATA_SETUP_BLOCK_NUM(0);
-    SDIO_DataSetupStruct.Block_size = SDIO_DATA_SETUP_BLOCK_SIZE(BLKSIZE*4-1);
-    SDIO_DataSetup(SDIO0, &SDIO_DataSetupStruct);
-
-    /* CMD17 for reading data */
-    SDIO_CmdInitStructInit(SDIO0, &SDIO_CmdInitStructure);
-    SDIO_CmdInitStructure.SDIO_No_Rsp = SDIO_CMD_OP_RSP_NO;
-    SDIO_CmdInitStructure.SDIO_No_Rsp_Len = SDIO_CMD_OP_RSP_LEN_136;
-    SDIO_CmdInitStructure.SDIO_CrcEn = SDIO_CMD_OP_CRC_ENABLE;
-    SDIO_CmdInitStructure.SDIO_Busy = SDIO_CMD_OP_BUSY_DISABLE;
-    SDIO_CmdInitStructure.SDIO_Power_Up = SDIO_CMD_OP_POWER_UP_DISABLE;
-    SDIO_CmdInitStructure.SDIO_CmdIndex = SDMMC_CMD_READ_SINGLE_BLOCK;
-    SDIO_CmdInitStructure.SDIO_Argument = 0x0;
-    SDIO_SendCommand(SDIO0, &SDIO_CmdInitStructure);
-
-    while(j < BLKSIZE){
-        while(SDIO_GET_IP_FLAG(SDIO0, SDIO_IP_RXEMPTY)); 
-        readrxfifo[j] = SDIO_ReadData(SDIO0);
-        j++;
-    }
-    do{
-        status = SDIO_GetFlagStatus(SDIO0, SDIO_STATUS_EOT);  
-    }while(status == 0); 
-    SDIO_ClearFlag(SDIO0, SDIO_STATUS_EOT); 
-}
-
-ErrStatus MemoryCompare(uint8_t* src, uint8_t* dst, uint16_t length)
+ErrStatus MemoryCompare(uint32_t* src, uint32_t* dst, uint16_t length)
 {
     while (length--) {
         if(*src++ != *dst++) {
@@ -142,30 +39,152 @@ ErrStatus MemoryCompare(uint8_t* src, uint8_t* dst, uint16_t length)
     return SUCCESS;
 }
 
+void sdr_1bit_wr_test()
+{
+    int32_t status = 0;
+
+    /* CDM0 cfg for entering into idle state */
+    SDIO_CmdInitStructInit(&sdio_cmdinit);
+    sdio_cmdinit.SDIO_Argument         = 0U;
+    sdio_cmdinit.SDIO_CmdIndex         = SDMMC_CMD_GO_IDLE_STATE;
+    sdio_cmdinit.SDIO_Response         = SDIO_CMD_OP_RSP_NO;
+    sdio_cmdinit.SDIO_CrcEn            = SDIO_CMD_OP_CRC_ENABLE;
+    sdio_cmdinit.SDIO_CrcCheck         = SDIO_CMD_OP_CRC_CHECK_ENABLE;
+    sdio_cmdinit.SDIO_BusyCheck        = SDIO_CMD_OP_BUSY_ENABLE;
+    sdio_cmdinit.SDIO_PowerUp          = SDIO_CMD_OP_POWER_UP_ENABLE;
+    SDIO_SendCommand(SDIO0, &sdio_cmdinit);
+    do {
+        status = SDIO_GetFlagStatus(SDIO0, SDIO_STATUS_EOT);  
+    } while(status == 0); 
+    SDIO_ClearFlag(SDIO0, SDIO_STATUS_EOT);
+
+    /* CMD1 for checking device */
+    SDIO_CmdInitStructInit(&sdio_cmdinit);
+    sdio_cmdinit.SDIO_Argument         = 0xc0ff8080;
+    sdio_cmdinit.SDIO_CmdIndex         = SDMMC_CMD_SEND_OP_COND;
+    sdio_cmdinit.SDIO_Response         = SDIO_CMD_OP_RSP_YES;
+    sdio_cmdinit.SDIO_RspLen           = SDIO_CMD_OP_RSP_LEN_48;
+    sdio_cmdinit.SDIO_CrcEn            = SDIO_CMD_OP_CRC_ENABLE;
+    sdio_cmdinit.SDIO_CrcCheck         = SDIO_CMD_OP_CRC_CHECK_ENABLE;
+    sdio_cmdinit.SDIO_BusyCheck        = SDIO_CMD_OP_BUSY_ENABLE;
+    SDIO_SendCommand(SDIO0, &sdio_cmdinit);
+    do {
+        status = SDIO_GetFlagStatus(SDIO0, SDIO_STATUS_EOT);  
+    } while(status == 0); 
+    SDIO_ClearFlag(SDIO0, SDIO_STATUS_EOT);
+
+    /* CDM7 cfg for adjusting trans mode */
+    SDIO_CmdInitStructInit(&sdio_cmdinit);
+    sdio_cmdinit.SDIO_Argument         = 0x10000;
+    sdio_cmdinit.SDIO_CmdIndex         = SDMMC_CMD_SEL_DESEL_CARD;
+    sdio_cmdinit.SDIO_Response         = SDIO_CMD_OP_RSP_YES;
+    sdio_cmdinit.SDIO_RspLen           = SDIO_CMD_OP_RSP_LEN_48;
+    sdio_cmdinit.SDIO_CrcEn            = SDIO_CMD_OP_CRC_ENABLE;
+    sdio_cmdinit.SDIO_CrcCheck         = SDIO_CMD_OP_CRC_CHECK_ENABLE;
+    sdio_cmdinit.SDIO_BusyCheck        = SDIO_CMD_OP_BUSY_ENABLE;
+    SDIO_SendCommand(SDIO0, &sdio_cmdinit);
+    do {
+        status = SDIO_GetFlagStatus(SDIO0, SDIO_STATUS_EOT);  
+    } while(status == 0); 
+    SDIO_ClearFlag(SDIO0, SDIO_STATUS_EOT);
+
+    /* config sdio */
+    /* --------------------------wirte date----1line mode--blk--blksize---normal mode ------*/
+    SDIO_TxRxConfig(SDIO0, SDIO_DIR_WRITE, SDIO_1LINE, BLKNUM, BLKSIZE, SDIO_NORMAL_MODE);
+    /* cfg div */
+    SDIO_ClockDivConfig(SDIO0, 0x00);
+
+    /* CMD24 for writting data */
+    SDIO_CmdInitStructInit(&sdio_cmdinit);
+    sdio_cmdinit.SDIO_Response          = SDIO_CMD_OP_RSP_YES;
+    sdio_cmdinit.SDIO_RspLen            = SDIO_CMD_OP_RSP_LEN_48;
+    sdio_cmdinit.SDIO_CrcEn             = SDIO_CMD_OP_CRC_ENABLE;
+    sdio_cmdinit.SDIO_BusyCheck         = SDIO_CMD_OP_BUSY_DISABLE;
+    sdio_cmdinit.SDIO_CrcCheck          = SDIO_CMD_OP_CRC_CHECK_ENABLE;
+    sdio_cmdinit.SDIO_CmdIndex          = SDMMC_CMD_WRITE_SINGLE_BLOCK;
+    sdio_cmdinit.SDIO_Argument          = 0x0;
+    SDIO_SendCommand(SDIO0, &sdio_cmdinit);
+
+    while(tx_index < DATASIZE) {
+        while(SDIO_GET_IP_FLAG(SDIO0, SDIO_IP_TXFULL));
+        SDIO_SendData(SDIO0, txdata[tx_index]);
+        tx_index++;
+    }
+    do {
+        status = SDIO_GetFlagStatus(SDIO0, SDIO_STATUS_EOT);  
+    } while(status == 0); 
+    SDIO_ClearFlag(SDIO0, SDIO_STATUS_EOT);
+
+    /* ---------------------------wirte date----1line mode--blk--blksize---normal mode ------*/
+    SDIO_TxRxConfig(SDIO0, SDIO_DIR_READ, SDIO_1LINE, BLKNUM, BLKSIZE, SDIO_NORMAL_MODE);
+
+    /* CMD17 for reading data */
+    SDIO_CmdInitStructInit(&sdio_cmdinit);
+    sdio_cmdinit.SDIO_Response          = SDIO_CMD_OP_RSP_YES;
+    sdio_cmdinit.SDIO_RspLen            = SDIO_CMD_OP_RSP_LEN_48;
+    sdio_cmdinit.SDIO_CrcEn             = SDIO_CMD_OP_CRC_ENABLE;
+    sdio_cmdinit.SDIO_BusyCheck         = SDIO_CMD_OP_BUSY_DISABLE;
+    sdio_cmdinit.SDIO_CrcCheck          = SDIO_CMD_OP_CRC_CHECK_ENABLE;
+    sdio_cmdinit.SDIO_CmdIndex          = SDMMC_CMD_READ_SINGLE_BLOCK;
+    sdio_cmdinit.SDIO_Argument          = 0x0;
+    SDIO_SendCommand(SDIO0, &sdio_cmdinit);
+
+    while(rx_index < DATASIZE) {
+        while(SDIO_GET_IP_FLAG(SDIO0, SDIO_IP_RXEMPTY));
+        rxdata[rx_index] = SDIO_ReadData(SDIO0);
+        rx_index++;
+    }
+    do {
+        status = SDIO_GetFlagStatus(SDIO0, SDIO_STATUS_EOT);
+    } while(status == 0);
+    SDIO_ClearFlag(SDIO0, SDIO_STATUS_EOT);
+}
+
+void sdio_config(void)
+{
+    SDIO_InitTypeDef sdio_init;
+    SDIO_StructInit(&sdio_init);
+
+    sdio_init.ClkDiv = 0x25;
+    sdio_init.AutoStop = DISABLE;
+    sdio_init.DataLineBsyChk = ENABLE;
+    sdio_init.ClkStop = ENABLE;
+    sdio_init.HighWidthMode = ENABLE;
+    sdio_init.DataCrcChk = ENABLE;
+
+    SDIO_Init(SDIO0, &sdio_init);
+}
+
 int main(void)
 {
     #ifdef MISC_HAS_SDIO0_HAS_CLK
     sdio0_clk_en(ENABLE);
-    sdio0_dma_clk_en(ENABLE);
+    
     #endif
     #ifdef MISC_HAS_SDIO0_RST
     sdio0_set_rst(DISABLE);
     sdio0_set_rst(ENABLE);
-    sdio0_dma_set_rst(DISABLE);
-    sdio0_dma_set_rst(ENABLE);
+    
     #endif
 
-    for(int i = 0; i < BLKSIZE; i++)
+    /* fill tx data */
+    for(int i = 0; i < DATASIZE; i++)
     {
-        tempbuff[i]= i;
+        txdata[i]= 0x55779911 + i;
     }
-    sdr_1bit_wr_cmd();
-    state = MemoryCompare(tempbuff, readrxfifo, BLKSIZE);
 
-    if (state == 1) {
-        simulation_pass();
-    } else {
+    /* cfg sdio */
+    sdio_config();
+    /* power on */
+    SDIO_PowerState_ON(SDIO0);
+    /* sdio transmit */
+    sdr_1bit_wr_test();
+
+    if (SUCCESS != MemoryCompare(txdata, rxdata, DATASIZE)) {
         simulation_fail();
+    } else {
+        simulation_pass();
     }
+
     while(1) {}
 }

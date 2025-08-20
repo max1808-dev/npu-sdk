@@ -26,7 +26,7 @@ limitations under the License.
 #include "tensorflow/lite/micro/kernels/kernel_util.h"
 #include "tensorflow/lite/micro/memory_helpers.h"
 #include "tensorflow/lite/micro/micro_log.h"
-
+#include <iostream>
 namespace tflite {
 
 namespace {
@@ -133,6 +133,7 @@ TfLiteStatus EvalAddQuantizedInt8(TfLiteContext* context, TfLiteNode* node,
       tflite::micro::GetTensorShape(input1),
       tflite::micro::GetTensorShape(input2), &op_params);
 
+#if 0
   if (need_broadcast) {
     reference_integer_ops::BroadcastAdd4DSlow(
         op_params, tflite::micro::GetTensorShape(input1),
@@ -156,6 +157,75 @@ TfLiteStatus EvalAddQuantizedInt8(TfLiteContext* context, TfLiteNode* node,
                              tflite::micro::GetTensorShape(input2),
                              tflite::micro::GetTensorShape(output)));
   }
+#else
+    int32_t broadcast_flag = 0; // no broadcast
+    RuntimeShape shape0 = tflite::micro::GetTensorShape(input1);
+    RuntimeShape shape1 = tflite::micro::GetTensorShape(input2);
+    const int dims_count = 4; // [n, h, w, c]
+
+    RuntimeShape scalar_shape(dims_count, 1);
+
+    auto extended_shape0 = RuntimeShape::ExtendedShape(dims_count, shape0);
+    auto extended_shape1 = RuntimeShape::ExtendedShape(dims_count, shape1);
+    if (need_broadcast) {
+
+      if (extended_shape0.Dims(3) == extended_shape1.Dims(3)) {
+        broadcast_flag = 1; // broadcast ch
+        if (extended_shape0.Dims(2) == extended_shape1.Dims(2)) {
+          broadcast_flag = 2; // broadcast w_ch
+        } else {
+          if (extended_shape0.Dims(1) == extended_shape1.Dims(1)) {
+            broadcast_flag = 3; // broadcast h_ch
+          }
+        }
+      }
+
+      if (tflite::micro::GetTensorShape(input2).FlatSize() == 1) {
+        broadcast_flag = 4; // broadcast fix_data
+      }
+
+      if (op_params.broadcast_category ==
+            BroadcastableOpCategory::kFirstInputBroadcastsFast) {
+        broadcast_flag = -1;
+      }
+    }
+  
+    std::array<int32_t, 5> input1_dims;
+    for (int i = 0; i < 4; i++) {
+      input1_dims[i] = extended_shape0.Dims(i);
+    }
+    std::array<int32_t, 5> input2_dims;
+    for (int i = 0; i < 4; i++) {
+      input2_dims[i] = extended_shape1.Dims(i);
+    }
+
+    if (0) {
+      reference_integer_ops::BroadcastAdd4DSlow(
+          op_params, tflite::micro::GetTensorShape(input1),
+          tflite::micro::GetTensorData<int8_t>(input1),
+          tflite::micro::GetTensorShape(input2),
+          tflite::micro::GetTensorData<int8_t>(input2),
+          tflite::micro::GetTensorShape(output),
+          tflite::micro::GetTensorData<int8_t>(output));
+    } else {
+      riscv_elementwise_add_s8(
+      tflite::micro::GetTensorData<int8_t>(input1),
+
+      tflite::micro::GetTensorData<int8_t>(input2), op_params.input1_offset,
+      op_params.input1_multiplier, op_params.input1_shift,
+      op_params.input2_offset, op_params.input2_multiplier,
+      op_params.input2_shift, op_params.left_shift,
+      tflite::micro::GetTensorData<int8_t>(output), op_params.output_offset,
+      op_params.output_multiplier, op_params.output_shift,
+      op_params.quantized_activation_min, op_params.quantized_activation_max,
+      extended_shape0.DimensionsCount(),
+      reinterpret_cast<const int32_t*>(input1_dims.data()),
+      reinterpret_cast<const int32_t*>(input2_dims.data()),
+      broadcast_flag
+      );
+    }
+
+#endif
 
   return kTfLiteOk;
 }
@@ -301,6 +371,15 @@ TfLiteStatus PrepareAdd(TfLiteContext* context, TfLiteNode* node) {
       micro_context->AllocateTempOutputTensor(node, kOutputTensor);
   TF_LITE_ENSURE(context, output != nullptr);
 
+  TF_LITE_ENSURE_EQ(context, input1->type, output->type);
+  TF_LITE_ENSURE_MSG(
+      context,
+      input1->type == kTfLiteFloat32 || input1->type == kTfLiteInt32 ||
+          input1->type == kTfLiteInt16 || input1->type == kTfLiteInt8,
+      "Input data type not supported");
+  TF_LITE_ENSURE_MSG(context, input1->type == input2->type,
+                     "Hybrid models are not supported on TFLite Micro.");
+
   if (input1->type == kTfLiteInt16) {
     TF_LITE_ENSURE_EQ(context, input1->params.zero_point, 0);
     TF_LITE_ENSURE_EQ(context, input2->params.zero_point, 0);
@@ -396,15 +475,15 @@ TfLiteStatus EvalAddInt16(TfLiteContext* context, TfLiteNode* node) {
   return kTfLiteOk;
 }
 
-TfLiteRegistration_V1 Register_ADD() {
+TFLMRegistration Register_ADD() {
   return tflite::micro::RegisterOp(InitAdd, PrepareAdd, EvalAdd);
 }
 
-TfLiteRegistration_V1 Register_ADD_INT8() {
+TFLMRegistration Register_ADD_INT8() {
   return tflite::micro::RegisterOp(InitAdd, PrepareAdd, EvalAddInt8);
 }
 
-TfLiteRegistration_V1 Register_ADD_INT16() {
+TFLMRegistration Register_ADD_INT16() {
   return tflite::micro::RegisterOp(InitAdd, PrepareAdd, EvalAddInt16);
 }
 

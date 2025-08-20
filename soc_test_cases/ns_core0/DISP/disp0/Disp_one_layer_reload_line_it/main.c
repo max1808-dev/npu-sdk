@@ -5,11 +5,8 @@
 
 #define DISP_LUT_BUFFER 1024
 
-extern _disp_dev lcddisp;
 extern DISP_HandleTypeDef  DISP_Handler;
-extern DISP_LayerCfgTypeDef pLayerCfg;
-extern uint8_t framebufferaddr[DISP_ARGB8888_BUFFER];
-uint8_t state0 = 0, state1 = 0;
+volatile uint8_t state0 = 0, state1 = 0;
 
 uint8_t lut_buffer_8[DISP_LUT_BUFFER] = {0x12,0x5a,0xa5,0xaa,0x55,0xa5,0x12,0x56,0x34,0x78,0x12,0x78,0x12,0x78,0x34,0x78,
                                     0x12,0x5a,0xa5,0xaa,0x55,0xa5,0x12,0x56,0x34,0x78,0x12,0x78,0x12,0x78,0x34,0x78,
@@ -81,22 +78,28 @@ void DISP0_IRQHandler(void)
     if (__HAL_DISP_GET_IT_SOURCE(&DISP_Handler, DISP_ISR_RRIF) == DISP_ISR_RRIF) {
         __HAL_DISP_CLEAR_FLAG(&DISP_Handler, DISP_ICR_CRRIF);
         state0 = 1;
+        __HAL_DISP_DISABLE_IT(&DISP_Handler, DISP_IER_RRIE);
         
     } else if(__HAL_DISP_GET_IT_SOURCE(&DISP_Handler, DISP_ISR_TERRIF) == DISP_ISR_TERRIF) {
         __HAL_DISP_CLEAR_FLAG(&DISP_Handler, DISP_ICR_CTERRIF);
+    #ifndef CFG_SIMULATION
         printf("Enter transfer error interrupt! \r\n");
+    #endif
     } else if(__HAL_DISP_GET_IT_SOURCE(&DISP_Handler, DISP_ISR_FUIF) == DISP_ISR_FUIF) {
         __HAL_DISP_CLEAR_FLAG(&DISP_Handler, DISP_ICR_CFUIF);
+    #ifndef CFG_SIMULATION
         printf("Enter FIFO underrun interrupt! \r\n");
+    #endif
     } else if(__HAL_DISP_GET_IT_SOURCE(&DISP_Handler, DISP_ISR_LIF) == DISP_ISR_LIF) {
         __HAL_DISP_CLEAR_FLAG(&DISP_Handler, DISP_ICR_CLIF);
         
         state1 = 1;
-        DISP_Handler.Instance->SRCR = DISP_SRCR_VBR_VB_RELOAD;
+        __HAL_DISP_DISABLE_IT(&DISP_Handler, DISP_IER_LIE);
+        __HAL_DISP_RELOAD_VB_CONFIG(&DISP_Handler);
     }
 }
 
-int main(void)
+void main(void)
 {
     #ifdef MISC_HAS_DISP0_HAS_CLK
     disp0_clk_en(ENABLE);
@@ -107,7 +110,7 @@ int main(void)
     disp0_set_rst(ENABLE);
     #endif
     #ifdef MISC_HAS_DISP_PIX_CLK_DIV
-    disp_pix_clk_div(3);
+    disp_pix_clk_div(60);
     #endif
     #if defined(__CCM_PRESENT) && __CCM_PRESENT == 1
     MFlushInvalDCache();
@@ -115,47 +118,50 @@ int main(void)
     #if defined(__DCACHE_PRESENT) && __DCACHE_PRESENT == 1
     DisableDCache();
     #endif
-
     int32_t retVal = 0;
 
+    /* enable global interrupt */
     __enable_irq();
     retVal = ECLIC_Register_IRQ(DISP0_IRQn, ECLIC_NON_VECTOR_INTERRUPT,
                                                   ECLIC_LEVEL_TRIGGER, 1, 1,
                                                   DISP0_IRQHandler);
     if (retVal == -1) {
         simulation_fail();
-        return 0;
+        while (1);
     }
-    
+#ifndef CFG_SIMULATION
     printf("lut buffer transfer start!\r\n");
-    
-    uint8_t *lut_buffer_layer1 = ADDR8P(LAYER1_SRAM);
-    uint8_t *lut_buffer_layer2 = ADDR8P(LAYER2_SRAM);
+#endif
+    /* for L8, AL44, AL88, need loading CLUT */
+    uint8_t *lut_buffer_layer1 = (uint8_t*)(LAYER1_SRAM);
+    uint8_t *lut_buffer_layer2 = (uint8_t*)(LAYER2_SRAM);
     for (uint32_t i = 0; i < DISP_LUT_BUFFER; i++) {
         lut_buffer_layer1[i] = lut_buffer_8[i];
         lut_buffer_layer2[i] = lut_buffer_8[i];
     }
-
+#ifndef CFG_SIMULATION
     printf("DISP register Start\r\n");
-    
+#endif
+    /* initial foreground layer */
     LCD_Init(ONE_LAYER);
-    
+    /* enable reload interrupt */
     __HAL_DISP_ENABLE_IT(&DISP_Handler, DISP_IER_RRIE_ENABLE);    
-    
+    /* enable line interrupt */
     DISP_ProgramLineEvent(&DISP_Handler, HEIGHT);           
-    
-    __HAL_DISP_RELOAD_CONFIG(&DISP_Handler);  
+    /* reload register immediately and enable DISP */
+    __HAL_DISP_RELOAD_IM_CONFIG(&DISP_Handler);  
     __HAL_DISP_ENABLE(&DISP_Handler);
 
-    delay_1ms(1);
+    while (state0 == 0);
 
     __HAL_DISP_DISABLE(&DISP_Handler);
 
+    /* successfully trigger and enter reload and line interrupt, then print pass, or print fail */
     if (state0 && state1) {
         simulation_pass();
     } else {
         simulation_fail();
     }
 
-    return 0;
+    while (1);
 }

@@ -2,6 +2,16 @@
 #include <stdio.h>
 #include "nuclei_sdk_soc.h"
 
+#if defined(__ECLIC_PRESENT) && (__ECLIC_PRESENT == 1)
+#else
+#error "This example require CPU ECLIC feature"
+#endif
+
+#if defined(__SYSTIMER_PRESENT) && (__SYSTIMER_PRESENT == 1)
+#else
+#error "This example require CPU System Timer feature"
+#endif
+
 // If define SWIRQ_INTLEVEL_HIGHER equals 1 the software interrupt will have a higher interrupt level.
 // the software interrupt will run during timer interrupt.
 // If define SWIRQ_INTLEVEL_HIGHER equals 0 the software interrupt will have a lower interrupt level.
@@ -65,7 +75,12 @@ __INTERRUPT void eclic_msip_handler(void)
     RESTORE_IRQ_CSR_CONTEXT();
 }
 
+#ifdef CFG_SIMULATION
+#define RUN_LOOPS   2
+#else
 #define RUN_LOOPS   20
+#endif
+
 int main(int argc, char** argv)
 {
     uint8_t timer_intlevel, swirq_intlevel;
@@ -86,11 +101,11 @@ int main(int argc, char** argv)
 
     // initialize software interrupt as vector interrupt
     returnCode = ECLIC_Register_IRQ(SysTimerSW_IRQn, ECLIC_VECTOR_INTERRUPT,
-                                    ECLIC_LEVEL_TRIGGER, swirq_intlevel, 0, eclic_msip_handler);
+                                    ECLIC_LEVEL_TRIGGER, swirq_intlevel, 0, (void*)eclic_msip_handler);
 
     // inital timer interrupt as non-vector interrupt
     returnCode = ECLIC_Register_IRQ(SysTimer_IRQn, ECLIC_NON_VECTOR_INTERRUPT,
-                                    ECLIC_LEVEL_TRIGGER, timer_intlevel, 0, eclic_mtip_handler);
+                                    ECLIC_LEVEL_TRIGGER, timer_intlevel, 0, (void*)eclic_mtip_handler);
 
     // Enable interrupts in general.
     __enable_irq();

@@ -6,17 +6,16 @@
 #define MODEL_HS         160
 #define MODEL_VS         8
 #define FRAME_PIX        (MODEL_HS * MODEL_VS)
-#define CROP_X_OFFSET    4    
-#define CROP_Y_OFFSET    2    
+#define CROP_X_OFFSET    4    /* index from 0 start, 0 means to first pixel, and must to align-4 for test */
+#define CROP_Y_OFFSET    2    /* index from 0 start, 0 means to first line */
 
-DCMI_HandleTypeDef  DCMI_Handler;
+#define DCMI_BUF_A_ACC_ADDR_BASE           (0x8000000 + 1048576 - 0x1400)
+#define DCMI_BUF_B_ACC_ADDR_BASE           (0x8000000 + 1048576 - 0xa00)
 
-uint32_t input_mode;            /* DCMI_CTL_TO422888_ENABLE,DCMI_CTL_TO565888_ENABLE,DCMI_CTL_RAWM_ENABLE,DCMI_JPEG_ENABLE */
+DCMI_HandleTypeDef  DCMI_Handler = {0};
+uint32_t rgb565_addr;          /* store the address A of RGB565 channel */
 
-uint32_t *rgb565_addr;          /* point to the address A of RGB565 channel */
-uint32_t rgb565_buffer[FRAME_PIX/2] = {0};
-
-volatile uint16_t frameCnt;       /* count the frame completed */
+volatile uint16_t frameCnt = 0;       /* count the frame completed */
 
 void DCMI0_IRQHandler(void)
 {
@@ -29,7 +28,7 @@ void DCMI0_IRQHandler(void)
 
 void dcmi_config(void)
 {
-    input_mode = DCMI_CTL_TO565888_ENABLE;
+    uint32_t input_mode = DCMI_CTL_TO565888_ENABLE;
 
     DCMI_Handler.Instance = DCMI0;	
     DCMI_Handler.Instance->CAMDIV = 2;  
@@ -43,13 +42,13 @@ void dcmi_config(void)
     DCMI_Handler.Init.InputFmt = DCMI_CTL_FMT565_GBRG;    
     DCMI_Handler.Init.OutputFmt = DCMI_CTL_OFMT_RGB;
     DCMI_Handler.OutCrl.RGB565EN = DCMI_OUT_CTL_RGB565EN_ENABLE;   
-    DCMI_Handler.OutLowAddr.RGB565LowAAddr = ADDR32(rgb565_addr);
+    DCMI_Handler.OutLowAddr.RGB565LowAAddr = (uint32_t)(rgb565_addr);
 
     DCMI_Init(&DCMI_Handler);
     
 }
 
-int main(void)
+void main(void)
 {
     #ifdef MISC_HAS_DCMI0_HAS_CLK
     dcmi0_clk_en(ENABLE);
@@ -83,16 +82,17 @@ int main(void)
     int32_t retVal = 0;
     uint8_t state = 1;
     
+    /* enable global interrupt */
     __enable_irq();
     retVal = ECLIC_Register_IRQ(DCMI0_IRQn, ECLIC_NON_VECTOR_INTERRUPT,
                                                   ECLIC_LEVEL_TRIGGER, 1, 1,
                                                   DCMI0_IRQHandler);
     if (retVal == -1) {
         simulation_fail();
-        return 0;
+        while (1);
     }
-    
-    rgb565_addr = ADDR32P(rgb565_buffer);
+    /* dcmi initial */
+    rgb565_addr = (uint32_t)(CAL_ADDR(DCMI_BUF_A_ACC_ADDR_BASE));
     dcmi_config();
 
     /* configure and enable the crop function */
@@ -100,6 +100,7 @@ int main(void)
     /* enable Vs synchronization interrupt */
     DCMI_ITConfig(&DCMI_Handler, DCMI_INTEN_VSIE, ENABLE);
 
+    /* start transfer */
     __HAL_DCMI_CAPTURE_ON(&DCMI_Handler);
     __HAL_DCMI_ENABLE(&DCMI_Handler);
     DCMI_XCLK_Config(&DCMI_Handler, ENABLE);
@@ -112,12 +113,16 @@ int main(void)
     for (i = start_pixel; i < 640; i++) {
         if ((i % 80) >= pixel_offset_per_line) {
             sram_store_addr = i - start_pixel - pixel_offset_per_line  * (i / 80 - CROP_Y_OFFSET + 1);
-            if (arr_rgb565[i] != rgb565_buffer[sram_store_addr]) {
+            if (arr_rgb565[i] != ((uint32_t*)(CAL_ADDR(DCMI_BUF_A_ACC_ADDR_BASE)))[sram_store_addr]) {
+                
                 state = 0;
-                printf("index:%d rgb565 data is not same, source_buffer: %x des_buffer: %x\r\n", i, arr_rgb565[i], rgb565_buffer[sram_store_addr]);
                 break;
             }
         }    
+    }
+    if (!state) {
+        simulation_fail();
+        while (1);
     }
 
     DCMI_XCLK_Config(&DCMI_Handler, ENABLE);    /* open the frame transfer */
@@ -129,12 +134,16 @@ int main(void)
     for (i = start_pixel; i < 640; i++) {
         if ((i % 80) >= pixel_offset_per_line) {
             sram_store_addr = i - start_pixel - pixel_offset_per_line  * (i / 80 - CROP_Y_OFFSET + 1);
-            if (arr_rgb565_1[i] != rgb565_buffer[sram_store_addr]) {
+            if (arr_rgb565_1[i] != ((uint32_t*)(CAL_ADDR(DCMI_BUF_A_ACC_ADDR_BASE)))[sram_store_addr]) {
+                
                 state = 0;
-                printf("index:%d rgb565 data is not same, source_buffer: %x des_buffer: %x\r\n", i, arr_rgb565[i], rgb565_buffer[sram_store_addr]);
                 break;
             }
         }    
+    }
+    if (!state) {
+        simulation_fail();
+        while (1);
     }
 
     DCMI_XCLK_Config(&DCMI_Handler, ENABLE);    /* open the frame transfer */
@@ -146,19 +155,20 @@ int main(void)
     for (i = start_pixel; i < 640; i++) {
         if ((i % 80) >= pixel_offset_per_line) {
             sram_store_addr = i - start_pixel - pixel_offset_per_line  * (i / 80 - CROP_Y_OFFSET + 1);
-            if (arr_rgb565_2[i] != rgb565_buffer[sram_store_addr]) {
+            if (arr_rgb565_2[i] != ((uint32_t*)(CAL_ADDR(DCMI_BUF_A_ACC_ADDR_BASE)))[sram_store_addr]) {
+                
                 state = 0;
-                printf("index:%d rgb565 data is not same, source_buffer: %x des_buffer: %x\r\n", i, arr_rgb565[i], rgb565_buffer[sram_store_addr]);
                 break;
             }
         }    
     }
 
+    /* if output data is the crop window, then print pass */ 
     if (state) {
         simulation_pass();
     } else {
         simulation_fail();
     }
 
-    return 0;
+    while (1);
 }

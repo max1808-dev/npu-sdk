@@ -28,12 +28,16 @@
  * limitations under the License.
  */
 
-#ifndef _RISCV_CONST_STRUCTS_H
-#define _RISCV_CONST_STRUCTS_H
+#ifndef RISCV_CONST_STRUCTS_H
+#define RISCV_CONST_STRUCTS_H
 
 #include "riscv_math_types.h"
 #include "riscv_common_tables.h"
 #include "dsp/transform_functions.h"
+
+#if defined (RISCV_FLOAT16_SUPPORTED)
+#include "riscv_const_structs_f16.h"
+#endif /* defined (RISCV_FLOAT16_SUPPORTED) */
 
 #ifdef   __cplusplus
 extern "C"

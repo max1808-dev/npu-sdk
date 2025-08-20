@@ -2,11 +2,12 @@
 name: app-nsdk_demo_smode_eclic
 owner: nuclei
 version:
-description: ECLIC Smode Demo
+description: S-Mode ECLIC Interrupt Demo
 type: app
 keywords:
   - baremetal
   - riscv smode eclic
+  - tee
 category: baremetal application
 license:
 homepage:
@@ -39,16 +40,6 @@ codemanage:
 
 ## Build Configuration
 buildconfig:
-  - type: gcc
+  - type: common
     common_flags: # flags need to be combined together across all packages
       - flags: ${app_commonflags}
-    ldflags:
-    cflags:
-    asmflags:
-    cxxflags:
-    prebuild_steps: # could be override by app/bsp type
-      command:
-      description:
-    postbuild_steps: # could be override by app/bsp type
-      command:
-      description:

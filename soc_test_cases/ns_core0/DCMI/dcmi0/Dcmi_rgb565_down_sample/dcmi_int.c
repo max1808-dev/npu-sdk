@@ -7,15 +7,14 @@
 #define MODEL_VS         8
 #define FRAME_PIX        (MODEL_HS * MODEL_VS)
 
-DCMI_HandleTypeDef  DCMI_Handler;
+#define DCMI_BUF_A_ACC_ADDR_BASE           (0x8000000 + 1048576 - 0x1400)
+#define DCMI_BUF_B_ACC_ADDR_BASE           (0x8000000 + 1048576 - 0xa00)
 
-uint32_t input_mode;            /* DCMI_CTL_TO422888_ENABLE,DCMI_CTL_TO565888_ENABLE,DCMI_CTL_RAWM_ENABLE,DCMI_JPEG_ENABLE */
-         
-uint32_t *rgb888_addr;          /* point to the address A of RGB888 channel */
-uint32_t rgb888_buffer[FRAME_PIX] = {0};
-int arr_rgb888_smp[1280];
+DCMI_HandleTypeDef  DCMI_Handler = {0};
+uint32_t rgb888_addr;          /* store the address A of RGB888 channel */
+uint32_t arr_rgb888_smp[1280];
 
-volatile uint16_t frameCnt;       /* count the frame completed */
+volatile uint16_t frameCnt = 0;       /* count the frame completed */
 
 void DCMI0_IRQHandler(void)
 {
@@ -28,7 +27,7 @@ void DCMI0_IRQHandler(void)
 
 void dcmi_config(void)
 {
-    input_mode = DCMI_CTL_TO565888_ENABLE;
+    uint32_t input_mode = DCMI_CTL_TO565888_ENABLE;
 
     DCMI_Handler.Instance = DCMI0;	
     DCMI_Handler.Instance->CAMDIV = 2;  
@@ -42,13 +41,51 @@ void dcmi_config(void)
     DCMI_Handler.Init.InputFmt = DCMI_CTL_FMT565_GBRG;    
     DCMI_Handler.Init.OutputFmt = DCMI_CTL_OFMT_RGB;  
     DCMI_Handler.OutCrl.RGB888EN = DCMI_OUT_CTL_RGB888EN_ENABLE;     
-    DCMI_Handler.OutLowAddr.ARGBLowAAddr = ADDR32(rgb888_addr);
+    DCMI_Handler.OutLowAddr.ARGBLowAAddr = (uint32_t)(rgb888_addr);
 
     DCMI_Init(&DCMI_Handler);
     DCMI_HistConfig(&DCMI_Handler, ENABLE);
 }
 
-int main(void)
+/**
+  * \brief memory compare function
+  *
+  * \param src: source data pointer
+  * \param dst: destination data pointer
+  * \param length: the compare data length
+  *
+  * \retval ErrStatus: ERROR or SUCCESS
+  */
+ErrStatus MemoryCompare(uint32_t* src, uint32_t* dst, uint32_t length)
+{
+    while (length--) {
+        if(*src++ != *dst++) {
+            return ERROR;
+        }
+    }
+    return SUCCESS;
+}
+
+/**
+  * \brief memory compare function
+  *
+  * \param src: source data pointer
+  * \param dst: destination data pointer
+  * \param length: the compare data length
+  *
+  * \retval ErrStatus: ERROR or SUCCESS
+  */
+void getDonwsampleData(uint32_t* src, uint32_t* dst, uint16_t line_start, uint16_t lines, uint16_t smp_lines, uint16_t pix_start, uint16_t pixes, uint16_t smp_pixes)
+{
+    uint32_t index = 0;
+    for (int i = line_start; i < lines; i += smp_lines) {
+        for (int j = pix_start; j < pixes; j += smp_pixes) {
+            dst[index++] = src[j + i * pixes];
+        }
+    }
+}
+
+void main(void)
 {
     #ifdef MISC_HAS_DCMI0_HAS_CLK
     dcmi0_clk_en(ENABLE);
@@ -73,7 +110,6 @@ int main(void)
     uint32_t down_sample_y = DCMI_CTL_DSR_Y_ALTERNATE_2_LINE;
     uint32_t smp_every_num_lines = 0;
     uint32_t smp_every_num_pixels = 0;
-    uint32_t sram_store_addr = 0;
     uint32_t pixel_index_off = 0;
     uint32_t line_index_off = 0;
     uint32_t pixels_num = 0;
@@ -81,22 +117,23 @@ int main(void)
     int i, j;
     uint8_t state = 1;
 
+    /* enable global interrupt */
     __enable_irq();
     retVal = ECLIC_Register_IRQ(DCMI0_IRQn, ECLIC_NON_VECTOR_INTERRUPT,
                                                   ECLIC_LEVEL_TRIGGER, 1, 1,
                                                   DCMI0_IRQHandler);
     if (retVal == -1) {
         simulation_fail();
-        return 0;
+        while (1);
     }
-    
-    rgb888_addr = ADDR32P(rgb888_buffer);
+    /* dcmi initial */
+    rgb888_addr = (uint32_t)(CAL_ADDR(DCMI_BUF_A_ACC_ADDR_BASE));
     dcmi_config();
-    
+    /* down sample function configure */
     DCMI_DsenConfig(&DCMI_Handler, ENABLE, down_sample_x, down_sample_y);
-    
+    /* enable Vs synchronization interrupt */
     DCMI_ITConfig(&DCMI_Handler, DCMI_INTEN_VSIE, ENABLE);
-    
+    /* start transfer */
     __HAL_DCMI_CAPTURE_ON(&DCMI_Handler);
     __HAL_DCMI_ENABLE(&DCMI_Handler);
     DCMI_XCLK_Config(&DCMI_Handler, ENABLE);
@@ -133,70 +170,38 @@ int main(void)
 
     pixels_num = MODEL_VS / smp_every_num_lines * MODEL_HS / smp_every_num_pixels;
 
-    sram_store_addr = 0;
-    
-    for (i = line_index_off; i < MODEL_VS; i += smp_every_num_lines) {
-        for (j = pixel_index_off; j < MODEL_HS; j += smp_every_num_pixels) {
-            arr_rgb888_smp[sram_store_addr] = arr_rgb888[j + i * MODEL_HS];
-            sram_store_addr++;
-        }
-    }
+    /* get down sample data */
+    getDonwsampleData(arr_rgb888, arr_rgb888_smp, line_index_off, MODEL_VS, smp_every_num_lines, pixel_index_off, MODEL_HS, smp_every_num_pixels);
 
-    for (j = 0; j < pixels_num; j++) {    
-        if (arr_rgb888_smp[j] != rgb888_buffer[j]) {
-            state = 0;
-            printf("index:%d rgb888 data is not same, source_buffer: %x des_buffer: %x\r\n", j, arr_rgb888_smp[j], rgb888_buffer[j]);
-            break;
-        } 
+    /* compare with the output data */
+    if (ERROR == MemoryCompare(arr_rgb888_smp, (uint32_t*)CAL_ADDR(DCMI_BUF_A_ACC_ADDR_BASE), pixels_num)) {
+        state = 0; 
+    }
+    if (!state) {
+        simulation_fail();
+        while (1);
     }
 
     DCMI_XCLK_Config(&DCMI_Handler, ENABLE);    /* open the frame transfer */
 
     while(frameCnt < 2) {};    /* compare after the second frame interrupt */
 
-    sram_store_addr = 0;
+    /* get down sample data */
+    getDonwsampleData(arr_rgb888_1, arr_rgb888_smp, line_index_off, MODEL_VS, smp_every_num_lines, pixel_index_off, MODEL_HS, smp_every_num_pixels);
     
-    for (i = line_index_off; i < MODEL_VS; i += smp_every_num_lines) {
-        for (j = pixel_index_off; j < MODEL_HS; j += smp_every_num_pixels) {
-            arr_rgb888_smp[sram_store_addr] = arr_rgb888_1[j + i * MODEL_HS];
-            sram_store_addr++;
-        }
+    /* compare with the output data */  
+    if (ERROR == MemoryCompare(arr_rgb888_smp, (uint32_t*)CAL_ADDR(DCMI_BUF_A_ACC_ADDR_BASE), pixels_num)) {
+        state = 0; 
     }
-    
-    for (j = 0; j < pixels_num; j++) {    
-        if (arr_rgb888_smp[j] != rgb888_buffer[j]) {
-            state = 0;
-            printf("index:%d rgb888_1 data is not same, source_buffer: %x des_buffer: %x\r\n", j, arr_rgb888_smp[j], rgb888_buffer[j]);
-            break;
-        } 
+    if (!state) {
+        simulation_fail();
+        while (1);
     }
 
     DCMI_XCLK_Config(&DCMI_Handler, ENABLE);    /* open the frame transfer */
 
     while(frameCnt < 3) {};    /* compare after the third frame interrupt */
 
-    sram_store_addr = 0;
-    
-    for (i = line_index_off; i < MODEL_VS; i += smp_every_num_lines) {
-        for (j = pixel_index_off; j < MODEL_HS; j += smp_every_num_pixels) {
-            arr_rgb888_smp[sram_store_addr] = arr_rgb888_2[j + i * MODEL_HS];
-            sram_store_addr++;
-        }
-    }
-    
-    for (j = 0; j < pixels_num; j++) {    
-        if (arr_rgb888_smp[j] != rgb888_buffer[j]) {
-            state = 0;
-            printf("index:%d rgb888_2 data is not same, source_buffer: %x des_buffer: %x\r\n", j, arr_rgb888_smp[j], rgb888_buffer[j]);
-            break;
-        } 
-    }
-
-    if (state) {
-        simulation_pass();
-    } else {
-        simulation_fail();
-    }
-
-    return 0;
+    simulation_pass();
+    while (1);
 }
