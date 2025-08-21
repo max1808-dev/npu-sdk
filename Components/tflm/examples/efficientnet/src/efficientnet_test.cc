@@ -154,7 +154,7 @@ void NACC0_IRQHandler(void)
 
 const unsigned char *class_names[5] = {"daisy", "dandelion", "roses", "sunflowers", "tulips"};
 int main(int argc, char* argv[]) {
-  #ifdef USE_NACC
+#ifdef USE_NACC
   /* enable global interrupt */
   __enable_irq();
   /* register interrupt NACC_IRQn */
