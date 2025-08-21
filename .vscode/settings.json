@@ -1,9 +1,0 @@
-{
-    "files.associations": {
-        "rgb565_input_pic_data.h": "c",
-        "rgb888_input_pic_data.h": "c",
-        "ns_sdk_soc.h": "c",
-        "fpga_eval.h": "c",
-        "stdint.h": "c"
-    }
-}
