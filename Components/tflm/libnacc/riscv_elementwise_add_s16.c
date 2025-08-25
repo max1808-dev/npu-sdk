@@ -59,7 +59,7 @@ BENCH_DECLARE_VAR()
 /* Note: __SHIFT is expected to be <=0 */
 extern NACC_HandleTypeDef nacc_hdl;
 extern volatile uint8_t full_trans_done_flg;
-uint32_t add_layer_num = 0;
+uint32_t add_s16_layer_num = 0;
 
 #define MAX_CHANEL 2048
 static void findClosestFactors(int N, int *A, int *B) {
@@ -107,17 +107,9 @@ riscv_nmsis_nn_status riscv_elementwise_add_s16(const int16_t *input_1_vect,
                                             const int32_t out_activation_max,
                                             const int32_t block_size)
 {
-
-
-//   printf("input1_h = %d input1_w = %d input1_c = %d\r\n", input1_h, input1_w, input1_c);
-    add_layer_num++;
-    if (add_layer_num >= 1) {
-
-#ifdef ENABLE_BENCH
-    BENCH_START(nacc_add_s16);
-#endif
-//#ifdef NACC_ELEMENT_ADD_ALT
-
+    add_s16_layer_num++;
+#ifdef NACC_ELEMENT_ADD_ALT
+    if (add_s16_layer_num >= 0) {
 
     #ifdef MISC_HAS_NACC0_RST
     nacc0_set_rst(DISABLE);
@@ -126,10 +118,6 @@ riscv_nmsis_nn_status riscv_elementwise_add_s16(const int16_t *input_1_vect,
     int H, W, C;
     findClosestFactors(block_size, &H, &C);
     W = H;
-
-    // H = input1_h;
-    // W = input1_w;
-    // C = input1_c;
 
     /* Register base address */
     nacc_hdl.reg = NACC0;
@@ -161,9 +149,6 @@ riscv_nmsis_nn_status riscv_elementwise_add_s16(const int16_t *input_1_vect,
         nacc_hdl.Broadcast.nacc_mode = 2;
     }
     NACC_HandleTypeDef *hnacc = &nacc_hdl;
-    // if (input1_block_size != input2_block_size) { // Broadcast add
-    //    hnacc->reg->NACC_CTRL |= BIT(28);
-    // }
     nacc_hdl.Broadcast.data_in_type = 1;
     nacc_hdl.Broadcast.data_out_type = 1;
 
@@ -207,19 +192,12 @@ riscv_nmsis_nn_status riscv_elementwise_add_s16(const int16_t *input_1_vect,
     while(!full_trans_done_flg);
     full_trans_done_flg = 0;
 
-    // if (input1_block_size != input2_block_size) { // Broadcast add
-    //    hnacc->reg->NACC_CTRL &= ~BIT(28);
-    // }
     EnableDCache();
-#ifdef ENABLE_BENCH
-    BENCH_END(nacc_add_s16);
-#endif
-//#else
-} else {
 
-#ifdef ENABLE_BENCH
-    BENCH_START(c_add_s16);
-#endif
+ } else
+#endif /* #ifdef NACC_ELEMENT_ADD_ALT*/
+ {
+
     int32_t loop_count;
     int32_t input_1;
     int32_t input_2;
@@ -247,14 +225,8 @@ riscv_nmsis_nn_status riscv_elementwise_add_s16(const int16_t *input_1_vect,
         /* Decrement loop counter */
         loop_count--;
     }
-#ifdef ENABLE_BENCH
-    BENCH_END(c_add_s16);
-#endif
-}
-// #endif /* #ifdef NACC_ELEMENT_ADD_ALT */
-
+  }
   return RISCV_NMSIS_NN_SUCCESS;
-
 }
 
 #endif /* #ifdef USE_NACC */

@@ -148,7 +148,7 @@ riscv_nmsis_nn_status riscv_max_pool_s8(const nmsis_nn_context *ctx,
     return RISCV_NMSIS_NN_SUCCESS;
  } else
 #endif
-{
+  {
     for (int i_y = 0; i_y < output_y; i_y++)
     {
         for (int i_x = 0; i_x < output_x; i_x++)

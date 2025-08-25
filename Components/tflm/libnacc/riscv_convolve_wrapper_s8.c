@@ -73,10 +73,9 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
                                             int8_t *output_data)
 {
 
-   conv_layer_num++;
+    conv_layer_num++;
 #ifdef NACC_CONV_ALT
-    if (conv_layer_num == 1) {
-    //if (conv_layer_num > 65) {
+    if (conv_layer_num >= 1) {
 
     #ifdef MISC_HAS_NACC0_RST
     nacc0_set_rst(DISABLE);
@@ -118,7 +117,6 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
             nacc_hdl.Broadcast.nacc_mode = 2;
         }
     }
-    nacc_hdl.Broadcast.nacc_mode = 0;
 
     /* Conv params configuration */
     nacc_hdl.ConParams.input_offset = conv_params->input_offset;
@@ -234,10 +232,7 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
 
     }
 #endif
-    printf("Nacc regs:\r\n");
-    for (int i = 0; i < 0xFF; i += 4) {
-          printf("reg_addr = %x, reg = %x\r\n", i, *(uint32_t *)(NACC0_BASE + i));
-    }
+
     /* Update kernel & feature imgae data, and enable NACC */
     NACC_FcnStart(&nacc_hdl);
 
@@ -249,9 +244,9 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
     /* Return to application */
     return RISCV_NMSIS_NN_SUCCESS;
 
-} else 
-#endif
-{
+  } else
+#endif /* #ifdef NACC_CONV_ALT */
+  {
     riscv_nmsis_nn_status ret;
     if ((conv_params->padding.w == 0) && (conv_params->padding.h == 0) && (filter_dims->w == 1) &&
         (filter_dims->h == 1) && (conv_params->dilation.w == 1 && conv_params->dilation.h == 1))
@@ -387,8 +382,8 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
 #endif
 
     return ret;
-}
-//#endif /* #ifdef NACC_CONV_ALT */
+  }
+
 }
 
 #endif /* #ifdef USE_NACC */

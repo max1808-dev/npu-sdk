@@ -57,7 +57,7 @@ BENCH_DECLARE_VAR()
 
 extern NACC_HandleTypeDef nacc_hdl;
 extern volatile uint8_t full_trans_done_flg;
-uint32_t layer_num = 0;
+uint32_t conv_s16_layer_num = 0;
 
 #define DEBUG 0
 // #define ENABLE_BENCH
@@ -74,9 +74,9 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s16(const nmsis_nn_context *ctx,
                                              int16_t *output_data)
 {
 
-    layer_num++;
-    // printf("layer_num = %d kernel = (%d, %d)\r\n", layer_num, filter_dims->h, filter_dims->w);
-    if (layer_num >= 0) {
+    conv_s16_layer_num++;
+#ifdef NACC_CONV_ALT
+    if (conv_s16_layer_num >= 0) {
 #if DEBUG
     const int32_t input_batches = input_dims->n;
     const uint16_t input_x = input_dims->w;
@@ -103,7 +103,7 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s16(const nmsis_nn_context *ctx,
     int32_t *output_mult = quant_params->multiplier;
     int32_t *output_shift = quant_params->shift;
 
-    printf("nacc layer = %d\r\n", layer_num);
+    printf("nacc layer = %d\r\n", conv_s16_layer_num);
     printf("basic_input(%dx%dx%d):\n", input_y, input_x, input_ch);
     printf("basic_weights(%dx%dx%dx%d):\n", output_ch, kernel_y, kernel_x, input_ch);
     printf("basic_output(%dx%dx%d):\n", output_y, output_x, output_ch);
@@ -115,10 +115,6 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s16(const nmsis_nn_context *ctx,
 
 #endif
 
-#ifdef ENABLE_BENCH
-    BENCH_START(nacc_convolve_s16);
-#endif
-// #ifdef NACC_CONV_ALT
     #ifdef MISC_HAS_NACC0_RST
     nacc0_set_rst(DISABLE);
     nacc0_set_rst(ENABLE);
@@ -198,17 +194,12 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s16(const nmsis_nn_context *ctx,
 
     EnableDCache();
 
-#ifdef ENABLE_BENCH
-     BENCH_END(nacc_convolve);
-#endif
     /* Return to application */
     return RISCV_NMSIS_NN_SUCCESS;
+  } else
+#endif /* #ifdef NACC_CONV_ALT */
+  {
 
-// #else
-} else {
-#ifdef ENABLE_BENCH
-    BENCH_START(c_convolve_s16);
-#endif
     riscv_nmsis_nn_status ret;
 
     ret = riscv_convolve_s16(ctx,
@@ -222,15 +213,9 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s16(const nmsis_nn_context *ctx,
                             bias_data,
                             output_dims,
                             output_data);
-#ifdef ENABLE_BENCH
-    BENCH_END(c_convolve_s16);
-
-#endif
-
 
     return ret;
-    }
-// #endif /* #ifdef NACC_CONV_ALT */
+  }
 }
 
 #endif /* #ifdef USE_NACC */

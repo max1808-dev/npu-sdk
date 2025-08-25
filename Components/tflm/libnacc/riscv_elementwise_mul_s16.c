@@ -94,10 +94,6 @@ riscv_nmsis_nn_status riscv_elementwise_mul_s16(const int16_t *input_1_vect,
                                             const int32_t out_activation_max,
                                             const int32_t block_size)
 {
-
-
- //   printf("input1_h = %d input1_w = %d input1_c = %d\r\n", input1_h, input1_w, input1_c);
-
 #ifdef NACC_ELEMENT_MUL_ALT
     #ifdef MISC_HAS_NACC0_RST
     nacc0_set_rst(DISABLE);
@@ -106,10 +102,6 @@ riscv_nmsis_nn_status riscv_elementwise_mul_s16(const int16_t *input_1_vect,
     int H, W, C;
     findClosestFactors(block_size, &H, &C);
     W = H;
-
-    // H = input1_h;
-    // W = input1_w;
-    // C = input1_c;
 
     /* Register base address */
     nacc_hdl.reg = NACC0;

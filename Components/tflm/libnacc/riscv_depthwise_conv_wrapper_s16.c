@@ -59,7 +59,7 @@ BENCH_DECLARE_VAR()
 
 extern NACC_HandleTypeDef nacc_hdl;
 extern volatile uint8_t full_trans_done_flg;
-uint32_t depthwise_layer_num = 0;
+uint32_t depth_layer_s16_num = 0;
 riscv_nmsis_nn_status riscv_depthwise_conv_s16(const nmsis_nn_context *ctx,
                                                    const nmsis_nn_dw_conv_params *dw_conv_params,
                                                    const nmsis_nn_per_channel_quant_params *quant_params,
@@ -72,15 +72,9 @@ riscv_nmsis_nn_status riscv_depthwise_conv_s16(const nmsis_nn_context *ctx,
                                                    const nmsis_nn_dims *output_dims,
                                                    int16_t *output)
 {
-    depthwise_layer_num++;
-    // printf("depthwise_layer_num = %d kernel = (%d, %d)\r\n", depthwise_layer_num, filter_dims->h, filter_dims->w);
-    if (depthwise_layer_num >= 1) {
-
-#ifdef ENABLE_BENCH
-    BENCH_START(nacc_depthconv_s16);
-#endif
-//#ifdef NACC_DEPTH_CONV_ALT
-
+    depth_layer_s16_num++;
+#ifdef NACC_DEPTH_CONV_ALT
+    if (depth_layer_s16_num >= 1) {
     #ifdef MISC_HAS_NACC0_RST
     nacc0_set_rst(DISABLE);
     nacc0_set_rst(ENABLE);
@@ -154,17 +148,12 @@ riscv_nmsis_nn_status riscv_depthwise_conv_s16(const nmsis_nn_context *ctx,
 
     EnableDCache();
 
-#ifdef ENABLE_BENCH
-     BENCH_END(nacc_depthconv_s16);
-#endif
     /* Return to application */
     return RISCV_NMSIS_NN_SUCCESS;
 
-// #else
-} else {
-#ifdef ENABLE_BENCH
-    BENCH_START(c_depthconv_s16);
-#endif
+} else
+#endif /* #ifdef NACC_DEPTH_CONV_ALT */
+  {
 
     riscv_nmsis_nn_status status = RISCV_NMSIS_NN_SUCCESS;
 
@@ -196,15 +185,10 @@ riscv_nmsis_nn_status riscv_depthwise_conv_s16(const nmsis_nn_context *ctx,
                                         output_dims,
                                         output);
     }
-#ifdef ENABLE_BENCH
-    BENCH_END(c_depthconv_s16);
-
-#endif
-
     /* Return to application */
     return status;
-}
-// #endif /* #ifdef NACC_DEPTH_CONV_ALT */
+  }
+
 }
 
 #endif /* #ifdef USE_NACC */

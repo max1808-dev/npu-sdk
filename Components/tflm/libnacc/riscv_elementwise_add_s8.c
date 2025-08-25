@@ -112,10 +112,9 @@ riscv_nmsis_nn_status riscv_elementwise_add_s8(const int8_t *input_1_vect,
     input1_block_size = input1_dims[0] * input1_dims[1] * input1_dims[2] * input1_dims[3];
     input2_block_size = input2_dims[0] * input2_dims[1] * input2_dims[2] * input2_dims[3];
 
-  int32_t block_size = input1_block_size;
+    int32_t block_size = input1_block_size;
     element_add_layer_num++;
 #ifdef NACC_ELEMENT_ADD_ALT
-
    if (element_add_layer_num >= 0) {
 #if DEBUG
         int8_t *pinput_1_vect = input_1_vect;
@@ -126,21 +125,11 @@ riscv_nmsis_nn_status riscv_elementwise_add_s8(const int8_t *input_1_vect,
     nacc0_set_rst(DISABLE);
     nacc0_set_rst(ENABLE);
     #endif
+
     int H, W, C;
     H = input1_dims[1];
     W = input1_dims[2];
     C = input1_dims[3];
-
-#if 0
-    if (broadcast_flag != 0) {
-        H = input1_dims[1];
-        W = input1_dims[2];
-        C = input1_dims[3];
-    } else {
-        findClosestFactors(input1_block_size, &W, &C);
-        H = W;
-    }
-#endif
 
     /* Register base address */
     nacc_hdl.reg = NACC0;
@@ -298,36 +287,6 @@ riscv_nmsis_nn_status riscv_elementwise_add_s8(const int8_t *input_1_vect,
                 }
             }
         }
-#if DEBUG
-        printf("c broadcast add layer = %d\r\n", element_add_layer_num);
-        printf("input1_block_size = %d, input2_block_size = %d\r\n", input1_block_size, input2_block_size);
-        printf("out_activation_min = %d, out_activation_max = %d\r\n", out_activation_min, out_activation_max);
-        printf("input_1_offset = %d, input_1_mult = %d, input_1_shift = %d\r\n", input_1_offset, input_1_mult, input_1_shift);
-        printf("input_2_offset = %d, input_2_mult = %d, input_2_shift = %d\r\n", input_2_offset, input_2_mult, input_2_shift);
-        printf("left_shift = %d\r\n", left_shift);
-        printf("out_offset = %d\r\n", out_offset);
-        printf("out_mult = %d, out_shift = %d\r\n", out_mult, out_shift);
-
-        if (element_add_layer_num == LAYER_NUM) {
-    
-            printf("input_1_vect(%d):\n", input1_block_size);
-            for (int i = 0; i < input1_block_size; i++) {
-                printf("0x%x,\n", (uint8_t)pinput_1_vect[i]);
-            }
-            printf("\r\n");
-            printf("input_2_vect(%d):\n", input2_block_size);
-            for (int i = 0; i < input2_block_size; i++) {
-                printf("0x%x,\n", (uint8_t)pinput_2_vect[i]);
-            }
-            printf("\r\n");
-            printf("output(%d):\n", input1_block_size);
-            for (int i = 0; i < input1_block_size; i++) {
-                printf("0x%x,\n", (uint8_t)poutput[i]);
-            }
-            printf("\r\n");
-        }
-#endif
-
   } else {
     int32_t loop_count;
     int32_t input_1;

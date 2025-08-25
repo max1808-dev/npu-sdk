@@ -124,17 +124,6 @@ riscv_nmsis_nn_status riscv_elementwise_mul_s8(const int8_t *input_1_vect,
     W = input1_dims[2];
     C = input1_dims[3];
 
-#if 0
-    if (broadcast_flag != 0) {
-        H = input1_dims[1];
-        W = input1_dims[2];
-        C = input1_dims[3];
-    } else {
-        findClosestFactors(input1_block_size, &W, &C);
-        H = W;
-    }
-#endif
-
     /* Register base address */
     nacc_hdl.reg = NACC0;
     nacc_hdl.FcnOps = NACC_ELEMENT_MUL;
@@ -341,9 +330,7 @@ riscv_nmsis_nn_status riscv_elementwise_mul_s8(const int8_t *input_1_vect,
                 printf("0x%x,\n", (uint8_t)poutput[i]);
             }
             printf("\r\n");
-
         }
-
 #endif
 } /* #ifdef NACC_ELEMENT_MUL_ALT*/
 
