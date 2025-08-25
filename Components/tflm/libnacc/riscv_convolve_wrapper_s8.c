@@ -75,7 +75,7 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
 
     conv_layer_num++;
 #ifdef NACC_CONV_ALT
-    if (conv_layer_num >= 1) {
+    if (conv_layer_num >= 0) {
 
     #ifdef MISC_HAS_NACC0_RST
     nacc0_set_rst(DISABLE);
@@ -139,12 +139,19 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
     nacc_hdl.QuantParams.shift_addr = quant_params->shift;
     nacc_hdl.QuantParams.quant_en = NACC_CTRL_QUANT_ENABLE;
 
-    DisableDCache();
     MFlushInvalDCache();
+    DisableDCache();
 
     NACC_Init(&nacc_hdl);
     /* Enable calculation done interrupt */
     NACC_ITConfig(&nacc_hdl, ENABLE, NACC_INT_EN_FULL_TRANS_DONE_INTR_EN);
+    /* Update kernel & feature imgae data, and enable NACC */
+    NACC_FcnStart(&nacc_hdl);
+
+    while(!full_trans_done_flg);
+    full_trans_done_flg = 0;
+
+    EnableDCache();
 
 
 
@@ -232,14 +239,6 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
 
     }
 #endif
-
-    /* Update kernel & feature imgae data, and enable NACC */
-    NACC_FcnStart(&nacc_hdl);
-
-    while(!full_trans_done_flg);
-    full_trans_done_flg = 0;
-
-    EnableDCache();
 
     /* Return to application */
     return RISCV_NMSIS_NN_SUCCESS;

@@ -60,7 +60,7 @@ extern volatile uint8_t full_trans_done_flg;
 uint32_t conv_s16_layer_num = 0;
 
 #define DEBUG 0
-// #define ENABLE_BENCH
+
 riscv_nmsis_nn_status riscv_convolve_wrapper_s16(const nmsis_nn_context *ctx,
                                              const nmsis_nn_conv_params *conv_params,
                                              const nmsis_nn_per_channel_quant_params *quant_params,
@@ -179,8 +179,8 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s16(const nmsis_nn_context *ctx,
     nacc_hdl.QuantParams.shift_addr = quant_params->shift;
     nacc_hdl.QuantParams.quant_en = NACC_CTRL_QUANT_ENABLE;
 
-    DisableDCache();
     MFlushInvalDCache();
+    DisableDCache();
 
     NACC_Init(&nacc_hdl);
     /* Enable calculation done interrupt */

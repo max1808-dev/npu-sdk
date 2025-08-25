@@ -167,8 +167,8 @@ riscv_nmsis_nn_status riscv_depthwise_conv_wrapper_s8(const nmsis_nn_context *ct
     nacc_hdl.QuantParams.shift_addr = quant_params->shift;
     nacc_hdl.QuantParams.quant_en = NACC_CTRL_QUANT_ENABLE;
 
-    DisableDCache();
     MFlushInvalDCache();
+    DisableDCache();
 
     NACC_Init(&nacc_hdl);
 	  /* Enable calculation done interrupt */

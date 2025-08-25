@@ -130,8 +130,9 @@ riscv_nmsis_nn_status riscv_max_pool_s16(const nmsis_nn_context *ctx,
     nacc_hdl.Bias.bias_en = NACC_CTRL_BIAS_DISABLE;
 
     nacc_hdl.QuantParams.quant_en = NACC_CTRL_QUANT_DISABLE;
-    DisableDCache();
+
     MFlushInvalDCache();
+    DisableDCache();
 
     NACC_Init(&nacc_hdl);
 

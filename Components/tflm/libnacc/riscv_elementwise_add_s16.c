@@ -179,8 +179,8 @@ riscv_nmsis_nn_status riscv_elementwise_add_s16(const int16_t *input_1_vect,
 
     nacc_hdl.QuantParams.quant_en = NACC_CTRL_QUANT_ENABLE;
 
-    DisableDCache();
     MFlushInvalDCache();
+    DisableDCache();
 
     NACC_Init(&nacc_hdl);
 
