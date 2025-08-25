@@ -75,7 +75,7 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
 
    conv_layer_num++;
 #ifdef NACC_CONV_ALT
-    if (conv_layer_num >= 0) {
+    if (conv_layer_num == 1) {
     //if (conv_layer_num > 65) {
 
     #ifdef MISC_HAS_NACC0_RST
@@ -118,6 +118,7 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
             nacc_hdl.Broadcast.nacc_mode = 2;
         }
     }
+    nacc_hdl.Broadcast.nacc_mode = 0;
 
     /* Conv params configuration */
     nacc_hdl.ConParams.input_offset = conv_params->input_offset;
@@ -147,11 +148,7 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
     /* Enable calculation done interrupt */
     NACC_ITConfig(&nacc_hdl, ENABLE, NACC_INT_EN_FULL_TRANS_DONE_INTR_EN);
 
-    /* Update kernel & feature imgae data, and enable NACC */
-    NACC_FcnStart(&nacc_hdl);
 
-    while(!full_trans_done_flg);
-    full_trans_done_flg = 0;
 
 #if DEBUG
     const int32_t input_batches = input_dims->n;
@@ -237,6 +234,15 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
 
     }
 #endif
+    printf("Nacc regs:\r\n");
+    for (int i = 0; i < 0xFF; i += 4) {
+          printf("reg_addr = %x, reg = %x\r\n", i, *(uint32_t *)(NACC0_BASE + i));
+    }
+    /* Update kernel & feature imgae data, and enable NACC */
+    NACC_FcnStart(&nacc_hdl);
+
+    while(!full_trans_done_flg);
+    full_trans_done_flg = 0;
 
     EnableDCache();
 

@@ -51,11 +51,12 @@
  *  Refer header file for details.
  *
  */
+#define DEBUG 0
 
+#define LAYER_NUM 0
+uint32_t depth_layer_num = 0;
 extern NACC_HandleTypeDef nacc_hdl;
 extern volatile uint8_t full_trans_done_flg;
-uint32_t dwconv_layer_num = 0;
-#define DEBUG 0
 
 riscv_nmsis_nn_status riscv_depthwise_conv_wrapper_s8(const nmsis_nn_context *ctx,
                                                   const nmsis_nn_dw_conv_params *dw_conv_params,
@@ -69,8 +70,9 @@ riscv_nmsis_nn_status riscv_depthwise_conv_wrapper_s8(const nmsis_nn_context *ct
                                                   const nmsis_nn_dims *output_dims,
                                                   int8_t *output)
 {
+    depth_layer_num++;
 #ifdef NACC_DEPTH_CONV_ALT
-    dwconv_layer_num++;
+    if (depth_layer_num >= 0) {
 #if DEBUG
     const int32_t input_batches = input_dims->n;
     const uint16_t input_x = input_dims->w;
@@ -97,7 +99,8 @@ riscv_nmsis_nn_status riscv_depthwise_conv_wrapper_s8(const nmsis_nn_context *ct
     int32_t *output_mult = quant_params->multiplier;
     int32_t *output_shift = quant_params->shift;
 
-    printf("nacc dwconv layer = %d\r\n", dwconv_layer_num);
+
+    printf("nacc dwconv layer = %d\r\n", depth_layer_num);
     printf("basic_input(%dx%dx%d):\n", input_y, input_x, input_ch);
     printf("basic_weights(%dx%dx%dx%d):\n", output_ch, kernel_y, kernel_x, input_ch);
     printf("basic_output(%dx%dx%d):\n", output_y, output_x, output_ch);
@@ -178,12 +181,92 @@ riscv_nmsis_nn_status riscv_depthwise_conv_wrapper_s8(const nmsis_nn_context *ct
     full_trans_done_flg = 0;
 
     EnableDCache();
+#if DEBUG
+    if (depth_layer_num == LAYER_NUM) {
+        const int32_t input_batches = input_dims->n;
+        const uint16_t input_x = input_dims->w;
+        const uint16_t input_y = input_dims->h;
+        const uint16_t input_ch = input_dims->c;
+        const uint16_t kernel_x = filter_dims->w;
+        const uint16_t kernel_y = filter_dims->h;
+        const uint16_t output_x = output_dims->w;
+        const uint16_t output_y = output_dims->h;
+        const uint16_t output_ch = output_dims->c;
 
+        const uint16_t pad_x = dw_conv_params->padding.w;
+        const uint16_t pad_y = dw_conv_params->padding.h;
+        const uint16_t stride_x = dw_conv_params->stride.w;
+        const uint16_t stride_y = dw_conv_params->stride.h;
+        const int32_t dilation_x = dw_conv_params->dilation.w;
+        const int32_t dilation_y = dw_conv_params->dilation.h;
+        const int32_t output_offset = dw_conv_params->output_offset;
+        const int32_t output_activation_min = dw_conv_params->activation.min;
+        const int32_t output_activation_max = dw_conv_params->activation.max;
+        const int32_t input_offset = dw_conv_params->input_offset;
+        const int32_t ch_mult = dw_conv_params->ch_mult;
+
+        int32_t *output_mult = quant_params->multiplier;
+        int32_t *output_shift = quant_params->shift;
+
+        printf("nacc depthwise layer = %d\r\n", depth_layer_num);
+        printf("basic_input(%dx%dx%d):\n", input_y, input_x, input_ch);
+        printf("basic_weights(%dx%dx%d):\n", kernel_y, kernel_x, output_ch);
+        printf("basic_output(%dx%dx%d):\n", output_y, output_x, output_ch);
+        printf("stride_x = %d, stride_y = %d\r\n", stride_x, stride_y);
+        printf("dilation_x = %d, dilation_y = %d\r\n", dilation_x, dilation_y);
+        printf("output_activation_min = %d, output_activation_max = %d\r\n", output_activation_min, output_activation_max);
+        printf("pad_x = %d, pad_y = %d\r\n", pad_x, pad_y);
+        printf("input_offset = %d, output_offset = %d\r\n", input_offset, output_offset);
+        printf("ch_mult = %d\r\n", ch_mult);
+
+    //     for (int i = 0; i < 0xFF; i += 4) {
+    //     printf("reg(%x) = 0x%8x\r\n", i, *(uint32_t *)(NACC0_BASE + i));
+    //    }
+
+        printf("basic_bias(%d):\n", output_ch);
+        for (int i = 0; i < output_ch; i++) {
+            printf("0x%x,\n", bias[i]);
+        }
+        printf("\r\n");
+
+        printf("basic_input(%dx%dx%d):\n", input_y, input_x, input_ch);
+        for (int i = 0; i < input_y * input_x * input_ch; i++) {
+            printf("0x%x,\n", (uint8_t)input[i]);
+        }
+        printf("\r\n");
+        printf("basic_weights(%dx%dx%d):\n", kernel_y, kernel_x, output_ch);
+        for (int i = 0; i < kernel_y * kernel_x * output_ch; i++) {
+            printf("0x%x,\n", (uint8_t)filter[i]);
+        }
+        printf("\r\n");
+        printf("basic_output_mult(%d):\n", output_ch);
+        for (int i = 0; i < output_ch; i++) {
+            printf("0x%x,\n", output_mult[i]);
+        }
+        printf("\r\n");
+        printf("basic_output_shift(%d):\n", output_ch);
+        for (int i = 0; i < output_ch; i++) {
+            printf("0x%x,\n", output_shift[i]);
+        }
+        printf("output(%dx%dx%d):\n", output_y, output_x, output_ch);
+        for (int i = 0; i < output_y * output_x * output_ch; i++) {
+            printf("0x%x,\n", (uint8_t)output[i]);
+        }
+        printf("\r\n");
+
+        printf("Nacc regs:\r\n");
+        for (int i = 0; i < 0xFF; i += 4) {
+              printf("reg_addr = %x, reg = %x\r\n", i, *(uint32_t *)(NACC0_BASE + i));
+        }
+
+     }
+#endif
     /* Return to application */
     return RISCV_NMSIS_NN_SUCCESS;
 
-#else
-
+  } else
+#endif
+  {
     riscv_nmsis_nn_status status = RISCV_NMSIS_NN_SUCCESS;
     if (1 == dw_conv_params->ch_mult && input_dims->n == 1 && dw_conv_params->dilation.w == 1 &&
         dw_conv_params->dilation.h == 1)
@@ -233,9 +316,80 @@ riscv_nmsis_nn_status riscv_depthwise_conv_wrapper_s8(const nmsis_nn_context *ct
                                        output);
     }
 
+      if (depth_layer_num == LAYER_NUM) {
+        const int32_t input_batches = input_dims->n;
+        const uint16_t input_x = input_dims->w;
+        const uint16_t input_y = input_dims->h;
+        const uint16_t input_ch = input_dims->c;
+        const uint16_t kernel_x = filter_dims->w;
+        const uint16_t kernel_y = filter_dims->h;
+        const uint16_t output_x = output_dims->w;
+        const uint16_t output_y = output_dims->h;
+        const uint16_t output_ch = output_dims->c;
+
+        const uint16_t pad_x = dw_conv_params->padding.w;
+        const uint16_t pad_y = dw_conv_params->padding.h;
+        const uint16_t stride_x = dw_conv_params->stride.w;
+        const uint16_t stride_y = dw_conv_params->stride.h;
+        const int32_t dilation_x = dw_conv_params->dilation.w;
+        const int32_t dilation_y = dw_conv_params->dilation.h;
+        const int32_t output_offset = dw_conv_params->output_offset;
+        const int32_t output_activation_min = dw_conv_params->activation.min;
+        const int32_t output_activation_max = dw_conv_params->activation.max;
+        const int32_t input_offset = dw_conv_params->input_offset;
+        const int32_t ch_mult = dw_conv_params->ch_mult;
+
+        int32_t *output_mult = quant_params->multiplier;
+        int32_t *output_shift = quant_params->shift;
+
+        printf("c depthwise layer = %d, ctx_size = %d\r\n", depth_layer_num, ctx->size);
+        printf("basic_input(%dx%dx%d):\n", input_y, input_x, input_ch);
+        printf("basic_weights(%dx%dx%d):\n", kernel_y, kernel_x, output_ch);
+        printf("basic_output(%dx%dx%d):\n", output_y, output_x, output_ch);
+        printf("stride_x = %d, stride_y = %d\r\n", stride_x, stride_y);
+        printf("dilation_x = %d, dilation_y = %d\r\n", dilation_x, dilation_y);
+        printf("output_activation_min = %d, output_activation_max = %d\r\n", output_activation_min, output_activation_max);
+        printf("pad_x = %d, pad_y = %d\r\n", pad_x, pad_y);
+        printf("input_offset = %d, output_offset = %d\r\n", input_offset, output_offset);
+        printf("ch_mult = %d\r\n", ch_mult);
+
+
+#if 1
+        printf("basic_bias(%d):\n", output_ch);
+        for (int i = 0; i < output_ch; i++) {
+            printf("0x%x,\n", bias[i]);
+        }
+        printf("\r\n");
+
+        printf("basic_input(%dx%dx%d):\n", input_y, input_x, input_ch);
+        for (int i = 0; i < input_y * input_x * input_ch; i++) {
+            printf("0x%x,\n", (uint8_t)input[i]);
+        }
+        printf("\r\n");
+        printf("basic_weights(%dx%dx%d):\n", kernel_y, kernel_x, output_ch);
+        for (int i = 0; i < kernel_y * kernel_x * output_ch; i++) {
+            printf("0x%x,\n", (uint8_t)filter[i]);
+        }
+        printf("\r\n");
+        printf("basic_output_mult(%d):\n", output_ch);
+        for (int i = 0; i < output_ch; i++) {
+            printf("0x%x,\n", output_mult[i]);
+        }
+        printf("\r\n");
+        printf("basic_output_shift(%d):\n", output_ch);
+        for (int i = 0; i < output_ch; i++) {
+            printf("0x%x,\n", output_shift[i]);
+        }
+        printf("output(%dx%dx%d):\n", output_y, output_x, output_ch);
+        for (int i = 0; i < output_y * output_x * output_ch; i++) {
+            printf("0x%x,\n", (uint8_t)output[i]);
+        }
+        printf("\r\n");
+#endif
+     }
     /* Return to application */
     return status;
-#endif /* #ifdef NACC_DEPTH_CONV_ALT */
+  }
 }
 
 #endif /* #ifdef USE_NACC */

@@ -369,8 +369,7 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
         }
 
         uint32_t conv_ceil_en = out_fm_width - ((in_fm_width + 2 * padding_x - k_size_x) / k_stride_x + 1);
-        //uint32_t conv_ceil_en = (in_fm_width + 2 * padding_x - k_size_x) % k_stride_x;
-        if (conv_ceil_en != 0 && (in_fm_ch == 3 || in_fm_ch == 1)) {
+        if (conv_ceil_en != 0) {
             hnacc->reg->NACC_CTRL |= BIT(31);
         }
 
@@ -550,6 +549,10 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
 
         if (out_fm_split_bit == 0) {
           printf("Line[%d] Constraint: memory overflow!!\r\n", __LINE__);
+        }
+        uint32_t conv_ceil_en1 = out_fm_width - ((in_fm_width + 2 * padding_x - k_size_x) / k_stride_x + 1);
+        if (conv_ceil_en1 != 0) {
+            hnacc->reg->NACC_CTRL |= BIT(31);
         }
 
         if (out_fm_ch == 64 && k_one_batch_size == 1) {
@@ -823,8 +826,8 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
         bias_mem_base = 511;
         quant_shift_mem_base = bias_mem_base;
         quant_mult_mem_base = quant_shift_mem_base;
-        if ((ofm_mem_base + out_fm_width) > quant_mult_mem_base) {
-          printf("Line[%d] Constraint: memory overflow!!\r\n", __LINE__);
+        if (ofm_mem_base > quant_mult_mem_base) {
+          printf("Line[%d] Constraint: memory overflow!! ofm_mem_base(%d) > quant_mult_mem_base(%d)\r\n", __LINE__, ofm_mem_base, quant_mult_mem_base);
         }
 
         if(broadcast_mode == 2){
@@ -1200,25 +1203,25 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
 
     val = NACC_REG_NACC_BROADCAST_DMA_IN_DMA_UNICAST_OV_OFFSET (in_dma_unicast_ov_offset)  |
           NACC_REG_NACC_BROADCAST_DMA_IN_DMA_UNICAST_AVG_OFFSET(in_dma_unicast_avg_offset) |
-          NACC_REG_NACC_BROADCAST_DMA_EU_BIAS_START_OFFSET     (eu_bias_start_offset);
+          NACC_REG_NACC_BROADCAST_DMA_EU_BIAS_START_OFFSET(eu_bias_start_offset);
     hnacc->reg->NACC_BROADCAST_DMA = val; 
-    val = NACC_REG_NACC_BROADCAST_CTRL_BROADCAST_MODE (broadcast_mode) |
-          NACC_REG_NACC_BROADCAST_CTRL_BROADCAST_NUM  (broadcast_num);
+    val = NACC_REG_NACC_BROADCAST_CTRL_BROADCAST_MODE(broadcast_mode) |
+          NACC_REG_NACC_BROADCAST_CTRL_BROADCAST_NUM(broadcast_num);
     hnacc->reg->NACC_BROADCAST_CTRL |= val; 
     val = NACC_REG_NACC_BROADCAST_CTRL1_BROADCAST_OVER_EN (broadcast_over_en);
     hnacc->reg->NACC_BROADCAST_CTRL1 = val; 
     val = NACC_REG_NACC_BROADCAST_SPLIT_OUT_FM_SPLIT_OV_HEIGHT  (out_fm_split_ov_height) |
           NACC_REG_NACC_BROADCAST_SPLIT_OUT_FM_SPLIT_AVG_HEIGHT (out_fm_split_avg_height);
     hnacc->reg->NACC_BROADCAST_SPLIT = val;       
-    val = NACC_REG_NACC_IN_FM_SPLIT_H_OFFSET_IN_FM_START_SPLIT_H_OFFSET    (in_fm_start_split_h_offset);
+    val = NACC_REG_NACC_IN_FM_SPLIT_H_OFFSET_IN_FM_START_SPLIT_H_OFFSET(in_fm_start_split_h_offset);
     hnacc->reg->NACC_IN_FM_SPLIT_H_OFFSET = val;   
-    val = NACC_REG_NACC_IN_FM_SPLIT_H_OFFSET1_IN_FM_MID_SPLIT_H_OV_OFFSET  (in_fm_mid_split_h_ov_offset);
+    val = NACC_REG_NACC_IN_FM_SPLIT_H_OFFSET1_IN_FM_MID_SPLIT_H_OV_OFFSET(in_fm_mid_split_h_ov_offset);
     hnacc->reg->NACC_IN_FM_SPLIT_H_OFFSET1 = val; 
-    val = NACC_REG_NACC_IN_FM_SPLIT_H_OFFSET2_IN_FM_MID_SPLIT_H_AVG_OFFSET (in_fm_mid_split_h_avg_offset);
+    val = NACC_REG_NACC_IN_FM_SPLIT_H_OFFSET2_IN_FM_MID_SPLIT_H_AVG_OFFSET(in_fm_mid_split_h_avg_offset);
     hnacc->reg->NACC_IN_FM_SPLIT_H_OFFSET2 = val;      
-    val = NACC_REG_NACC_OUT_FM_SPLIT_H_OFFSET_OUT_FM_START_SPLIT_H_OFFSET  (out_fm_start_split_h_offset);
+    val = NACC_REG_NACC_OUT_FM_SPLIT_H_OFFSET_OUT_FM_START_SPLIT_H_OFFSET(out_fm_start_split_h_offset);
     hnacc->reg->NACC_OUT_FM_SPLIT_H_OFFSET = val; 
-    val = NACC_REG_NACC_OUT_FM_SPLIT_H_OFFSET1_OUT_FM_MID_SPLIT_H_OFFSET   (out_fm_mid_split_h_offset);
+    val = NACC_REG_NACC_OUT_FM_SPLIT_H_OFFSET1_OUT_FM_MID_SPLIT_H_OFFSET(out_fm_mid_split_h_offset);
     hnacc->reg->NACC_OUT_FM_SPLIT_H_OFFSET1 = val; 
 
 }

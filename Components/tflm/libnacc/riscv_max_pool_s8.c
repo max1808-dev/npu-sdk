@@ -53,6 +53,7 @@
 
 extern NACC_HandleTypeDef nacc_hdl;
 extern volatile uint8_t full_trans_done_flg;
+uint32_t max_pool_layer_num = 0;
 
 riscv_nmsis_nn_status riscv_max_pool_s8(const nmsis_nn_context *ctx,
                                     const nmsis_nn_pool_params *pool_params,
@@ -76,7 +77,9 @@ riscv_nmsis_nn_status riscv_max_pool_s8(const nmsis_nn_context *ctx,
     const int32_t act_max = pool_params->activation.max;
     const int32_t ch_src = input_dims->c;
 
+  max_pool_layer_num++;
 #ifdef NACC_MAXPOOL_ALT
+  if (max_pool_layer_num >= 0) {
 
     #ifdef MISC_HAS_NACC0_RST
     nacc0_set_rst(DISABLE);
@@ -143,9 +146,9 @@ riscv_nmsis_nn_status riscv_max_pool_s8(const nmsis_nn_context *ctx,
     EnableDCache();
 
     return RISCV_NMSIS_NN_SUCCESS;
-
-#else
-
+ } else
+#endif
+{
     for (int i_y = 0; i_y < output_y; i_y++)
     {
         for (int i_x = 0; i_x < output_x; i_x++)
@@ -172,9 +175,8 @@ riscv_nmsis_nn_status riscv_max_pool_s8(const nmsis_nn_context *ctx,
             }
         }
     }
-
-    return RISCV_NMSIS_NN_SUCCESS;
-#endif /* #ifdef NACC_MAXPOOL_ALT */
+  }
+  return RISCV_NMSIS_NN_SUCCESS;
 }
 
 #endif /* #ifdef USE_NACC */
