@@ -345,8 +345,7 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
             } else {
                k_one_batch_size_max = k_one_batch_size_max_temp;
                k_one_batch_size = NACC_MAX_DIVISORS(origin_out_fm_ch, k_one_batch_size_max, 128);
-            }
-            
+            }    
 
             if(broadcast_mode == 1) {
                eu_bias_start_offset      = k_one_batch_size/(broadcast_num+1);
@@ -363,7 +362,7 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
                 if ((k_one_batch_size_max_temp < quant_mult_mem_base) && (k_one_batch_size_max_temp > 0) && (out_fm_width % out_fm_split_bit > padding_x) && (out_fm_split_width * temp_res_batch_size <= 256))
                   break;
             } else {
-                if ((k_one_batch_size_max_temp < quant_mult_mem_base) && (k_one_batch_size_max_temp > 0) && (out_fm_width % out_fm_split_bit > padding_x) && (in_fm_split_width <= 20) && (out_fm_split_width * temp_res_batch_size <= 256))
+                if ((k_one_batch_size_max_temp < quant_mult_mem_base) && (k_one_batch_size_max_temp > 0) && (out_fm_width % out_fm_split_bit > padding_x) && (in_fm_split_width <= 20) && (out_fm_split_size > 0) && (out_fm_split_width * temp_res_batch_size <= 256))
                   break;
             }
         }
@@ -385,8 +384,8 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
         // printf("eu_bias_start_offset = %d\r\n", eu_bias_start_offset);
         ifm_mem_base = 0;
         k_mem_base = in_fm_split_width * k_size_y;
-        ofm_mem_base = k_size_y * in_fm_split_width + k_size_x * k_size_y * eu_bias_start_offset * in_ch_batch_size;
-        temp_mem_base = ofm_mem_base;
+        ofm_mem_base = 0;
+        temp_mem_base = 0;
 
 #if 0
         printf("out_fm_split_bit = %d k_one_batch_size_max = %d k_one_batch_size = %d k_size_y = %d in_fm_split_width = %d out_fm_split_width = %d k_size_x = %d k_size_y = %d in_ch_batch_size = %d\r\n", 
@@ -609,7 +608,7 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
         /* NACC memory base configuration */
         ifm_mem_base = 0;
         k_mem_base = k_size_y * in_fm_split_width;
-        ofm_mem_base = k_size_y * in_fm_split_width + k_size_x * k_size_y * k_one_batch_size * in_ch_batch_size;
+        ofm_mem_base = 0;
         temp_mem_base = ofm_mem_base;
 
         if(broadcast_mode == 2){
@@ -685,7 +684,7 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
 
         k_one_batch_size = NACC_MAX_DIVISORS(out_fm_ch,k_one_batch_size_max,128);
         k_batch_size = out_fm_ch / k_one_batch_size;
-        ofm_mem_base = k_mem_base + k_one_batch_size * ((matrix_b_ysize + 15) / 16);
+        ofm_mem_base = 0;
         temp_mem_base = ofm_mem_base;
 
         out_fm_split_bit = 64;
@@ -821,12 +820,12 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
         /* NACC memory base configuration */
         ifm_mem_base = 0;
         k_mem_base = k_size_y * in_fm_width;
-        ofm_mem_base = k_size_y * in_fm_width;
+        ofm_mem_base = 0;
         temp_mem_base = ofm_mem_base;
         bias_mem_base = 511;
         quant_shift_mem_base = bias_mem_base;
         quant_mult_mem_base = quant_shift_mem_base;
-        if (ofm_mem_base > quant_mult_mem_base) {
+        if (k_mem_base > quant_mult_mem_base) {
           printf("Line[%d] Constraint: memory overflow!! ofm_mem_base(%d) > quant_mult_mem_base(%d)\r\n", __LINE__, ofm_mem_base, quant_mult_mem_base);
         }
 
@@ -954,17 +953,12 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
         in_dma_unicast_ov_offset  = k_mem_base -1 + (full_ker_size+1)*(eu_bias_start_offset+1);
         in_dma_unicast_avg_offset = k_mem_base -1 + (full_ker_size+1)*eu_bias_start_offset;
 
-        if(broadcast_mode == 1){
-            out_fm_split_ov_height  = ((out_fm_height+broadcast_num)/(broadcast_num +1));
-            out_fm_split_avg_height = (out_fm_height/(broadcast_num +1));
-        }else{
-            out_fm_split_ov_height  = out_fm_height; 
-            out_fm_split_avg_height = out_fm_height;
-        }
+        out_fm_split_ov_height  = out_fm_height; 
+        out_fm_split_avg_height = out_fm_height;
 
         ifm_mem_base = 0;    
         k_mem_base    = in_fm_width*((in_fm_ch+63)/64);
-        ofm_mem_base  = in_fm_width*((in_fm_ch+63)/64)+in_fm_width*eu_bias_start_offset*((in_fm_ch+63)/64);
+        ofm_mem_base  = 0;
         temp_mem_base = ofm_mem_base;
   
         in_fm_start_split_h_offset   = 0;
@@ -1004,15 +998,15 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
             }         
             ifm_mem_base = 0;
             k_mem_base = in_fm_split_width;
-            ofm_mem_base = in_fm_split_width*2;
-            temp_mem_base = in_fm_split_width*2;
+            ofm_mem_base = 0;
+            temp_mem_base = ofm_mem_base;
             bias_mem_base = 511;
             quant_shift_mem_base = bias_mem_base;
             quant_mult_mem_base = quant_shift_mem_base;
-            if (ofm_mem_base < quant_mult_mem_base)
+            if (k_mem_base < quant_mult_mem_base)
                break;
             }
-            if (ofm_mem_base > quant_mult_mem_base) {
+            if (k_mem_base > quant_mult_mem_base) {
                printf("Line[%d] Constraint: memory overflow!!\r\n", __LINE__);
             }
       if(broadcast_mode == 2){

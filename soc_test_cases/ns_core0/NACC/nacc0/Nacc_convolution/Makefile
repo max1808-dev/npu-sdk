@@ -4,7 +4,7 @@ NUCLEI_SDK_ROOT = ../../../../..
 
 SRCDIRS = .
 
-INCDIRS = . reset_layer44
+INCDIRS = . layer8
 
 NMSIS_LIB ?= nmsis_dsp nmsis_nn
 

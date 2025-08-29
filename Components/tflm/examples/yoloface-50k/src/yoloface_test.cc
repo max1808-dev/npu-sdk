@@ -227,6 +227,13 @@ int main(int argc, char* argv[]) {
 
         printf("x_min: %d, y_min: %d, x_max: %d, y_max: %d, prediction = %0.2f\n",
         x_min, y_min, x_max, y_max, pred);
+        /* Check Result */
+        if (index == 0 && (x_min != 80 || y_min != 122 || x_max != 151 || y_max != 237 || fabs(pred - 0.95) > 0.01)) {
+          printf("Result Error!\r\n");
+        }
+        if (index == 1 && (x_min != 177 || y_min != 89 || x_max != 248 || y_max != 189 || fabs(pred - 0.97) > 0.01)) {
+          printf("Result Error!\r\n");
+        }
         index++;
       }
     }

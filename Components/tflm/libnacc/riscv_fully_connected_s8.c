@@ -177,6 +177,12 @@ riscv_nmsis_nn_status riscv_nn_vec_mat_mult_t_s8(const int8_t *lhs,
 extern NACC_HandleTypeDef nacc_hdl;
 extern volatile uint8_t full_trans_done_flg;
 
+uint32_t fullyconnect_layer_num = 0;
+
+#define DEBUG 0
+
+#define LAYER_NUM 0
+
 #define MAX_CHANEL 2048
 static void findClosestFactors(int N, int *A, int *B) {
     int max_B = MAX_CHANEL;
@@ -218,6 +224,7 @@ riscv_nmsis_nn_status riscv_fully_connected_s8(const nmsis_nn_context *ctx,
                                            const nmsis_nn_dims *output_dims,
                                            int8_t *output)
 {
+    fullyconnect_layer_num++;
 #ifdef NACC_FULLYCONNECT_ALT
 
     #ifdef MISC_HAS_NACC0_RST
@@ -225,12 +232,11 @@ riscv_nmsis_nn_status riscv_fully_connected_s8(const nmsis_nn_context *ctx,
     nacc0_set_rst(ENABLE);
     #endif
 
-    // printf("filter_dims->n = %d output_dims->c = %d input_dims->c = %d\r\n", filter_dims->n, output_dims->c, input_dims->c);
     int H, W, C;
     int32_t block_size = input_dims->h * input_dims->w * input_dims->c;
-    findClosestFactors(block_size, &H, &C);
-    W = H;
-    // printf("add block_size = %d, H = %d W = %d C = %d\r\n", input_dims->c, H, W, C);
+    findClosestFactors(block_size, &W, &C);
+    H = W;
+
     /* Register base address */
     nacc_hdl.reg = NACC0;
     nacc_hdl.FcnOps = NACC_FULLYCONNECT;
@@ -257,7 +263,7 @@ riscv_nmsis_nn_status riscv_fully_connected_s8(const nmsis_nn_context *ctx,
     nacc_hdl.ConParams.padding.h = 0;
 
     nacc_hdl.Broadcast.nacc_num = BASIC_BROADCAST_NUM;
-    if (nacc_hdl.Broadcast.nacc_num == 0) {
+    if (nacc_hdl.Broadcast.nacc_num == 0 || output_dims->c <= 16) {
         nacc_hdl.Broadcast.nacc_mode = 0;
     } else {
         nacc_hdl.Broadcast.nacc_mode = 1;
@@ -290,6 +296,54 @@ riscv_nmsis_nn_status riscv_fully_connected_s8(const nmsis_nn_context *ctx,
 
     while(!full_trans_done_flg);
     full_trans_done_flg = 0;
+#if DEBUG
+    const int32_t *bias1 = bias;
+    const int32_t lhs_offset = fc_params->input_offset;
+    const int32_t dst_offset = fc_params->output_offset;
+    const int32_t dst_multiplier = quant_params->multiplier;
+    const int32_t dst_shift = quant_params->shift;
+    const int32_t rhs_cols = filter_dims->n;
+    const int32_t rhs_rows = output_dims->c;
+    const int32_t activation_min = fc_params->activation.min;
+    const int32_t activation_max = fc_params->activation.max;
+    
+    if (fullyconnect_layer_num == LAYER_NUM) {
+
+        printf("nacc fullyconnect layer = %d\r\n", fullyconnect_layer_num);
+        printf("lhs_offset = %d\r\n", lhs_offset);
+        printf("dst_offset = %d\r\n", dst_offset);
+        printf("dst_multiplier = %d\r\n", dst_multiplier);
+        printf("dst_shift = %d\r\n", dst_shift);
+        printf("rhs_cols = %d\r\n", rhs_cols);
+        printf("rhs_rows = %d\r\n", rhs_rows);
+        printf("activation_min = %d, activation_max = %d\r\n", activation_min, activation_max);
+
+        printf("bias(%d):\n", rhs_rows);
+        for (int i = 0; i < rhs_rows; i++) {
+            printf("0x%x,\n", (uint8_t)bias[i]);
+        }
+        printf("\r\n");
+    
+        printf("input(%d):\n", rhs_cols);
+        for (int i = 0; i < rhs_cols; i++) {
+            printf("0x%x,\n", (uint8_t)input[i]);
+        }
+        printf("\r\n");
+        printf("kernel(%d):\n", rhs_cols * rhs_rows);
+        for (int i = 0; i < rhs_cols * rhs_rows; i++) {
+            printf("0x%x,\n", (uint8_t)kernel[i]);
+        }
+        printf("\r\n");
+        printf("output(%d):\n", rhs_rows);
+        for (int i = 0; i < rhs_rows; i++) {
+            printf("0x%x,\n", (uint8_t)output[i]);
+        }
+        printf("\r\n");
+        for (int i = 0; i < 0xFF; i += 4) {
+            printf("reg_addr = %x, reg = %x\r\n", i, *(uint32_t *)(NACC0_BASE + i));
+        }
+    }
+#endif
     EnableDCache();
     return (RISCV_NMSIS_NN_SUCCESS);
 #else
@@ -321,6 +375,45 @@ riscv_nmsis_nn_status riscv_fully_connected_s8(const nmsis_nn_context *ctx,
         output += output_dims->c;
         batch_cnt--;
     }
+#if DEBUG
+    const int32_t *bias1 = bias;
+    const int32_t lhs_offset = fc_params->input_offset;
+    const int32_t dst_offset = fc_params->output_offset;
+    const int32_t dst_multiplier = quant_params->multiplier;
+    const int32_t dst_shift = quant_params->shift;
+    const int32_t rhs_cols = filter_dims->n;
+    const int32_t rhs_rows = output_dims->c;
+    const int32_t activation_min = fc_params->activation.min;
+    const int32_t activation_max = fc_params->activation.max;
+    
+    if (fullyconnect_layer_num == LAYER_NUM) {
+
+        printf("c fullyconnect layer = %d\r\n", fullyconnect_layer_num);
+        printf("lhs_offset = %d\r\n", lhs_offset);
+        printf("dst_offset = %d\r\n", dst_offset);
+        printf("dst_multiplier = %d\r\n", dst_multiplier);
+        printf("dst_shift = %d\r\n", dst_shift);
+        printf("rhs_cols = %d\r\n", rhs_cols);
+        printf("rhs_rows = %d\r\n", rhs_rows);
+        printf("activation_min = %d, activation_max = %d\r\n", activation_min, activation_max);
+
+        printf("input(%d):\n", input_dims->c);
+        for (int i = 0; i < input_dims->c; i++) {
+            printf("0x%x,\n", (uint8_t)pinput[i]);
+        }
+        printf("\r\n");
+        printf("kernel(%d):\n", rhs_cols * rhs_rows);
+        for (int i = 0; i < rhs_cols * rhs_rows; i++) {
+            printf("0x%x,\n", (uint8_t)pkernel[i]);
+        }
+        printf("\r\n");
+        printf("output(%d):\n", rhs_rows);
+        for (int i = 0; i < rhs_rows; i++) {
+            printf("0x%x,\n", (uint8_t)poutput[i]);
+        }
+        printf("\r\n");
+    }
+#endif
     return (RISCV_NMSIS_NN_SUCCESS);
 #endif /* #ifdef NACC_ELEMENT_ADD_ALT */
 }

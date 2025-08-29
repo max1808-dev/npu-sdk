@@ -58,7 +58,7 @@ uint32_t conv_layer_num = 0;
 
 #define DEBUG 0
 
-#define LAYER_NUM 0
+#define LAYER_NUM 61
 
 riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
                                             const nmsis_nn_conv_params *conv_params,
@@ -145,15 +145,6 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
     NACC_Init(&nacc_hdl);
     /* Enable calculation done interrupt */
     NACC_ITConfig(&nacc_hdl, ENABLE, NACC_INT_EN_FULL_TRANS_DONE_INTR_EN);
-    /* Update kernel & feature imgae data, and enable NACC */
-    NACC_FcnStart(&nacc_hdl);
-
-    while(!full_trans_done_flg);
-    full_trans_done_flg = 0;
-
-    EnableDCache();
-
-
 
 #if DEBUG
     const int32_t input_batches = input_dims->n;
@@ -180,7 +171,7 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
 
     int32_t *output_mult = quant_params->multiplier;
     int32_t *output_shift = quant_params->shift;
-
+#if 0
     printf("nacc layer = %d\r\n", conv_layer_num);
     printf("basic_input(%dx%dx%d):\n", input_y, input_x, input_ch);
     printf("basic_weights(%dx%dx%dx%d):\n", output_ch, kernel_y, kernel_x, input_ch);
@@ -189,19 +180,20 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
     printf("dilation_x = %d, dilation_y = %d\r\n", dilation_x, dilation_y);
     printf("pad_x = %d, pad_y = %d\r\n", pad_x, pad_y);
     printf("input_data = %x, filter_data = %x, output_mult = %x, output_shift = %x, bias_data = %x \r\n", input_data, filter_data, output_mult, output_shift, bias_data);
-
+#endif
 
     if (conv_layer_num == LAYER_NUM) {
 
         printf("nacc layer = %d\r\n", conv_layer_num);
         printf("input_dim = %dx%dx%d\r\n", input_y, input_x, input_ch);
         printf("filter_dims = %dx%dx%dx%d\r\n", output_ch, kernel_y, kernel_x, input_ch);
+        printf("output_dims = %dx%dx%d\r\n", output_y, output_x, output_ch);
         printf("out_activation_min = %d, out_activation_max = %d\r\n", out_activation_min, out_activation_max);
         printf("stride_x = %d, stride_y = %d\r\n", stride_x, stride_y);
         printf("pad_x = %d, pad_y = %d\r\n", pad_x, pad_y);
         printf("input_offset = %d, out_offset = %d\r\n", input_offset, out_offset);
         printf("dilation_x = %d, dilation_y = %d\r\n", dilation_x, dilation_y);
-
+#if 1
         printf("basic_input(%dx%dx%d):\n", input_y, input_x, input_ch);
         for (int i = 0; i < input_y * input_x * input_ch; i++) {
             printf("0x%x,\n", (uint8_t)input_data[i]);
@@ -232,6 +224,7 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
             printf("0x%x,\n", (uint8_t)output_data[i]);
         }
         printf("\r\n");
+#endif
         printf("Nacc regs:\r\n");
         for (int i = 0; i < 0xFF; i += 4) {
               printf("reg_addr = %x, reg = %x\r\n", i, *(uint32_t *)(NACC0_BASE + i));
@@ -239,6 +232,13 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
 
     }
 #endif
+    /* Update kernel & feature imgae data, and enable NACC */
+    NACC_FcnStart(&nacc_hdl);
+
+    while(!full_trans_done_flg);
+    full_trans_done_flg = 0;
+
+    EnableDCache();
 
     /* Return to application */
     return RISCV_NMSIS_NN_SUCCESS;
@@ -334,7 +334,7 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
 
     int32_t *output_mult = quant_params->multiplier;
     int32_t *output_shift = quant_params->shift;
-
+    //printf("c layer = %d\r\n", conv_layer_num);
     if (conv_layer_num == LAYER_NUM) {
         printf("c layer = %d\r\n", conv_layer_num);
         printf("input_dim = %dx%dx%d\r\n", input_y, input_x, input_ch);
@@ -370,13 +370,13 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
             printf("0x%x,\n", bias_data[i]);
         }
         printf("\r\n");
-#endif
+
         printf("output(%dx%dx%d):\n", output_y, output_x, output_ch);
         for (int i = 0; i < output_y * output_x * output_ch; i++) {
             printf("0x%x,\n", (uint8_t)output_data[i]);
         }
         printf("\r\n");
-
+#endif
     }
 #endif
 

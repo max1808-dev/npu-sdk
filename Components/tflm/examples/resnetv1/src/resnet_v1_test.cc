@@ -235,5 +235,15 @@ int main(int argc, char* argv[]) {
       printf("Top%d is %s, precision: %f\n", i, class_names[topk[i].index], topk[i].precision);
   }
 
+  /* Check Result, Only */
+  if (strcmp(class_names[topk[0].index], "ship") != 0 || fabs(topk[0].precision - 0.60156) > 0.01) {
+    printf("Result Error!\r\n");
+  }
+  if (strcmp(class_names[topk[1].index], "airplane") != 0 || fabs(topk[1].precision - 0.246) > 0.01) {
+    printf("Result Error!\r\n");
+  }
+    if (strcmp(class_names[topk[2].index], "automobile") != 0 || fabs(topk[2].precision - 0.10156) > 0.01) {
+    printf("Result Error!\r\n");
+  }
   return kTfLiteOk;
 }

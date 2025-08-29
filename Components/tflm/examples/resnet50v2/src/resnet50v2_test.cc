@@ -227,5 +227,10 @@ int main(int argc, char* argv[]) {
       printf("Top%d is %s, precision: %f\n", i, class_names[topk[i].index], topk[i].precision);
   }
 
+  /* Check Result, Only check Top0 */
+  if (strcmp(class_names[topk[0].index], "burrito") != 0 || fabs(topk[0].precision - 0.83) > 0.01) {
+    printf("Result Error!\r\n");
+  }
+
   return kTfLiteOk;
 }

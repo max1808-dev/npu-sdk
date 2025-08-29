@@ -119,7 +119,7 @@ int main(void)
     NACC_ITConfig(&nacc_hdl, ENABLE, NACC_INT_EN_FULL_TRANS_DONE_INTR_EN);
     // hard_start = __get_rv_cycle();
     /* Update kernel & feature imgae data, and enable NACC */
-#if 0
+#if 1
     for (int i = 0; i < 0xFF; i += 4) {
        printf("reg(%x) = 0x%8x\r\n", i, *(uint32_t *)(NACC0_BASE + i));
     }

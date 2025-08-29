@@ -166,6 +166,9 @@ int main(int argc, char* argv[]) {
   }
 
   printf("Predict result is %c, precision: %f\r\n", class_names[index], precision);
-
+  /* Check Result */
+  if (class_names[index] != '5' || fabs(precision - 0.92) > 0.01) {
+    printf("Result Error!\r\n");
+  }
   return kTfLiteOk;
 }
