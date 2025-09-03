@@ -348,9 +348,9 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
             }    
 
             if(broadcast_mode == 1) {
-               eu_bias_start_offset      = k_one_batch_size/(broadcast_num+1);
+               eu_bias_start_offset = k_one_batch_size/(broadcast_num+1);
             } else {
-               eu_bias_start_offset      = k_one_batch_size;
+               eu_bias_start_offset = k_one_batch_size;
             }
             if (hnacc->Broadcast.data_in_type == 1) {
               temp_res_batch_size = (eu_bias_start_offset + 7) / 8;
@@ -369,14 +369,18 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
 
         uint32_t conv_ceil_en = out_fm_width - ((in_fm_width + 2 * padding_x - k_size_x) / k_stride_x + 1);
         if (conv_ceil_en != 0) {
-            hnacc->reg->NACC_CTRL |= BIT(31);
+           hnacc->reg->NACC_CTRL |= BIT(31);
         }
 
         if(broadcast_mode == 1){
+          if (origin_in_fm_ch != 3) {
             in_dma_unicast_ov_offset  = in_fm_split_width * k_size_y - 1 + k_size_x*k_size_y*(eu_bias_start_offset+1)*((in_fm_ch+63)/64);
             in_dma_unicast_avg_offset = in_fm_split_width * k_size_y - 1 + k_size_x*k_size_y*eu_bias_start_offset*((in_fm_ch+63)/64);
-
-        }else{
+          } else {
+            in_dma_unicast_ov_offset  = in_fm_split_width * k_size_y - 1 + k_size_y*(eu_bias_start_offset+1)*((in_fm_ch+63)/64);
+            in_dma_unicast_avg_offset = in_fm_split_width * k_size_y - 1 + k_size_y*eu_bias_start_offset*((in_fm_ch+63)/64);
+          }
+        } else {
             in_dma_unicast_ov_offset  = 0;
             in_dma_unicast_avg_offset = 0;
         } 
@@ -446,9 +450,9 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
            } else if (broadcast_num == 31){
               broadcast_over_en = NACC_BROADCAST_OVER_EN(0x1f,out_fm_height);
            }
-            if (out_fm_height/(broadcast_num+1) == 0) {
-             printf("Line[%d] Constraint: out_fm_height should be divisible by broadcast_num  out_fm_height = %d broadcast_num = %d!!\r\n", __LINE__, out_fm_height, broadcast_num+1);
-           }
+          //  if (out_fm_height/(broadcast_num+1) == 0) {
+          //    printf("Line[%d] Constraint: out_fm_height should be divisible by broadcast_num  out_fm_height = %d broadcast_num = %d!!\r\n", __LINE__, out_fm_height, broadcast_num+1);
+          //  }
         }else{
              broadcast_over_en = 0;
         }
@@ -949,17 +953,23 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
              broadcast_over_en = 0;
         }
 
-        eu_bias_start_offset      = k_one_batch_size/(broadcast_num+1);
+        ifm_mem_base = 0;
+        k_mem_base    = in_fm_width*((in_fm_ch+63)/64);
+        ofm_mem_base  = 0;
+        temp_mem_base = ofm_mem_base;
+        if (broadcast_mode == 0) {
+           eu_bias_start_offset = k_one_batch_size;
+        } else {
+           eu_bias_start_offset = k_one_batch_size/(broadcast_num+1);
+        }
+
         in_dma_unicast_ov_offset  = k_mem_base -1 + (full_ker_size+1)*(eu_bias_start_offset+1);
         in_dma_unicast_avg_offset = k_mem_base -1 + (full_ker_size+1)*eu_bias_start_offset;
 
         out_fm_split_ov_height  = out_fm_height; 
-        out_fm_split_avg_height = out_fm_height;
 
-        ifm_mem_base = 0;    
-        k_mem_base    = in_fm_width*((in_fm_ch+63)/64);
-        ofm_mem_base  = 0;
-        temp_mem_base = ofm_mem_base;
+        out_fm_split_ov_height  = out_fm_height;
+        out_fm_split_avg_height = out_fm_height;
   
         in_fm_start_split_h_offset   = 0;
         in_fm_mid_split_h_ov_offset  = 0;
@@ -1024,7 +1034,7 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
            } else if (broadcast_num == 31){
               broadcast_over_en = NACC_BROADCAST_OVER_EN(0x1f,out_fm_height);
            }
-            if (out_fm_height/(broadcast_num+1) == 0) {
+           if (out_fm_height/(broadcast_num+1) == 0) {
              printf("Line[%d] Constraint: out_fm_height should be divisible by broadcast_num  out_fm_height = %d broadcast_num = %d!!\r\n", __LINE__, out_fm_height, broadcast_num+1);
            }
         }else{
@@ -1042,8 +1052,8 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
         }else{
             out_fm_split_ov_height  = out_fm_height; 
             out_fm_split_avg_height = out_fm_height;
-        } 
-  
+        }
+
         in_fm_start_split_h_offset  = in_fm_ch*out_fm_split_ov_height*in_fm_width;
         in_fm_mid_split_h_ov_offset = in_fm_ch*out_fm_split_ov_height*in_fm_width;
         in_fm_mid_split_h_avg_offset= in_fm_ch*out_fm_split_avg_height*in_fm_width;
@@ -1077,6 +1087,12 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
             } else if (element_broadcast_mode == 3) { // broadcast h_ch
                 hnacc->reg->NACC_BROADCAST_CTRL |= NACC_REG_NACC_ELEMENTWISE_BROADCAST_MODE(2);
             }
+
+          if (element_broadcast_mode == 1 || element_broadcast_mode == 2 || element_broadcast_mode == 4) {
+            in_fm_start_split_h_offset  = 0;
+            in_fm_mid_split_h_ov_offset = 0;
+            in_fm_mid_split_h_avg_offset= 0;
+          }
 
            if (element_broadcast_mode == 1 || element_broadcast_mode == 4) {
               k_trans_end_size = 1;

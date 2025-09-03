@@ -30,9 +30,11 @@ void NACC0_IRQHandler(void)
     }
 }
 
+uint8_t buffer[1024];
+
 int main(void)
 {
-#if 1
+#if 0
     #ifdef MISC_HAS_NACC0_HAS_CLK
     nacc0_clk_en(ENABLE);
     #endif
@@ -139,8 +141,6 @@ int main(void)
 
 #else
 
-    uint8_t buffer[1024];
-
     nmsis_nn_context ctx = {buffer, 1024};
     nmsis_nn_conv_params conv_params;
     nmsis_nn_per_channel_quant_params quant_params;
@@ -159,6 +159,7 @@ int main(void)
     input_dims.c = BASIC_IN_CH;
     filter_dims.w = BASIC_FILTER_X;
     filter_dims.h = BASIC_FILTER_Y;
+    filter_dims.c = BASIC_IN_CH;
     output_dims.w = BASIC_OUTPUT_W;
     output_dims.h = BASIC_OUTPUT_H;
     output_dims.c = BASIC_OUT_CH;
@@ -186,8 +187,10 @@ int main(void)
                             kernel_data,
                             &bias_dims,
                             bias_data,
+                            NULL,
                             &output_dims,
                             output);
+    printf("result = %d\r\n", result);
 
 #endif
 
@@ -205,11 +208,11 @@ int main(void)
 #if 1
     int cnt = 0;
     for (int i = 0; i < CONV_DST_SIZE; i++) {
-       if (basic_output_ref[i] != output[i]) {
-            printf("error: index = %d ref = 0x%x nacc = 0x%x\r\n", i, basic_output_ref[i], output[i]);
+       if (basic_output_ref[i] != (uint8_t)output[i]) {
+            printf("error: index = %d ref = 0x%x nacc = 0x%x\r\n", i, basic_output_ref[i], (uint8_t)output[i]);
             state0 = 0;
-           // cnt++;
-           // if (cnt >= 32)
+            cnt++;
+            if (cnt >= 32)
             break;
         }
     }

@@ -344,6 +344,7 @@ riscv_nmsis_nn_status riscv_fully_connected_s8(const nmsis_nn_context *ctx,
         }
     }
 #endif
+
     EnableDCache();
     return (RISCV_NMSIS_NN_SUCCESS);
 #else

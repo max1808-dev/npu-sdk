@@ -58,7 +58,7 @@ uint32_t conv_layer_num = 0;
 
 #define DEBUG 0
 
-#define LAYER_NUM 61
+#define LAYER_NUM 0
 
 riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
                                             const nmsis_nn_conv_params *conv_params,
@@ -75,20 +75,41 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
 
     conv_layer_num++;
 #ifdef NACC_CONV_ALT
-    if (conv_layer_num >= 0) {
+    if (conv_layer_num >= 1) {
 
     #ifdef MISC_HAS_NACC0_RST
     nacc0_set_rst(DISABLE);
     nacc0_set_rst(ENABLE);
     #endif
+    int8_t *input_data_t = input_data;
+    uint16_t input_x_t = input_dims->w;
+    uint16_t input_y_t = input_dims->h;
+    uint16_t pad_x_t = conv_params->padding.w;
+    uint16_t pad_y_t = conv_params->padding.h;
+    if ((input_dims->c == 3) && (conv_params->padding.w != 0 || conv_params->padding.h != 0)) {
+      const nmsis_nn_dims pre_pad = {0, conv_params->padding.h, conv_params->padding.w, 0};
+      const nmsis_nn_dims post_pad = {0, conv_params->padding.h, conv_params->padding.w, 0};
+      input_y_t += 2 * conv_params->padding.h;
+      input_x_t += 2 * conv_params->padding.w;
+      const int32_t batch_block_size = input_y_t * input_x_t * input_dims->c;
+      input_data_t = (int8_t *)malloc(batch_block_size * sizeof(int8_t));
+      if (input_data_t == NULL) {
+         printf("malloc fail\r\n");
+         return -1;
+      }
+      riscv_pad_s8(input_data, input_data_t, (int8_t)-(conv_params->input_offset), input_dims, &pre_pad,
+                 &post_pad);
+      pad_x_t = 0;
+      pad_y_t = 0;
+    }
 
     /* Register base address */
     nacc_hdl.reg = NACC0;
     nacc_hdl.FcnOps = NACC_CONVOLUTION;
     /* Input feature image configuration */
-    nacc_hdl.InFm.addr = input_data;
-    nacc_hdl.InFm.dims.h = input_dims->h;
-    nacc_hdl.InFm.dims.w = input_dims->w;
+    nacc_hdl.InFm.addr = input_data_t;
+    nacc_hdl.InFm.dims.h = input_y_t;
+    nacc_hdl.InFm.dims.w = input_x_t;
     nacc_hdl.InFm.dims.c = input_dims->c;
     /* Output feature image configuration */
     nacc_hdl.OutFm.addr = output_data;
@@ -109,7 +130,7 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
     if (nacc_hdl.Broadcast.nacc_num == 0) {
         nacc_hdl.Broadcast.nacc_mode = 0;
     } else {
-        if ((output_dims->h) / (BASIC_BROADCAST_NUM + 1) == 0) {
+        if (output_dims->h <= BASIC_BROADCAST_NUM) {
             nacc_hdl.Broadcast.nacc_mode  = 0;
         } else if ((output_dims->c) > 64 || (input_dims->c) == 3) {
             nacc_hdl.Broadcast.nacc_mode = 1;
@@ -121,8 +142,8 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
     /* Conv params configuration */
     nacc_hdl.ConParams.input_offset = conv_params->input_offset;
     nacc_hdl.ConParams.output_offset = conv_params->output_offset;
-    nacc_hdl.ConParams.padding.w = conv_params->padding.w;
-    nacc_hdl.ConParams.padding.h = conv_params->padding.h;
+    nacc_hdl.ConParams.padding.w = pad_x_t;
+    nacc_hdl.ConParams.padding.h = pad_y_t;
 
     nacc_hdl.ConParams.out_act.min = conv_params->activation.min;
     nacc_hdl.ConParams.out_act.max = conv_params->activation.max;
@@ -145,6 +166,12 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
     NACC_Init(&nacc_hdl);
     /* Enable calculation done interrupt */
     NACC_ITConfig(&nacc_hdl, ENABLE, NACC_INT_EN_FULL_TRANS_DONE_INTR_EN);
+
+    /* Update kernel & feature imgae data, and enable NACC */
+    NACC_FcnStart(&nacc_hdl);
+
+    while(!full_trans_done_flg);
+    full_trans_done_flg = 0;
 
 #if DEBUG
     const int32_t input_batches = input_dims->n;
@@ -171,32 +198,34 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
 
     int32_t *output_mult = quant_params->multiplier;
     int32_t *output_shift = quant_params->shift;
-#if 0
+#if 1
     printf("nacc layer = %d\r\n", conv_layer_num);
-    printf("basic_input(%dx%dx%d):\n", input_y, input_x, input_ch);
+    printf("basic_input(%dx%dx%d):\n", input_y_t, input_x_t, input_ch);
     printf("basic_weights(%dx%dx%dx%d):\n", output_ch, kernel_y, kernel_x, input_ch);
+    printf("output_dims = %dx%dx%d\r\n", output_y, output_x, output_ch);
     printf("stride_x = %d, stride_y = %d\r\n", stride_x, stride_y);
-    printf("stride_x = %d, stride_y = %d\r\n", stride_x, stride_y);
+    printf("origin pad_x = %d, pad_y = %d\r\n", pad_x, pad_y);
+    printf("pad_x = %d, pad_y = %d\r\n", pad_x_t, pad_y_t);
+    printf("input_offset = %d, out_offset = %d\r\n", input_offset, out_offset);
     printf("dilation_x = %d, dilation_y = %d\r\n", dilation_x, dilation_y);
-    printf("pad_x = %d, pad_y = %d\r\n", pad_x, pad_y);
     printf("input_data = %x, filter_data = %x, output_mult = %x, output_shift = %x, bias_data = %x \r\n", input_data, filter_data, output_mult, output_shift, bias_data);
 #endif
 
     if (conv_layer_num == LAYER_NUM) {
 
         printf("nacc layer = %d\r\n", conv_layer_num);
-        printf("input_dim = %dx%dx%d\r\n", input_y, input_x, input_ch);
+        printf("input_dim = %dx%dx%d\r\n", input_y_t, input_x_t, input_ch);
         printf("filter_dims = %dx%dx%dx%d\r\n", output_ch, kernel_y, kernel_x, input_ch);
         printf("output_dims = %dx%dx%d\r\n", output_y, output_x, output_ch);
         printf("out_activation_min = %d, out_activation_max = %d\r\n", out_activation_min, out_activation_max);
         printf("stride_x = %d, stride_y = %d\r\n", stride_x, stride_y);
-        printf("pad_x = %d, pad_y = %d\r\n", pad_x, pad_y);
+        printf("pad_x = %d, pad_y = %d\r\n", pad_x_t, pad_y_t);
         printf("input_offset = %d, out_offset = %d\r\n", input_offset, out_offset);
         printf("dilation_x = %d, dilation_y = %d\r\n", dilation_x, dilation_y);
 #if 1
-        printf("basic_input(%dx%dx%d):\n", input_y, input_x, input_ch);
-        for (int i = 0; i < input_y * input_x * input_ch; i++) {
-            printf("0x%x,\n", (uint8_t)input_data[i]);
+        printf("basic_input(%dx%dx%d):\n", input_y_t, input_x_t, input_ch);
+        for (int i = 0; i < input_y_t * input_x_t * input_ch; i++) {
+            printf("0x%x,\n", (uint8_t)input_data_t[i]);
         }
         printf("\r\n");
         printf("basic_weights(%dx%dx%dx%d):\n", output_ch, kernel_y, kernel_x, input_ch);
@@ -232,13 +261,11 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
 
     }
 #endif
-    /* Update kernel & feature imgae data, and enable NACC */
-    NACC_FcnStart(&nacc_hdl);
-
-    while(!full_trans_done_flg);
-    full_trans_done_flg = 0;
 
     EnableDCache();
+    if (input_data_t != input_data) {
+        free(input_data_t);
+    }
 
     /* Return to application */
     return RISCV_NMSIS_NN_SUCCESS;
