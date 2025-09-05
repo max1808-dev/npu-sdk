@@ -193,11 +193,10 @@ riscv_nmsis_nn_status riscv_elementwise_mul_s8(const int8_t *input_1_vect,
     EnableDCache();
 
 #if DEBUG
-        printf("nacc element mul layer = %d\r\n", element_mul_layer_num);
+        printf("nacc element mul layer = %d broadcast_flag = %d\r\n", element_mul_layer_num, broadcast_flag);
         printf("input1_block_size = %d, input2_block_size = %d \r\n", input1_block_size, input2_block_size);
-        printf("element mul input1_ndims = %d input1_dims[1] = %d input1_dims[2] = %d input1_dims[3] = %d broadcast_flag = %d\r\n", input1_ndims, input1_dims[1], input1_dims[2], input1_dims[3], broadcast_flag);
-        printf("element mul input1_ndims = %d input2_dims[1] = %d input2_dims[2] = %d input2_dims[3] = %d broadcast_flag = %d\r\n", input1_ndims, input2_dims[1], input2_dims[2], input2_dims[3], broadcast_flag);
-
+        printf("input1_h = %d, input1_w = %d, input1_c = %d\r\n", input1_dims[1],  input1_dims[2],  input1_dims[3]);
+        printf("input2_h = %d, input2_w = %d, input2_c = %d\r\n",  input2_dims[1],  input2_dims[2],  input2_dims[3]);
         printf("input1_h = %d, input1_w = %d, input1_c = %d\r\n", H, W, C);
         printf("out_activation_min = %d, out_activation_max = %d\r\n", out_activation_min, out_activation_max);
         printf("input_1_offset = %d\r\n", input_1_offset);
@@ -303,10 +302,10 @@ riscv_nmsis_nn_status riscv_elementwise_mul_s8(const int8_t *input_1_vect,
   }
 
 #if DEBUG
-        printf("c element mul layer = %d\r\n", element_mul_layer_num);
+        printf("c element mul layer = %d broadcast_flag = %d\r\n", element_mul_layer_num, broadcast_flag);
         printf("input1_block_size = %d, input2_block_size = %d\r\n", input1_block_size, input2_block_size);
-        printf("element mul input1_ndims = %d input1_dims[1] = %d input1_dims[2] = %d input1_dims[3] = %d broadcast_flag = %d\r\n", input1_ndims, input1_dims[1], input1_dims[2], input1_dims[3], broadcast_flag);
-        printf("element mul input1_ndims = %d input2_dims[1] = %d input2_dims[2] = %d input2_dims[3] = %d broadcast_flag = %d\r\n", input1_ndims, input2_dims[1], input2_dims[2], input2_dims[3], broadcast_flag);
+        printf("input1_h = %d, input1_w = %d, input1_c = %d\r\n", input1_dims[1],  input1_dims[2],  input1_dims[3]);
+        printf("input2_h = %d, input2_w = %d, input2_c = %d\r\n",  input2_dims[1],  input2_dims[2],  input2_dims[3]);
         printf("out_activation_min = %d, out_activation_max = %d\r\n", out_activation_min, out_activation_max);
         printf("input_1_offset = %d\r\n", input_1_offset);
         printf("input_2_offset = %d\r\n", input_2_offset);

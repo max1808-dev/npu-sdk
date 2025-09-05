@@ -59,6 +59,7 @@ uint32_t element_add_layer_num = 0;
 #define DEBUG 0
 
 #define LAYER_NUM 0
+
 #define MAX_CHANEL 2048
 static void findClosestFactors(int N, int *A, int *B) {
     int max_B = MAX_CHANEL;
@@ -204,9 +205,10 @@ riscv_nmsis_nn_status riscv_elementwise_add_s8(const int8_t *input_1_vect,
     EnableDCache();
 
 #if DEBUG
-        printf("nacc element add layer = %d\r\n", element_add_layer_num);
+        printf("nacc element add layer = %d broadcast_flag = %d\r\n", element_add_layer_num, broadcast_flag);
         printf("input1_block_size = %d, input2_block_size = %d\r\n", input1_block_size, input2_block_size);
-        printf("input1_h = %d, input1_w = %d, input1_c = %d\r\n", H, W, C);
+        printf("input1_h = %d, input1_w = %d, input1_c = %d\r\n", input1_dims[1],  input1_dims[2],  input1_dims[3]);
+        printf("input2_h = %d, input2_w = %d, input2_c = %d\r\n",  input2_dims[1],  input2_dims[2],  input2_dims[3]);
         printf("out_activation_min = %d, out_activation_max = %d\r\n", out_activation_min, out_activation_max);
         printf("input_1_offset = %d, input_1_mult = %d, input_1_shift = %d\r\n", input_1_offset, input_1_mult, input_1_shift);
         printf("input_2_offset = %d, input_2_mult = %d, input_2_shift = %d\r\n", input_2_offset, input_2_mult, input_2_shift);
@@ -320,8 +322,10 @@ riscv_nmsis_nn_status riscv_elementwise_add_s8(const int8_t *input_1_vect,
   }
 
 #if DEBUG
-        printf("c element add layer = %d\r\n", element_add_layer_num);
+        printf("c element add layer = %d broadcast_flag = %d\r\n", element_add_layer_num, broadcast_flag);
         printf("input1_block_size = %d, input2_block_size = %d\r\n", input1_block_size, input2_block_size);
+        printf("input1_h = %d, input1_w = %d, input1_c = %d\r\n", input1_dims[1],  input1_dims[2],  input1_dims[3]);
+        printf("input2_h = %d, input2_w = %d, input2_c = %d\r\n",  input2_dims[1],  input2_dims[2],  input2_dims[3]);
         printf("out_activation_min = %d, out_activation_max = %d\r\n", out_activation_min, out_activation_max);
         printf("input_1_offset = %d, input_1_mult = %d, input_1_shift = %d\r\n", input_1_offset, input_1_mult, input_1_shift);
         printf("input_2_offset = %d, input_2_mult = %d, input_2_shift = %d\r\n", input_2_offset, input_2_mult, input_2_shift);

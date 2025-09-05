@@ -75,7 +75,7 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
 
     conv_layer_num++;
 #ifdef NACC_CONV_ALT
-    if (conv_layer_num >= 1) {
+    if (conv_layer_num >= 0) {
 
     #ifdef MISC_HAS_NACC0_RST
     nacc0_set_rst(DISABLE);

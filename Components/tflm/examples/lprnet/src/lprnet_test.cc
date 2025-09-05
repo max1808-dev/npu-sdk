@@ -179,7 +179,10 @@ int main(int argc, char* argv[]) {
   }
   
   printf("result is %s \r\n", res);
-
+  /* Check Result */
+  if (strcmp(res, "jingEL0662") != 0) {
+    printf("Result Error!\r\n");
+  }
   return kTfLiteOk;
 
 }

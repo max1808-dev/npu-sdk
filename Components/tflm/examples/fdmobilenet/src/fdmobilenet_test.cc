@@ -164,5 +164,9 @@ int main(int argc, char* argv[]) {
   }
   printf("Predict result is %s, precision: %f\r\n", class_names[index], precision);
 
+  /* Check Result */
+  if (strcmp(class_names[index], "roses") != 0 || fabs(precision - 0.996094) > 0.01) {
+    printf("Result Error!\r\n");
+  }
   return kTfLiteOk;
 }

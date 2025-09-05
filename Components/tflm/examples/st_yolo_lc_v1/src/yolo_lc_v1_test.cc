@@ -289,6 +289,14 @@ int main(int argc, char* argv[]) {
               y_max, 
               conf);
   }
+  /* Check Result */
+  if ((int)(out_boxes[0].x_min * w_scale) != 122 ||
+      (int)(out_boxes[0].y_min * h_scale) != 54  ||
+      (int)(out_boxes[0].x_max * w_scale) != 470 ||
+      (int)(out_boxes[0].y_max * h_scale) != 714 ||
+      fabs(out_boxes[0].score - 0.89) > 0.01) {
+      printf("Result Error!\r\n");
+  }
   // 释放内存
   free(out_boxes);
   return kTfLiteOk;

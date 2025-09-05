@@ -247,7 +247,7 @@ int main(int argc, char* argv[]) {
       printf("Top%d is %s, precision: %f\n", i, class_names[topk[i].index], topk[i].precision);
   }
 
-  /* Check Result, Only */
+  /* Check Result */
   if (strcmp(class_names[topk[0].index], "chimpanzee, chimp, Pan troglodytes") != 0 || fabs(topk[0].precision - 0.3007) > 0.01) {
     printf("Result Error!\r\n");
   }
