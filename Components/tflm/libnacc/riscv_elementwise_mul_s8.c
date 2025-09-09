@@ -147,7 +147,11 @@ riscv_nmsis_nn_status riscv_elementwise_mul_s8(const int8_t *input_1_vect,
     nacc_hdl.Kernel.stride.w = 1;
     nacc_hdl.Kernel.stride.h = 1;
 
-    nacc_hdl.Broadcast.nacc_num = BASIC_BROADCAST_NUM;
+    if (broadcast_flag > 1) {
+        nacc_hdl.Broadcast.nacc_num = 0;
+    } else {
+        nacc_hdl.Broadcast.nacc_num = BASIC_BROADCAST_NUM;
+    }
     if (nacc_hdl.Broadcast.nacc_num == 0 || H <= BASIC_BROADCAST_NUM) {
         nacc_hdl.Broadcast.nacc_mode = 0;
     } else {

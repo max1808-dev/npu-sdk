@@ -116,7 +116,7 @@ riscv_nmsis_nn_status riscv_elementwise_add_s8(const int8_t *input_1_vect,
     int32_t block_size = input1_block_size;
     element_add_layer_num++;
 #ifdef NACC_ELEMENT_ADD_ALT
-   if (element_add_layer_num >= 0) {
+    if (element_add_layer_num >= 0) {
 #if DEBUG
         int8_t *pinput_1_vect = input_1_vect;
         int8_t *pinput_2_vect = input_2_vect;
@@ -154,8 +154,11 @@ riscv_nmsis_nn_status riscv_elementwise_add_s8(const int8_t *input_1_vect,
     nacc_hdl.Kernel.dilation.h = 1;
     nacc_hdl.Kernel.stride.w = 1;
     nacc_hdl.Kernel.stride.h = 1;
-
-    nacc_hdl.Broadcast.nacc_num = BASIC_BROADCAST_NUM;
+    if (broadcast_flag > 1) {
+        nacc_hdl.Broadcast.nacc_num = 0;
+    } else {
+        nacc_hdl.Broadcast.nacc_num = BASIC_BROADCAST_NUM;
+    }
     if (nacc_hdl.Broadcast.nacc_num == 0 || H <= BASIC_BROADCAST_NUM) {
         nacc_hdl.Broadcast.nacc_mode = 0;
     } else {

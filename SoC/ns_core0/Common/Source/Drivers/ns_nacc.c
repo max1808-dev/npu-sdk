@@ -1088,12 +1088,6 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
                 hnacc->reg->NACC_BROADCAST_CTRL |= NACC_REG_NACC_ELEMENTWISE_BROADCAST_MODE(2);
             }
 
-          if (element_broadcast_mode == 1 || element_broadcast_mode == 2 || element_broadcast_mode == 4) {
-            in_fm_start_split_h_offset  = 0;
-            in_fm_mid_split_h_ov_offset = 0;
-            in_fm_mid_split_h_avg_offset= 0;
-          }
-
            if (element_broadcast_mode == 1 || element_broadcast_mode == 4) {
               k_trans_end_size = 1;
               k_trans_len = in_fm_ch;
