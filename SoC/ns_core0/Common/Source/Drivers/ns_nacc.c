@@ -16,7 +16,7 @@
  * limitations under the License.
  */
 #include "ns_nacc.h"
-
+#define BUS_DW_BYTE 16    /* BUS_DW_BYTE=16 when bus_width = 128bit, BUS_DW_BYTE=64 when bus_width = 512bit */
 /**
   * \brief  Initialize NACC.
   *
@@ -475,7 +475,7 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
         out_fm_start_split_h_offset  = out_fm_ch*out_fm_split_ov_height*out_fm_width;
         out_fm_mid_split_h_offset    = out_fm_ch*out_fm_split_avg_height*out_fm_width;
   
-       if (k_one_batch_size == origin_out_fm_ch && eu_bias_start_offset % 16 == 0) {
+       if (k_one_batch_size == origin_out_fm_ch && eu_bias_start_offset % BUS_DW_BYTE == 0) {
             ofm_trans_end_size = 1;
             dma_out_trans_len = out_fm_split_width * out_fm_ch;
         } else {
@@ -484,7 +484,7 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
             } else {
               ofm_trans_end_size = out_fm_split_width;
             }
-            if (broadcast_mode == 1 && eu_bias_start_offset % 16 != 0) {
+            if (broadcast_mode == 1 && eu_bias_start_offset % BUS_DW_BYTE != 0) {
               if (hnacc->Broadcast.data_in_type == 1) {
                 dma_out_trans_len = eu_bias_start_offset * 2;
               } else {
