@@ -132,8 +132,8 @@ typedef struct {
 
 typedef struct {
     uint32_t quant_en;
-    uint32_t mult_addr;       /**< Multiplier array addr */
-    uint32_t shift_addr;      /**< Shift array addr */
+    uint32_t mult_addr;     /**< Multiplier array addr */
+    uint32_t shift_addr;    /**< Shift array addr */
     int32_t mult_val;       /**< Multiplier value */
     int32_t shift_val;      /**< Shift value */
 } NACC_NNPerChannelQuantParamsTypedef;
@@ -469,6 +469,57 @@ typedef struct {
                                        ((regval) == NACC_REG_NACC_CTRL_CLK_BYPASS_TOP                 )  \
                                                  )
 
+#define NACC_REG_NACC_CTRL_BROADCAST_ELEMENT            BIT(28)                                      /*!< NACC broadcast element mode enable ctrl: -1'b0: Disable: Disable -1'b1: Enable: Enable  */
+#define NACC_REG_NACC_CTRL_BROADCAST_ELEMENT_OFS        28U                                          /*!< NACC REG NACC CTRL: BROADCAST_ELEMENT Bit Offset */
+#define NACC_REG_NACC_CTRL_BROADCAST_ELEMENT_VAL(regval)    (BIT(28) & ((uint32_t)(regval) << 28))   /*!< NACC REG NACC CTRL: BROADCAST_ELEMENT Bit Value */  
+#define NACC_REG_NACC_CTRL_BROADCAST_ELEMENT_DISABLE             0x0UL                               /*!< DISABLE */
+#define NACC_REG_NACC_CTRL_BROADCAST_ELEMENT_ENABLE             BIT(28)                              /*!< ENABLE */
+
+/**
+  * \brief Check the NACC_REG nacc_ctrl broadcast_element bit parameters.
+  * \param regval bit value to be checked.
+  * \retval 0 This is not a valid broadcast_element bit.
+  * \retval 1 This is a valid broadcast_element bit.
+  */
+#define IS_NACC_REG_NACC_CTRL_BROADCAST_ELEMENT(regval)      (\
+                                ((regval) == NACC_REG_NACC_CTRL_BROADCAST_ELEMENT_DISABLE             ) || \
+                                ((regval) == NACC_REG_NACC_CTRL_BROADCAST_ELEMENT_ENABLE              )  \
+                                                 )
+
+#define NACC_REG_NACC_CTRL_DATA_OUT_FORM_MASK           BITS(29,30)                                   /*!< NACC REG NACC CTRL: DATA_OUT_FORM Bit Mask */  
+#define NACC_REG_NACC_CTRL_DATA_OUT_FORM_OFS            29U                                           /*!< NACC REG NACC CTRL: DATA_OUT_FORM Bit Offset */
+#define NACC_REG_NACC_CTRL_DATA_OUT_FORM(regval)        (BITS(29,30) & ((uint32_t)(regval) << 29))    /*!< NACC REG NACC CTRL: DATA_OUT_FORM Bit Value */  
+#define NACC_REG_NACC_CTRL_DATA_OUT_FORM_S8                  NACC_REG_NACC_CTRL_DATA_OUT_FORM(0)                                             /*!< S8 */
+#define NACC_REG_NACC_CTRL_DATA_OUT_FORM_S16                 NACC_REG_NACC_CTRL_DATA_OUT_FORM(1)                                             /*!< S16 */
+
+/**
+  * \brief Check the NACC_REG nacc_ctrl data_out_form bits parameters.
+  * \param regval bits value to be checked.
+  * \retval 0 This is not a valid data_out_form bits.
+  * \retval 1 This is a valid data_out_form bits.
+  */
+#define IS_NACC_REG_NACC_CTRL_DATA_OUT_FORM(regval)          (\
+                                    ((regval) == NACC_REG_NACC_CTRL_DATA_OUT_FORM_S8                  ) || \
+                                    ((regval) == NACC_REG_NACC_CTRL_DATA_OUT_FORM_S16                 )  \
+                                                 )
+
+#define NACC_REG_NACC_CTRL_CONV_CEIL_EN                 BIT(31)                                      /*!< NACC conv ceil enable ctrl: -1'b0: Disable: Disable -1'b1: Enable: Enable  */
+#define NACC_REG_NACC_CTRL_CONV_CEIL_EN_OFS             31U                                          /*!< NACC REG NACC CTRL: CONV_CEIL_EN Bit Offset */
+#define NACC_REG_NACC_CTRL_CONV_CEIL_EN_VAL(regval)         (BIT(31) & ((uint32_t)(regval) << 31))        /*!< NACC REG NACC CTRL: CONV_CEIL_EN Bit Value */  
+#define NACC_REG_NACC_CTRL_CONV_CEIL_EN_DISABLE              0x0UL                                           /*!< DISABLE */
+#define NACC_REG_NACC_CTRL_CONV_CEIL_EN_ENABLE               BIT(31)                                                  /*!< ENABLE */
+
+/**
+  * \brief Check the NACC_REG nacc_ctrl conv_ceil_en bit parameters.
+  * \param regval bit value to be checked.
+  * \retval 0 This is not a valid conv_ceil_en bit.
+  * \retval 1 This is a valid conv_ceil_en bit.
+  */
+#define IS_NACC_REG_NACC_CTRL_CONV_CEIL_EN(regval)           (\
+                                     ((regval) == NACC_REG_NACC_CTRL_CONV_CEIL_EN_DISABLE             ) || \
+                                     ((regval) == NACC_REG_NACC_CTRL_CONV_CEIL_EN_ENABLE              )  \
+                                                 )
+
  /* ===== NACC REG NACC_KERNEL Register definition ===== */
 #define NACC_REG_NACC_KERNEL_K_SIZE_X_MASK                BITS(0,3)                                   /*!< NACC REG NACC KERNEL: K_SIZE_X Bit Mask */  
 #define NACC_REG_NACC_KERNEL_K_SIZE_X_OFS                 0U                                          /*!< NACC REG NACC KERNEL: K_SIZE_X Bit Offset */
@@ -542,9 +593,7 @@ typedef struct {
 #define NACC_REG_NACC_ELEMENTWISE_ELEMENTWISE_MODE_MASK        BITS(0,3)                                   /*!< NACC REG NACC ELEMENTWISE: ELEMENTWISE_MODE Bit Mask */  
 #define NACC_REG_NACC_ELEMENTWISE_ELEMENTWISE_MODE_OFS         0U                                          /*!< NACC REG NACC ELEMENTWISE: ELEMENTWISE_MODE Bit Offset */
 #define NACC_REG_NACC_ELEMENTWISE_ELEMENTWISE_MODE(regval)     (BITS(0,3) & ((uint32_t)(regval) << 0))        /*!< NACC REG NACC ELEMENTWISE: ELEMENTWISE_MODE Bit Value */  
-#define NACC_REG_NACC_ELEMENTWISE_ELEMENTWISE_MODE_SUB              NACC_REG_NACC_ELEMENTWISE_ELEMENTWISE_MODE(1)                                      /*!< SUB */
 #define NACC_REG_NACC_ELEMENTWISE_ELEMENTWISE_MODE_ADD              NACC_REG_NACC_ELEMENTWISE_ELEMENTWISE_MODE(2)                                      /*!< ADD */
-#define NACC_REG_NACC_ELEMENTWISE_ELEMENTWISE_MODE_MUL_S16_S8             NACC_REG_NACC_ELEMENTWISE_ELEMENTWISE_MODE(4)                                      /*!< MUL_S16_S8 */
 #define NACC_REG_NACC_ELEMENTWISE_ELEMENTWISE_MODE_MUL              NACC_REG_NACC_ELEMENTWISE_ELEMENTWISE_MODE(8)                                      /*!< MUL */
 
 /**
@@ -554,9 +603,7 @@ typedef struct {
   * \retval 1 This is a valid elementwise_mode bits.
   */
 #define IS_NACC_REG_NACC_ELEMENTWISE_ELEMENTWISE_MODE(regval)       (\
-                                 ((regval) == NACC_REG_NACC_ELEMENTWISE_ELEMENTWISE_MODE_SUB                 ) || \
                                  ((regval) == NACC_REG_NACC_ELEMENTWISE_ELEMENTWISE_MODE_ADD                 ) || \
-                                 ((regval) == NACC_REG_NACC_ELEMENTWISE_ELEMENTWISE_MODE_MUL_S16_S8          ) || \
                                  ((regval) == NACC_REG_NACC_ELEMENTWISE_ELEMENTWISE_MODE_MUL                 )  \
                                                  )
 
@@ -568,7 +615,7 @@ typedef struct {
 #define NACC_REG_NACC_ELEMENTWISE_IN_ELEMENT_OFFSET2(regval)   (BITS(13,21) & ((uint32_t)(regval) << 13))        /*!< NACC REG NACC ELEMENTWISE: IN_ELEMENT_OFFSET2 Bit Value */  
 #define NACC_REG_NACC_ELEMENTWISE_LEFT_SHIFT_MASK              BITS(22,29)                                   /*!< NACC REG NACC ELEMENTWISE: LEFT_SHIFT Bit Mask */  
 #define NACC_REG_NACC_ELEMENTWISE_LEFT_SHIFT_OFS               22U                                          /*!< NACC REG NACC ELEMENTWISE: LEFT_SHIFT Bit Offset */
-#define NACC_REG_NACC_ELEMENTWISE_LEFT_SHIFT(regval)           (BITS(22,29) & ((uint32_t)(regval) << 22))        /*!< NACC REG NACC ELEMENTWISE: LEFT_SHIFT Bit Value */      /*!< NACC REG NACC ELEMENTWISE: BROADCAST_MODE Bit Value */  
+#define NACC_REG_NACC_ELEMENTWISE_LEFT_SHIFT(regval)           (BITS(22,29) & ((uint32_t)(regval) << 22))        /*!< NACC REG NACC ELEMENTWISE: LEFT_SHIFT Bit Value */  
  
  /* ===== NACC REG NACC_QUANT_MUL_DMA_ADDR Register definition ===== */
 #define NACC_REG_NACC_QUANT_MUL_DMA_ADDR_QUANT_MUL_DMA_ADDR_MASK      BITS(0,31)                                   /*!< NACC REG NACC QUANT MUL DMA ADDR: QUANT_MUL_DMA_ADDR Bit Mask */  
@@ -705,7 +752,6 @@ typedef struct {
 #define NACC_REG_NACC_BATCH_SIZE_IN_CH_BATCH_SIZE_MASK        BITS(0,7)                                   /*!< NACC REG NACC BATCH SIZE: IN_CH_BATCH_SIZE Bit Mask */  
 #define NACC_REG_NACC_BATCH_SIZE_IN_CH_BATCH_SIZE_OFS         0U                                          /*!< NACC REG NACC BATCH SIZE: IN_CH_BATCH_SIZE Bit Offset */
 #define NACC_REG_NACC_BATCH_SIZE_IN_CH_BATCH_SIZE(regval)     (BITS(0,7) & ((uint32_t)(regval) << 0))        /*!< NACC REG NACC BATCH SIZE: IN_CH_BATCH_SIZE Bit Value */  
- 
 #define NACC_REG_NACC_BATCH_SIZE_K_ONE_BATCH_SIZE_MASK        BITS(16,25)                                   /*!< NACC REG NACC BATCH SIZE: K_ONE_BATCH_SIZE Bit Mask */  
 #define NACC_REG_NACC_BATCH_SIZE_K_ONE_BATCH_SIZE_OFS         16U                                          /*!< NACC REG NACC BATCH SIZE: K_ONE_BATCH_SIZE Bit Offset */
 #define NACC_REG_NACC_BATCH_SIZE_K_ONE_BATCH_SIZE(regval)     (BITS(16,25) & ((uint32_t)(regval) << 16))        /*!< NACC REG NACC BATCH SIZE: K_ONE_BATCH_SIZE Bit Value */  
@@ -720,12 +766,12 @@ typedef struct {
 #define NACC_REG_NACC_MEM_RANGE_K_MEM_BASE_MASK              BITS(2,11)                                   /*!< NACC REG NACC MEM RANGE: K_MEM_BASE Bit Mask */  
 #define NACC_REG_NACC_MEM_RANGE_K_MEM_BASE_OFS               2U                                          /*!< NACC REG NACC MEM RANGE: K_MEM_BASE Bit Offset */
 #define NACC_REG_NACC_MEM_RANGE_K_MEM_BASE(regval)           (BITS(2,11) & ((uint32_t)(regval) << 2))        /*!< NACC REG NACC MEM RANGE: K_MEM_BASE Bit Value */  
-#define NACC_REG_NACC_MEM_RANGE_OFM_MEM_BASE_MASK            BITS(12,21)                                   /*!< NACC REG NACC MEM RANGE: OFM_MEM_BASE Bit Mask */  
-#define NACC_REG_NACC_MEM_RANGE_OFM_MEM_BASE_OFS             12U                                          /*!< NACC REG NACC MEM RANGE: OFM_MEM_BASE Bit Offset */
-#define NACC_REG_NACC_MEM_RANGE_OFM_MEM_BASE(regval)         (BITS(12,21) & ((uint32_t)(regval) << 12))        /*!< NACC REG NACC MEM RANGE: OFM_MEM_BASE Bit Value */
-#define NACC_REG_NACC_BATCH_SIZE_K_BATCH_SIZE_MASK            BITS(22,31)                                   /*!< NACC REG NACC BATCH SIZE: K_BATCH_SIZE Bit Mask */
-#define NACC_REG_NACC_BATCH_SIZE_K_BATCH_SIZE_OFS             22U                                          /*!< NACC REG NACC BATCH SIZE: K_BATCH_SIZE Bit Offset */
-#define NACC_REG_NACC_BATCH_SIZE_K_BATCH_SIZE(regval)         (BITS(22,31) & ((uint32_t)(regval) << 22))        /*!< NACC REG NACC BATCH SIZE: K_BATCH_SIZE Bit Value */
+#define NACC_REG_NACC_MEM_RANGE_CORE_DELAY_CYCLE_MASK        BITS(12,21)                                   /*!< NACC REG NACC MEM RANGE: CORE_DELAY_CYCLE Bit Mask */  
+#define NACC_REG_NACC_MEM_RANGE_CORE_DELAY_CYCLE_OFS         12U                                          /*!< NACC REG NACC MEM RANGE: CORE_DELAY_CYCLE Bit Offset */
+#define NACC_REG_NACC_MEM_RANGE_CORE_DELAY_CYCLE(regval)     (BITS(12,21) & ((uint32_t)(regval) << 12))        /*!< NACC REG NACC MEM RANGE: CORE_DELAY_CYCLE Bit Value */  
+#define NACC_REG_NACC_MEM_RANGE_K_BATCH_SIZE_MASK            BITS(22,31)                                   /*!< NACC REG NACC MEM RANGE: K_BATCH_SIZE Bit Mask */  
+#define NACC_REG_NACC_MEM_RANGE_K_BATCH_SIZE_OFS             22U                                          /*!< NACC REG NACC MEM RANGE: K_BATCH_SIZE Bit Offset */
+#define NACC_REG_NACC_MEM_RANGE_K_BATCH_SIZE(regval)         (BITS(22,31) & ((uint32_t)(regval) << 22))        /*!< NACC REG NACC MEM RANGE: K_BATCH_SIZE Bit Value */  
  
  /* ===== NACC REG NACC_DMA_OFFSET1 Register definition ===== */
 #define NACC_REG_NACC_DMA_OFFSET1_IN_DMA_ROW_OFFSET_MASK       BITS(0,31)                                   /*!< NACC REG NACC DMA OFFSET1: IN_DMA_ROW_OFFSET Bit Mask */  
@@ -843,10 +889,30 @@ typedef struct {
 #define NACC_REG_NACC_BROADCAST_CTRL_BROADCAST_NUM_MASK           BITS(2,7)                                   /*!< NACC REG NACC BROADCAST CTRL: BROADCAST_NUM Bit Mask */  
 #define NACC_REG_NACC_BROADCAST_CTRL_BROADCAST_NUM_OFS            2U                                          /*!< NACC REG NACC BROADCAST CTRL: BROADCAST_NUM Bit Offset */
 #define NACC_REG_NACC_BROADCAST_CTRL_BROADCAST_NUM(regval)        (BITS(2,7) & ((uint32_t)(regval) << 2))        /*!< NACC REG NACC BROADCAST CTRL: BROADCAST_NUM Bit Value */  
- 
-#define NACC_REG_NACC_ELEMENTWISE_BROADCAST_MODE_MASK              BITS(16,19)                                   /*!< NACC REG NACC ELEMENTWISE: BROADCAST_MODE Bit Mask */  
-#define NACC_REG_NACC_ELEMENTWISE_BROADCAST_MODE_OFS               16U                                          /*!< NACC REG NACC ELEMENTWISE: BROADCAST_MODE Bit Offset */
-#define NACC_REG_NACC_ELEMENTWISE_BROADCAST_MODE(regval)           (BITS(16,19) & ((uint32_t)(regval) << 16))  
+#define NACC_REG_NACC_BROADCAST_CTRL_ELEMENT_BROADCAST_MODE_MASK    BITS(16,19)                                   /*!< NACC REG NACC BROADCAST CTRL: ELEMENT_BROADCAST_MODE Bit Mask */  
+#define NACC_REG_NACC_BROADCAST_CTRL_ELEMENT_BROADCAST_MODE_OFS     16U                                          /*!< NACC REG NACC BROADCAST CTRL: ELEMENT_BROADCAST_MODE Bit Offset */
+#define NACC_REG_NACC_BROADCAST_CTRL_ELEMENT_BROADCAST_MODE(regval) (BITS(16,19) & ((uint32_t)(regval) << 16))        /*!< NACC REG NACC BROADCAST CTRL: ELEMENT_BROADCAST_MODE Bit Value */  
+#define NACC_REG_NACC_BROADCAST_CTRL_ELEMENT_BROADCAST_MODE_FM_W_CH             NACC_REG_NACC_BROADCAST_CTRL_ELEMENT_BROADCAST_MODE(1)                                   /*!< FM_W_CH */
+#define NACC_REG_NACC_BROADCAST_CTRL_ELEMENT_BROADCAST_MODE_FM_H_CH             NACC_REG_NACC_BROADCAST_CTRL_ELEMENT_BROADCAST_MODE(2)                                   /*!< FM_H_CH */
+#define NACC_REG_NACC_BROADCAST_CTRL_ELEMENT_BROADCAST_MODE_FIX_DATA             NACC_REG_NACC_BROADCAST_CTRL_ELEMENT_BROADCAST_MODE(3)                                   /*!< FIX_DATA */
+#define NACC_REG_NACC_BROADCAST_CTRL_ELEMENT_BROADCAST_MODE_FM_W             NACC_REG_NACC_BROADCAST_CTRL_ELEMENT_BROADCAST_MODE(4)                                   /*!< FM_W */
+#define NACC_REG_NACC_BROADCAST_CTRL_ELEMENT_BROADCAST_MODE_FM_H             NACC_REG_NACC_BROADCAST_CTRL_ELEMENT_BROADCAST_MODE(5)                                   /*!< FM_H */
+#define NACC_REG_NACC_BROADCAST_CTRL_ELEMENT_BROADCAST_MODE_FM_W_H             NACC_REG_NACC_BROADCAST_CTRL_ELEMENT_BROADCAST_MODE(6)                                   /*!< FM_W_H */
+
+/**
+  * \brief Check the NACC_REG nacc_broadcast_ctrl element_broadcast_mode bits parameters.
+  * \param regval bits value to be checked.
+  * \retval 0 This is not a valid element_broadcast_mode bits.
+  * \retval 1 This is a valid element_broadcast_mode bits.
+  */
+#define IS_NACC_REG_NACC_BROADCAST_CTRL_ELEMENT_BROADCAST_MODE(regval)   (\
+                             ((regval) == NACC_REG_NACC_BROADCAST_CTRL_ELEMENT_BROADCAST_MODE_FM_W_CH             ) || \
+                             ((regval) == NACC_REG_NACC_BROADCAST_CTRL_ELEMENT_BROADCAST_MODE_FM_H_CH             ) || \
+                             ((regval) == NACC_REG_NACC_BROADCAST_CTRL_ELEMENT_BROADCAST_MODE_FIX_DATA            ) || \
+                             ((regval) == NACC_REG_NACC_BROADCAST_CTRL_ELEMENT_BROADCAST_MODE_FM_W                ) || \
+                             ((regval) == NACC_REG_NACC_BROADCAST_CTRL_ELEMENT_BROADCAST_MODE_FM_H                ) || \
+                             ((regval) == NACC_REG_NACC_BROADCAST_CTRL_ELEMENT_BROADCAST_MODE_FM_W_H              )  \
+                                                 )
 
  /* ===== NACC REG NACC_BROADCAST_CTRL1 Register definition ===== */
 #define NACC_REG_NACC_BROADCAST_CTRL1_BROADCAST_OVER_EN_MASK       BITS(0,31)                                   /*!< NACC REG NACC BROADCAST CTRL1: BROADCAST_OVER_EN Bit Mask */  
@@ -865,12 +931,12 @@ typedef struct {
 #define NACC_REG_NACC_BROADCAST_DMA_EU_BIAS_START_OFFSET(regval) (BITS(20,27) & ((uint32_t)(regval) << 20))        /*!< NACC REG NACC BROADCAST DMA: EU_BIAS_START_OFFSET Bit Value */  
  
  /* ===== NACC REG NACC_BROADCAST_SPLIT Register definition ===== */
-#define NACC_REG_NACC_BROADCAST_SPLIT_OUT_FM_SPLIT_OV_HEIGHT_MASK    BITS(0,15)                                   /*!< NACC REG NACC BROADCAST SPLIT: OUT_FM_SPLIT_OV_HEIGHT Bit Mask */
+#define NACC_REG_NACC_BROADCAST_SPLIT_OUT_FM_SPLIT_OV_HEIGHT_MASK    BITS(0,15)                                   /*!< NACC REG NACC BROADCAST SPLIT: OUT_FM_SPLIT_OV_HEIGHT Bit Mask */  
 #define NACC_REG_NACC_BROADCAST_SPLIT_OUT_FM_SPLIT_OV_HEIGHT_OFS     0U                                          /*!< NACC REG NACC BROADCAST SPLIT: OUT_FM_SPLIT_OV_HEIGHT Bit Offset */
-#define NACC_REG_NACC_BROADCAST_SPLIT_OUT_FM_SPLIT_OV_HEIGHT(regval) (BITS(0,15) & ((uint32_t)(regval) << 0))        /*!< NACC REG NACC BROADCAST SPLIT: OUT_FM_SPLIT_OV_HEIGHT Bit Value */
-#define NACC_REG_NACC_BROADCAST_SPLIT_OUT_FM_SPLIT_AVG_HEIGHT_MASK    BITS(16,31)                                   /*!< NACC REG NACC BROADCAST SPLIT: OUT_FM_SPLIT_AVG_HEIGHT Bit Mask */
+#define NACC_REG_NACC_BROADCAST_SPLIT_OUT_FM_SPLIT_OV_HEIGHT(regval) (BITS(0,15) & ((uint32_t)(regval) << 0))        /*!< NACC REG NACC BROADCAST SPLIT: OUT_FM_SPLIT_OV_HEIGHT Bit Value */  
+#define NACC_REG_NACC_BROADCAST_SPLIT_OUT_FM_SPLIT_AVG_HEIGHT_MASK    BITS(16,31)                                   /*!< NACC REG NACC BROADCAST SPLIT: OUT_FM_SPLIT_AVG_HEIGHT Bit Mask */  
 #define NACC_REG_NACC_BROADCAST_SPLIT_OUT_FM_SPLIT_AVG_HEIGHT_OFS     16U                                          /*!< NACC REG NACC BROADCAST SPLIT: OUT_FM_SPLIT_AVG_HEIGHT Bit Offset */
-#define NACC_REG_NACC_BROADCAST_SPLIT_OUT_FM_SPLIT_AVG_HEIGHT(regval) (BITS(16,31) & ((uint32_t)(regval) << 16))        /*!< NACC REG NACC BROADCAST SPLIT: OUT_FM_SPLIT_AVG_HEIGHT Bit Value */
+#define NACC_REG_NACC_BROADCAST_SPLIT_OUT_FM_SPLIT_AVG_HEIGHT(regval) (BITS(16,31) & ((uint32_t)(regval) << 16))        /*!< NACC REG NACC BROADCAST SPLIT: OUT_FM_SPLIT_AVG_HEIGHT Bit Value */  
  
  /* ===== NACC REG NACC_ELEMENT_QUANT1_MULT Register definition ===== */
 #define NACC_REG_NACC_ELEMENT_QUANT1_MULT_IN_ELEMENT_MULT1_MASK        BITS(0,31)                                   /*!< NACC REG NACC ELEMENT QUANT1 MULT: IN_ELEMENT_MULT1 Bit Mask */  
@@ -985,7 +1051,6 @@ void NACC_SetDefaultConfig(NACC_HandleTypeDef *hnacc);
 void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc);
 void NACC_SetBiasStartAddr(NACC_HandleTypeDef *hnacc, uint32_t addr);
 void NACC_BiasConfig(NACC_HandleTypeDef *hnacc);
-void NACC_SetQuantStartAddr(NACC_HandleTypeDef *hnacc,  uint32_t mult_addr, uint32_t shift_addr);
 void NACC_QuantConfig(NACC_HandleTypeDef *hnacc);
 void NACC_MatrixSizeConfig(NACC_HandleTypeDef *hnacc);
 void NACC_SetInFeatureImageStartAddr(NACC_HandleTypeDef *hnacc, uint32_t addr);
@@ -996,7 +1061,6 @@ void NACC_ConvKernelConfig(NACC_HandleTypeDef *hnacc);
 void NACC_SetActFcnLutStartAddr(NACC_HandleTypeDef *hnacc, uint32_t addr);
 void NACC_ActiveFcnConfig(NACC_HandleTypeDef *hnacc);
 void NACC_ConvParasConfig(NACC_HandleTypeDef *hnacc);
-void NACC_ElemetParasConfig(NACC_HandleTypeDef *hnacc);
 void NACC_FullConnectConfig(NACC_HandleTypeDef *hnacc, uint16_t size, uint16_t bias, uint16_t out);
 void NACC_ClearITPendingBit(NACC_HandleTypeDef *hnacc, uint32_t NACC_IT);
 void NACC_ITConfig(NACC_HandleTypeDef *hnacc, ControlStatus NewState, uint32_t NACC_IT);

@@ -1,7 +1,7 @@
 #include "config_data.h"
 
-extern uint32_t basic_output_shift[BASIC_OUTPUT_W];
+extern uint32_t basic_output_shift[BASIC_OUT_CH];
 
-uint32_t basic_output_shift[BASIC_OUTPUT_W] = {
-0xfffffffb,
+uint32_t basic_output_shift[BASIC_OUT_CH] = {
+  0xfffffff8,
 };

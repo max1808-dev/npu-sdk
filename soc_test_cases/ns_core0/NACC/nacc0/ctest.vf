@@ -21,17 +21,6 @@ $PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_fullconv/layer1/simple_conv_output_dat
 $PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_fullconv/layer1/simple_conv_quant_mul_data_store.h
 $PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_fullconv/layer1/simple_conv_quant_shift_data_store.h
 
-$PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_convolution_RGB/main.c
-$PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_convolution_RGB/README.TXT
-$PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_convolution_RGB/config_data.h
-$PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_convolution_RGB/sigmoid_table.h
-$PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_convolution_RGB/simple_conv_bias_data_store.h
-$PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_convolution_RGB/simple_conv_input_data_store.h
-$PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_convolution_RGB/simple_conv_kernel_data_store.h
-$PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_convolution_RGB/simple_conv_output_data_store.h
-$PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_convolution_RGB/simple_conv_quant_mul_data_store.h
-$PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_convolution_RGB/simple_conv_quant_shift_data_store.h
-
 $PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_dwconv/main.c
 $PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_dwconv/README.TXT
 $PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_dwconv/layer2/config_data.h

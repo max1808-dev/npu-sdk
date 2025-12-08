@@ -179,9 +179,9 @@ extern volatile uint8_t full_trans_done_flg;
 
 uint32_t fullyconnect_layer_num = 0;
 
-#define DEBUG 0
+#define DEBUG 1
 
-#define LAYER_NUM 0
+#define LAYER_NUM 1
 
 #define MAX_CHANEL 2048
 static void findClosestFactors(int N, int *A, int *B) {
@@ -236,7 +236,6 @@ riscv_nmsis_nn_status riscv_fully_connected_s8(const nmsis_nn_context *ctx,
     int32_t block_size = input_dims->h * input_dims->w * input_dims->c;
     findClosestFactors(block_size, &W, &C);
     H = W;
-
     /* Register base address */
     nacc_hdl.reg = NACC0;
     nacc_hdl.FcnOps = NACC_FULLYCONNECT;
@@ -245,16 +244,20 @@ riscv_nmsis_nn_status riscv_fully_connected_s8(const nmsis_nn_context *ctx,
     nacc_hdl.InFm.dims.h = H;
     nacc_hdl.InFm.dims.w = W;
     nacc_hdl.InFm.dims.c = C;
+
+    printf("input h = %d w = %d c = %d\r\n", H, W, C);
     /* Output feature image configuration */
     nacc_hdl.OutFm.addr = output;
     nacc_hdl.OutFm.dims.h = output_dims->h;
     nacc_hdl.OutFm.dims.w = output_dims->w;
     nacc_hdl.OutFm.dims.c = output_dims->c;
+    printf("OutFm h = %d w = %d c = %d\r\n", output_dims->h, output_dims->w, output_dims->c);
     /* Convolution kernel configuration */
     nacc_hdl.Kernel.addr = kernel;
     nacc_hdl.Kernel.dims.c = filter_dims->c;
     nacc_hdl.Kernel.dilation.w = 1;
     nacc_hdl.Kernel.dilation.h = 1;
+     printf("filter_dims->c  = %d \r\n", filter_dims->c);
 
     /* Conv params configuration */
     nacc_hdl.ConParams.input_offset = fc_params->input_offset;
@@ -283,6 +286,9 @@ riscv_nmsis_nn_status riscv_fully_connected_s8(const nmsis_nn_context *ctx,
     nacc_hdl.QuantParams.shift_val = quant_params->shift;
     nacc_hdl.QuantParams.quant_en = NACC_CTRL_QUANT_ENABLE;
 
+    printf("multiplier = %x shift = %x\r\n", quant_params->multiplier, quant_params->shift);
+    /* Convolution kernel configuration */
+
     MFlushInvalDCache();
     DisableDCache();
 
@@ -297,7 +303,6 @@ riscv_nmsis_nn_status riscv_fully_connected_s8(const nmsis_nn_context *ctx,
     while(!full_trans_done_flg);
     full_trans_done_flg = 0;
 #if DEBUG
-    const int32_t *bias1 = bias;
     const int32_t lhs_offset = fc_params->input_offset;
     const int32_t dst_offset = fc_params->output_offset;
     const int32_t dst_multiplier = quant_params->multiplier;
@@ -377,7 +382,6 @@ riscv_nmsis_nn_status riscv_fully_connected_s8(const nmsis_nn_context *ctx,
         batch_cnt--;
     }
 #if DEBUG
-    const int32_t *bias1 = bias;
     const int32_t lhs_offset = fc_params->input_offset;
     const int32_t dst_offset = fc_params->output_offset;
     const int32_t dst_multiplier = quant_params->multiplier;

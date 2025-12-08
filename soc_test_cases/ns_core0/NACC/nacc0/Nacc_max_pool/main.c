@@ -101,8 +101,7 @@ int main(void)
     /* Update kernel & feature imgae data, and enable NACC */
     NACC_FcnStart(&nacc_hdl);
 
-    while(!full_trans_done_flg); 
-   // while(1); 
+    while(!full_trans_done_flg);  
     
     hard_end = __get_rv_cycle();
     hard_time = hard_end - hard_start;

@@ -4,7 +4,7 @@ NUCLEI_SDK_ROOT = ../../../../..
 
 SRCDIRS = .
 
-INCDIRS = . layer2
+INCDIRS = . layer1_1
 
 COMMON_FLAGS := -O3
 

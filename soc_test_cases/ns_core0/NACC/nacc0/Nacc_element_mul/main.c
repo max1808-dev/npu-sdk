@@ -6,13 +6,13 @@ NACC_HandleTypeDef nacc_hdl;
 volatile uint8_t state0 = 1;
 volatile uint8_t full_trans_done_flg = 0;
 
-#include "sigmoid_table.h"
-#include "simple_conv_bias_data_store.h"
-#include "simple_conv_input_data_store.h"
-#include "simple_conv_kernel_data_store.h"
-#include "simple_conv_output_data_store.h"
-#include "simple_conv_quant_mul_data_store.h"
-#include "simple_conv_quant_shift_data_store.h"
+#include "layer1/sigmoid_table.h"
+#include "layer1/simple_conv_bias_data_store.h"
+#include "layer1/simple_conv_input_data_store.h"
+#include "layer1/simple_conv_kernel_data_store.h"
+#include "layer1/simple_conv_output_data_store.h"
+#include "layer1/simple_conv_quant_mul_data_store.h"
+#include "layer1/simple_conv_quant_shift_data_store.h"
 
 void NACC0_IRQHandler(void)
 {
@@ -97,15 +97,8 @@ int main(void)
     nacc_hdl.Bias.addr = ADDR32(basic_bias);
     nacc_hdl.Bias.bias_en = NACC_CTRL_BIAS_DISABLE;
 
-    nacc_hdl.QuantParams.mult_addr = ADDR32(basic_output_mult);
-    nacc_hdl.QuantParams.shift_addr = ADDR32(basic_output_shift);
-
-    // const int32_t out_mult = 0x51eb851f;
-    // const int32_t out_shift = 0xfffffffb;
-
-    // nacc_hdl.QuantParams.mult_addr = ADDR32(&out_mult);
-    // nacc_hdl.QuantParams.shift_addr = ADDR32(&out_shift);
-
+    nacc_hdl.QuantParams.mult_val = basic_output_mult[0];
+    nacc_hdl.QuantParams.shift_val = basic_output_shift[0];
     nacc_hdl.QuantParams.quant_en = NACC_CTRL_QUANT_ENABLE;
 
     NACC_Init(&nacc_hdl);
@@ -129,7 +122,7 @@ int main(void)
             break;
         }
     }
-    printf("depthwise conv cmp complete!\r\n");
+    printf("Element mul cmp complete!\r\n");
     delay_1ms(1);
 
     if (state0) {

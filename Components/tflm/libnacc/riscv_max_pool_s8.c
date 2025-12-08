@@ -44,6 +44,10 @@
 #include "riscv_nnfunctions.h"
 #include "riscv_nnsupportfunctions.h"
 
+#define DEBUG 0
+
+#define LAYER_NUM 0
+
 /*
  * Optimized s8 max pooling function
  *
@@ -145,6 +149,33 @@ riscv_nmsis_nn_status riscv_max_pool_s8(const nmsis_nn_context *ctx,
     full_trans_done_flg = 0;
 
     EnableDCache();
+#if DEBUG
+    
+    if (max_pool_layer_num == LAYER_NUM) {
+
+        printf("nacc max pool layer = %d\r\n", max_pool_layer_num);
+        printf("basic_input(%dx%dx%d):\n", input_y, input_x, ch_src);
+        printf("kernel(%dx%d):\n",  kernel_y, kernel_x);
+        printf("output_dims = %dx%dx%d\r\n", output_y, output_x, ch_src);
+        printf("stride_x = %d, stride_y = %d\r\n", stride_x, stride_y);
+        printf("pad_x = %d, pad_y = %d\r\n", pad_x, pad_y);
+        printf("act_min = %d, act_max = %d\r\n", act_min, act_max);
+    
+        printf("input(%dx%dx%d):\n", input_y, input_x, ch_src);
+        for (int i = 0; i < input_y * input_x * ch_src; i++) {
+            printf("0x%x,\n", (uint8_t)src[i]);
+        }
+        printf("\r\n");
+        printf("output(%dx%dx%d):\n", output_y, output_x, ch_src);
+        for (int i = 0; i < output_y * output_x * ch_src; i++) {
+            printf("0x%x,\n", (uint8_t)dst[i]);
+        }
+        printf("\r\n");
+        for (int i = 0; i < 0xFF; i += 4) {
+            printf("reg_addr = %x, reg = %x\r\n", i, *(uint32_t *)(NACC0_BASE + i));
+        }
+    }
+#endif
 
     return RISCV_NMSIS_NN_SUCCESS;
  } else

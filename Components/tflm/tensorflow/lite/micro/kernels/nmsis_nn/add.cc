@@ -186,7 +186,7 @@ TfLiteStatus EvalAddQuantizedInt8(TfLiteContext* context, TfLiteNode* node,
 
       if (op_params.broadcast_category ==
             BroadcastableOpCategory::kFirstInputBroadcastsFast) {
-        broadcast_flag = -1;
+        broadcast_flag = 0;
       }
     }
   
