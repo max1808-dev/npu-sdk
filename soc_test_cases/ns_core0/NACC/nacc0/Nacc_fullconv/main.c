@@ -33,6 +33,14 @@ int main(void)
     nacc0_set_rst(ENABLE);
     #endif
 
+    #if defined(__CCM_PRESENT) && __CCM_PRESENT == 1
+     MFlushInvalDCache();
+    #endif
+
+    #if defined(__DCACHE_PRESENT) && __DCACHE_PRESENT == 1
+     DisableDCache();
+    #endif
+
     /* enable global interrupt */
     __enable_irq();
     /* register interrupt NACC_IRQn */
@@ -95,8 +103,6 @@ int main(void)
     nacc_hdl.QuantParams.shift_val = basic_output_shift[0];
 
     nacc_hdl.QuantParams.quant_en = NACC_CTRL_QUANT_ENABLE;
-    MFlushInvalDCache();
-    DisableDCache();
 
 
     NACC_Init(&nacc_hdl);
