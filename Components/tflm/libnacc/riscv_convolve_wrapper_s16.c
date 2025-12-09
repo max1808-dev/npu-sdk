@@ -147,7 +147,7 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s16(const nmsis_nn_context *ctx,
     if (nacc_hdl.Broadcast.nacc_num == 0) {
         nacc_hdl.Broadcast.nacc_mode = 0;
     } else {
-        if ((output_dims->h) / (BASIC_BROADCAST_NUM + 1) == 0) {
+        if (output_dims->h <= BASIC_BROADCAST_NUM) {
             nacc_hdl.Broadcast.nacc_mode  = 0;
         } else if ((output_dims->c) > 64 || (input_dims->c) == 3) {
             nacc_hdl.Broadcast.nacc_mode = 1;

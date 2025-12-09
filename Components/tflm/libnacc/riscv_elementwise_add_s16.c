@@ -78,7 +78,6 @@ static void findClosestFactors(int N, int *A, int *B) {
 
         int b = N / square;
 
-        // printf("best_B = %d, best_A = %d\r\n", best_B, best_A);
         if (b <= max_B && b > best_B) {
             best_B = b;
             best_A = a;

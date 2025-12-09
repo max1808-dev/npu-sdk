@@ -76,6 +76,7 @@ riscv_nmsis_nn_status riscv_avgpool_s16(const nmsis_nn_context *ctx,
     const int32_t ch_src = input_dims->c;
 
 #ifdef NACC_AVGPOOL_ALT
+  if (kernel_x == 2 && kernel_y == 2) {
     #ifdef MISC_HAS_NACC0_RST
     nacc0_set_rst(DISABLE);
     nacc0_set_rst(ENABLE);
@@ -144,7 +145,9 @@ riscv_nmsis_nn_status riscv_avgpool_s16(const nmsis_nn_context *ctx,
     EnableDCache();
 
     return RISCV_NMSIS_NN_SUCCESS;
-#else /* #ifdef NACC_AVGPOOL_ALT */
+ } else
+#endif
+  {
     for (int i_y = 0; i_y < output_y; i_y++)
     {
         for (int i_x = 0; i_x < output_x; i_x++)
@@ -179,9 +182,8 @@ riscv_nmsis_nn_status riscv_avgpool_s16(const nmsis_nn_context *ctx,
             }
         }
     }
-
-    return RISCV_NMSIS_NN_SUCCESS;
-#endif /* #ifdef NACC_AVGPOOL_ALT */
+  }
+  return RISCV_NMSIS_NN_SUCCESS;
 }
 
 #endif /* #ifdef USE_NACC */

@@ -143,9 +143,7 @@ riscv_nmsis_nn_status riscv_elementwise_mul_s16(const int16_t *input_1_vect,
     }
 
     NACC_HandleTypeDef *hnacc = &nacc_hdl;
-    // if (input1_block_size != input2_block_size) { // Broadcast add
-    //    hnacc->reg->NACC_CTRL |= BIT(28);
-    // }
+
     nacc_hdl.Broadcast.data_in_type = 1;
     nacc_hdl.Broadcast.data_out_type = 1;
 

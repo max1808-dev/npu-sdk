@@ -6,8 +6,8 @@ NACC_HandleTypeDef nacc_hdl;
 volatile uint8_t state0 = 1;
 volatile uint8_t full_trans_done_flg = 0;
 
-#include "layer1/simple_conv_input_data_store.h"
-#include "layer1/simple_conv_output_data_store.h"
+#include "simple_conv_input_data_store.h"
+#include "simple_conv_output_data_store.h"
 
 void NACC0_IRQHandler(void)
 {

@@ -198,7 +198,7 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
 
     int32_t *output_mult = quant_params->multiplier;
     int32_t *output_shift = quant_params->shift;
-#if 1
+
     printf("nacc layer = %d\r\n", conv_layer_num);
     printf("basic_input(%dx%dx%d):\n", input_y_t, input_x_t, input_ch);
     printf("basic_weights(%dx%dx%dx%d):\n", output_ch, kernel_y, kernel_x, input_ch);
@@ -209,7 +209,6 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
     printf("input_offset = %d, out_offset = %d\r\n", input_offset, out_offset);
     printf("dilation_x = %d, dilation_y = %d\r\n", dilation_x, dilation_y);
     printf("input_data = %x, filter_data = %x, output_mult = %x, output_shift = %x, bias_data = %x \r\n", input_data, filter_data, output_mult, output_shift, bias_data);
-#endif
 
     if (conv_layer_num == LAYER_NUM) {
 

@@ -158,8 +158,8 @@ riscv_nmsis_nn_status riscv_fully_connected_s16(const nmsis_nn_context *ctx,
     // printf("filter_dims->n = %d output_dims->c = %d input_dims->c = %d\r\n", filter_dims->n, output_dims->c, input_dims->c);
     int H, W, C;
     int32_t block_size = input_dims->h * input_dims->w * input_dims->c;
-    findClosestFactors(block_size, &H, &C);
-    W = H;
+    findClosestFactors(block_size, &W, &C);
+    H = W;
     // printf("add block_size = %d, H = %d W = %d C = %d\r\n", input_dims->c, H, W, C);
     /* Register base address */
     nacc_hdl.reg = NACC0;
@@ -187,7 +187,7 @@ riscv_nmsis_nn_status riscv_fully_connected_s16(const nmsis_nn_context *ctx,
     nacc_hdl.ConParams.padding.h = 0;
 
     nacc_hdl.Broadcast.nacc_num = BASIC_BROADCAST_NUM;
-    if (nacc_hdl.Broadcast.nacc_num == 0) {
+    if (nacc_hdl.Broadcast.nacc_num == 0 || output_dims->c <= 16) {
         nacc_hdl.Broadcast.nacc_mode = 0;
     } else {
         nacc_hdl.Broadcast.nacc_mode = 1;

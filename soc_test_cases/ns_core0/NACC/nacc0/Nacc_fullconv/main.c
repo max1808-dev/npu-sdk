@@ -13,8 +13,6 @@ volatile uint8_t full_trans_done_flg = 0;
 #include "simple_conv_quant_mul_data_store.h"
 #include "simple_conv_quant_shift_data_store.h"
 
-#define DEBUG 0
-
 void NACC0_IRQHandler(void)
 {
     /* NACC calculates finish interrupt */
@@ -25,7 +23,6 @@ void NACC0_IRQHandler(void)
     }
 }
 
-#define DEBUG 1
 int main(void)
 {
     #ifdef MISC_HAS_NACC0_HAS_CLK
@@ -111,53 +108,7 @@ int main(void)
     /* Update kernel & feature imgae data, and enable NACC */
     NACC_FcnStart(&nacc_hdl);
 
-    while(!full_trans_done_flg);  
-
-#if DEBUG
-    const int32_t *bias = basic_bias;
-    const int32_t lhs_offset = BASIC_INPUT_OFFSET;
-    const int32_t dst_offset = BASIC_OUTPUT_OFFSET;
-    const int32_t dst_multiplier = basic_output_mult[0];
-    const int32_t dst_shift = basic_output_shift[0];
-    const int32_t rhs_cols = BASIC_IN_CH;
-    const int32_t rhs_rows = BASIC_OUT_CH;
-    const int32_t activation_min = BASIC_OUT_ACTIVATION_MIN;
-    const int32_t activation_max = BASIC_OUT_ACTIVATION_MAX;
-
-    printf("lhs_offset = %d\r\n", lhs_offset);
-    printf("dst_offset = %d\r\n", dst_offset);
-    printf("dst_multiplier = %d\r\n", dst_multiplier);
-    printf("dst_shift = %d\r\n", dst_shift);
-    printf("rhs_cols = %d\r\n", rhs_cols);
-    printf("rhs_rows = %d\r\n", rhs_rows);
-    printf("activation_min = %d, activation_max = %d\r\n", activation_min, activation_max);
-
-    printf("bias(%d):\n", rhs_rows);
-    for (int i = 0; i < rhs_rows; i++) {
-        printf("0x%x,\n", (uint8_t)bias[i]);
-    }
-    printf("\r\n");
-
-    printf("input(%d):\n", rhs_cols);
-    for (int i = 0; i < rhs_cols; i++) {
-        printf("0x%x,\n", (uint8_t)basic_input[i]);
-    }
-    printf("\r\n");
-    printf("kernel(%d):\n", rhs_cols * rhs_rows);
-    for (int i = 0; i < rhs_cols * rhs_rows; i++) {
-        printf("0x%x,\n", (uint8_t)basic_weights[i]);
-    }
-    printf("\r\n");
-    printf("output(%d):\n", rhs_rows);
-    for (int i = 0; i < rhs_rows; i++) {
-        printf("0x%x,\n", (uint8_t)output[i]);
-    }
-    printf("\r\n");
-    for (int i = 0; i < 0xFF; i += 4) {
-        printf("reg_addr = %x, reg = %x\r\n", i, *(uint32_t *)(NACC0_BASE + i));
-    }
-
-#endif
+    while(!full_trans_done_flg);
 
     hard_end = __get_rv_cycle();
     hard_time = hard_end - hard_start;

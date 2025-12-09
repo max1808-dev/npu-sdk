@@ -8,6 +8,13 @@ import subprocess
 VALID_MAKEFILE_NAMES = ['Makefile', 'makefile', "GNUMakefile"]
 
 test_dir = [
+"./mnist/src/",
+"./efficientnet/src/",
+"./resnet50v2/src",
+"./yoloface-50k/src",
+"./face_recognition",
+"./gesture-detection",
+"./yolov5_digital_recognition",
 "./yolov5_lprnet",
 "./yolov8n/src",
 "./mobilenetv2/src",
@@ -19,7 +26,6 @@ test_dir = [
 "./st_yolo_x/src",
 "./tiny_yolo_v2/src",
 "./lprnet/src"
-
 ]
 # get all the files of the path
 def get_Listfiles(path):

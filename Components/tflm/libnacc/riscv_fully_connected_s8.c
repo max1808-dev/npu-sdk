@@ -179,9 +179,9 @@ extern volatile uint8_t full_trans_done_flg;
 
 uint32_t fullyconnect_layer_num = 0;
 
-#define DEBUG 1
+#define DEBUG 0
 
-#define LAYER_NUM 1
+#define LAYER_NUM 0
 
 #define MAX_CHANEL 2048
 static void findClosestFactors(int N, int *A, int *B) {
@@ -245,19 +245,17 @@ riscv_nmsis_nn_status riscv_fully_connected_s8(const nmsis_nn_context *ctx,
     nacc_hdl.InFm.dims.w = W;
     nacc_hdl.InFm.dims.c = C;
 
-    printf("input h = %d w = %d c = %d\r\n", H, W, C);
     /* Output feature image configuration */
     nacc_hdl.OutFm.addr = output;
     nacc_hdl.OutFm.dims.h = output_dims->h;
     nacc_hdl.OutFm.dims.w = output_dims->w;
     nacc_hdl.OutFm.dims.c = output_dims->c;
-    printf("OutFm h = %d w = %d c = %d\r\n", output_dims->h, output_dims->w, output_dims->c);
+
     /* Convolution kernel configuration */
     nacc_hdl.Kernel.addr = kernel;
     nacc_hdl.Kernel.dims.c = filter_dims->c;
     nacc_hdl.Kernel.dilation.w = 1;
     nacc_hdl.Kernel.dilation.h = 1;
-     printf("filter_dims->c  = %d \r\n", filter_dims->c);
 
     /* Conv params configuration */
     nacc_hdl.ConParams.input_offset = fc_params->input_offset;
@@ -286,7 +284,6 @@ riscv_nmsis_nn_status riscv_fully_connected_s8(const nmsis_nn_context *ctx,
     nacc_hdl.QuantParams.shift_val = quant_params->shift;
     nacc_hdl.QuantParams.quant_en = NACC_CTRL_QUANT_ENABLE;
 
-    printf("multiplier = %x shift = %x\r\n", quant_params->multiplier, quant_params->shift);
     /* Convolution kernel configuration */
 
     MFlushInvalDCache();
@@ -325,7 +322,7 @@ riscv_nmsis_nn_status riscv_fully_connected_s8(const nmsis_nn_context *ctx,
 
         printf("bias(%d):\n", rhs_rows);
         for (int i = 0; i < rhs_rows; i++) {
-            printf("0x%x,\n", (uint8_t)bias[i]);
+            printf("0x%x,\n", bias[i]);
         }
         printf("\r\n");
     

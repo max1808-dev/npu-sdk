@@ -219,10 +219,6 @@ riscv_nmsis_nn_status riscv_depthwise_conv_wrapper_s8(const nmsis_nn_context *ct
         printf("input_offset = %d, output_offset = %d\r\n", input_offset, output_offset);
         printf("ch_mult = %d\r\n", ch_mult);
 
-    //     for (int i = 0; i < 0xFF; i += 4) {
-    //     printf("reg(%x) = 0x%8x\r\n", i, *(uint32_t *)(NACC0_BASE + i));
-    //    }
-
         printf("basic_bias(%d):\n", output_ch);
         for (int i = 0; i < output_ch; i++) {
             printf("0x%x,\n", bias[i]);
