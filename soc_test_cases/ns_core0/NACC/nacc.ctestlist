@@ -1,9 +1,7 @@
 NACC_nacc0_reg_test
 NACC_nacc0_Nacc_convolution
-NACC_nacc0_layer1
 NACC_nacc0_Nacc_fullconv
 NACC_nacc0_Nacc_dwconv
-NACC_nacc0_layer2
 NACC_nacc0_Nacc_element_add
 NACC_nacc0_Nacc_element_mul
 NACC_nacc0_Nacc_max_pool

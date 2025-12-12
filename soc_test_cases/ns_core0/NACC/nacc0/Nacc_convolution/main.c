@@ -14,10 +14,6 @@ volatile uint8_t full_trans_done_flg = 0;
 #include "simple_conv_quant_mul_data_store.h"
 #include "simple_conv_quant_shift_data_store.h"
 
-#include "nmsis_bench.h"
-
-BENCH_DECLARE_VAR()
-
 void NACC0_IRQHandler(void)
 {
     /* NACC calculates finish interrupt */
@@ -28,10 +24,8 @@ void NACC0_IRQHandler(void)
     }
 }
 
-
 int main(void)
 {
-
     #ifdef MISC_HAS_NACC0_HAS_CLK
     nacc0_clk_en(ENABLE);
     #endif
