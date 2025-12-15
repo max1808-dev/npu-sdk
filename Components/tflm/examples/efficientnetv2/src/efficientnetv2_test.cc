@@ -24,7 +24,6 @@ limitations under the License.
 #include "image_provider.h"
 #include "efficientnet_v2B0_224_int8.h"
 #include "nmsis_bench.h"
-#include "nuclei_sdk_hal.h"
 
 BENCH_DECLARE_VAR()
 
@@ -199,30 +198,8 @@ void findTopK(float array[], int n, int k, Element topk[]) {
   sortDescending(topk, k);
 }
 
-#ifdef USE_NACC
-NACC_HandleTypeDef nacc_hdl;
-volatile uint8_t full_trans_done_flg = 0;
-void NACC0_IRQHandler(void)
-{
-    /* NACC calculates finish interrupt */
-    // printf("Enter Interrupt\r\n");
-    if (NACC_GetITStatus(&nacc_hdl, NACC_INT_STATUS_FULL_TRANS_DONE_INTR) == SET) {
-        NACC_ClearITPendingBit(&nacc_hdl, NACC_INT_STATUS_FULL_TRANS_DONE_INTR);
-        full_trans_done_flg = 1;
-    }
-}
-#endif
-
 extern const char *class_names[1000];
 int main(int argc, char* argv[]) {
-#ifdef USE_NACC
-  /* enable global interrupt */
-  __enable_irq();
-  /* register interrupt NACC_IRQn */
-  ECLIC_Register_IRQ(NACC0_IRQn, ECLIC_NON_VECTOR_INTERRUPT,
-                                       ECLIC_LEVEL_TRIGGER, 1, 1,
-                                       NACC0_IRQHandler);
-#endif
   setup();
  
   // Get image from provider.

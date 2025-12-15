@@ -23,7 +23,6 @@ limitations under the License.
 #include "tensorflow/lite/schema/schema_generated.h"
 #include "gesture_int8_model.h"
 #include "image_provider.h"
-#include "nuclei_sdk_hal.h"
 
 #include "nmsis_bench.h"
 
@@ -193,39 +192,10 @@ void nms(Bbox* boxes, int num_boxes, float iou_threshold, Bbox** out_boxes, int*
     *out_num_boxes = count;
 }
 
-#ifdef USE_NACC
-NACC_HandleTypeDef nacc_hdl;
-volatile uint8_t full_trans_done_flg = 0;
-void NACC0_IRQHandler(void)
-{
-    /* NACC calculates finish interrupt */
-    // printf("Enter Interrupt\r\n");
-    if (NACC_GetITStatus(&nacc_hdl, NACC_INT_STATUS_FULL_TRANS_DONE_INTR) == SET) {
-        NACC_ClearITPendingBit(&nacc_hdl, NACC_INT_STATUS_FULL_TRANS_DONE_INTR);
-        full_trans_done_flg = 1;
-    }
-}
-#endif
-
 #define BOX_THRESHOLD 0.6
 #define CLASS_THRESHOLD 0.6
 const unsigned char *labels[] = {"Down", "Left", "Right", "Stop", "Thumbs Down", "Thumbs up", "Up"};
 int main(int argc, char* argv[]) {
-#ifdef MISC_HAS_NACC0_HAS_CLK
-  nacc0_clk_en(ENABLE);
-#endif
-#ifdef MISC_HAS_NACC0_RST
-  nacc0_set_rst(DISABLE);
-  nacc0_set_rst(ENABLE);
-#endif
-#ifdef USE_NACC
-  /* enable global interrupt */
-  __enable_irq();
-  /* register interrupt NACC_IRQn */
-  ECLIC_Register_IRQ(NACC0_IRQn, ECLIC_NON_VECTOR_INTERRUPT,
-                                       ECLIC_LEVEL_TRIGGER, 1, 1,
-                                       NACC0_IRQHandler);
-#endif
 
    setup();
    int H, W, C;

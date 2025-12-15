@@ -42,7 +42,7 @@ void EvalQuantized(TfLiteContext* context, TfLiteNode* node,
   op_params.output_offset = data->output_zero_point;
   op_params.output_multiplier = data->output_multiplier;
   op_params.output_shift = data->output_shift;
-
+#ifdef USE_NACC
   bool need_broadcast = reference_ops::ProcessBroadcastShapes(
       tflite::micro::GetTensorShape(input1),
       tflite::micro::GetTensorShape(input2), &op_params);
@@ -160,6 +160,57 @@ void EvalQuantized(TfLiteContext* context, TfLiteNode* node,
       }
     }
   }
+#else
+ bool need_broadcast = reference_ops::ProcessBroadcastShapes(
+      tflite::micro::GetTensorShape(input1),
+      tflite::micro::GetTensorShape(input2), &op_params);
+
+  if (need_broadcast) {
+    if (input1->type == kTfLiteInt8) {
+      reference_integer_ops::BroadcastMul4DSlow(
+          op_params, tflite::micro::GetTensorShape(input1),
+          tflite::micro::GetTensorData<int8_t>(input1),
+          tflite::micro::GetTensorShape(input2),
+          tflite::micro::GetTensorData<int8_t>(input2),
+          tflite::micro::GetTensorShape(output),
+          tflite::micro::GetTensorData<int8_t>(output));
+    } else if (input1->type == kTfLiteInt16) {
+      reference_integer_ops::BroadcastMul4DSlow(
+          op_params, tflite::micro::GetTensorShape(input1),
+          tflite::micro::GetTensorData<int16_t>(input1),
+          tflite::micro::GetTensorShape(input2),
+          tflite::micro::GetTensorData<int16_t>(input2),
+          tflite::micro::GetTensorShape(output),
+          tflite::micro::GetTensorData<int16_t>(output));
+    }
+
+  } else {
+    if (input1->type == kTfLiteInt8) {
+      riscv_elementwise_mul_s8(
+          tflite::micro::GetTensorData<int8_t>(input1),
+          tflite::micro::GetTensorData<int8_t>(input2), op_params.input1_offset,
+          op_params.input2_offset, tflite::micro::GetTensorData<int8_t>(output),
+          op_params.output_offset, op_params.output_multiplier,
+          op_params.output_shift, op_params.quantized_activation_min,
+          op_params.quantized_activation_max,
+          MatchingElementsSize(tflite::micro::GetTensorShape(input1),
+                               tflite::micro::GetTensorShape(input2),
+                               tflite::micro::GetTensorShape(output)));
+    } else if (input1->type == kTfLiteInt16) {
+      riscv_elementwise_mul_s16(
+          tflite::micro::GetTensorData<int16_t>(input1),
+          tflite::micro::GetTensorData<int16_t>(input2),
+          op_params.input1_offset, op_params.input2_offset,
+          tflite::micro::GetTensorData<int16_t>(output),
+          op_params.output_offset, op_params.output_multiplier,
+          op_params.output_shift, op_params.quantized_activation_min,
+          op_params.quantized_activation_max,
+          MatchingElementsSize(tflite::micro::GetTensorShape(input1),
+                               tflite::micro::GetTensorShape(input2),
+                               tflite::micro::GetTensorShape(output)));
+    }
+  }
+#endif
 }
 
 }  // namespace

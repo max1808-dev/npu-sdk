@@ -1,9 +1,9 @@
-
-
+# if USE_NACC_ALT = 1, means use NACC accelerate, else use NMSIS(CPU)
+ifeq ($(USE_NACC_ALT),1)
 NACC_DEFINES := -DUSE_NACC
-NACC_DEFINES += -DBASIC_BROADCAST_NUM=0
+endif
 
-# if USE_NACC_ALT = 1, means use NACC accelerate, else use CPU
+# You Can configure separately whether these features work or not
 ifeq ($(USE_NACC_ALT),1)
 NACC_DEFINES += -DNACC_CONV_ALT
 NACC_DEFINES += -DNACC_DEPTH_CONV_ALT
@@ -12,6 +12,7 @@ NACC_DEFINES += -DNACC_AVGPOOL_ALT
 NACC_DEFINES += -DNACC_ELEMENT_ADD_ALT
 NACC_DEFINES += -DNACC_ELEMENT_MUL_ALT
 NACC_DEFINES += -DNACC_FULLYCONNECT_ALT
+NACC_DEFINES += -DBASIC_BROADCAST_NUM=0
 endif
 
 CXXFLAGS += $(NACC_DEFINES)
@@ -36,8 +37,14 @@ MIDDLEWARE := tflm
 
 else
 
-LIBDIRS += $(NUCLEI_SDK_ROOT)/Components/tflm/libnacc
-LDFLAGS += -ltensorflow-microlite_$(CORE)
+LIBDIRS += $(NUCLEI_SDK_ROOT)/Components/tflm/tensorflow/
+
+ifeq ($(USE_NACC_ALT),1)
+LDFLAGS += -ltensorflow-microlite_nacc_$(CORE)
+else
+LDFLAGS += -ltensorflow-microlite_ref_$(CORE)
+endif
+
 ADDITIONAL_DEFINES := \
   -DNMSIS_NN \
   -DTF_LITE_USE_GLOBAL_MIN \

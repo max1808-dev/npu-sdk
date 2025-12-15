@@ -23,7 +23,6 @@ limitations under the License.
 #include "tensorflow/lite/schema/schema_generated.h"
 #include "yoloface_int8_model.h"
 #include "image_provider.h"
-#include "nuclei_sdk_hal.h"
 #include "nmsis_bench.h"
 
 BENCH_DECLARE_VAR()
@@ -114,19 +113,6 @@ void setup() {
   }
 }
 
-#ifdef USE_NACC
-NACC_HandleTypeDef nacc_hdl;
-volatile uint8_t full_trans_done_flg = 0;
-void NACC0_IRQHandler(void)
-{
-    /* NACC calculates finish interrupt */
-    // printf("Enter Interrupt\r\n");
-    if (NACC_GetITStatus(&nacc_hdl, NACC_INT_STATUS_FULL_TRANS_DONE_INTR) == SET) {
-        NACC_ClearITPendingBit(&nacc_hdl, NACC_INT_STATUS_FULL_TRANS_DONE_INTR);
-        full_trans_done_flg = 1;
-    }
-}
-#endif
 static inline float sigmod(float x)
 {
   float y = 1/(1+expf(-x));
@@ -136,25 +122,7 @@ static inline float sigmod(float x)
 uint8_t anchors[3][2] = {{9, 14}, {12, 17}, {22, 21}};
 int main(int argc, char* argv[]) {
   BENCH_INIT();
-#ifdef MISC_HAS_NACC0_HAS_CLK
-  nacc0_clk_en(ENABLE);
-#endif
-#ifdef MISC_HAS_NACC0_RST
-  nacc0_set_rst(DISABLE);
-  nacc0_set_rst(ENABLE);
-#endif
 
-    DisableDCache();
-    MFlushInvalDCache();
-
-#ifdef USE_NACC
-  /* enable global interrupt */
-  __enable_irq();
-  /* register interrupt NACC_IRQn */
-  ECLIC_Register_IRQ(NACC0_IRQn, ECLIC_NON_VECTOR_INTERRUPT,
-                                       ECLIC_LEVEL_TRIGGER, 1, 1,
-                                       NACC0_IRQHandler);
-#endif
 #ifdef DEBUG_CYCLE
   for (int i = 0; i < 162; i++) {
     op_cycle[i] = 0;

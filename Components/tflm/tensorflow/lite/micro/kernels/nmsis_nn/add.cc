@@ -133,31 +133,7 @@ TfLiteStatus EvalAddQuantizedInt8(TfLiteContext* context, TfLiteNode* node,
       tflite::micro::GetTensorShape(input1),
       tflite::micro::GetTensorShape(input2), &op_params);
 
-#if 0
-  if (need_broadcast) {
-    reference_integer_ops::BroadcastAdd4DSlow(
-        op_params, tflite::micro::GetTensorShape(input1),
-        tflite::micro::GetTensorData<int8_t>(input1),
-        tflite::micro::GetTensorShape(input2),
-        tflite::micro::GetTensorData<int8_t>(input2),
-        tflite::micro::GetTensorShape(output),
-        tflite::micro::GetTensorData<int8_t>(output));
-  } else {
-    riscv_elementwise_add_s8(
-        tflite::micro::GetTensorData<int8_t>(input1),
-
-        tflite::micro::GetTensorData<int8_t>(input2), op_params.input1_offset,
-        op_params.input1_multiplier, op_params.input1_shift,
-        op_params.input2_offset, op_params.input2_multiplier,
-        op_params.input2_shift, op_params.left_shift,
-        tflite::micro::GetTensorData<int8_t>(output), op_params.output_offset,
-        op_params.output_multiplier, op_params.output_shift,
-        op_params.quantized_activation_min, op_params.quantized_activation_max,
-        MatchingElementsSize(tflite::micro::GetTensorShape(input1),
-                             tflite::micro::GetTensorShape(input2),
-                             tflite::micro::GetTensorShape(output)));
-  }
-#else
+#ifdef USE_NACC
     int32_t broadcast_flag = 0; // no broadcast
     RuntimeShape shape0 = tflite::micro::GetTensorShape(input1);
     RuntimeShape shape1 = tflite::micro::GetTensorShape(input2);
@@ -224,6 +200,30 @@ TfLiteStatus EvalAddQuantizedInt8(TfLiteContext* context, TfLiteNode* node,
       broadcast_flag
       );
     }
+#else
+  if (need_broadcast) {
+    reference_integer_ops::BroadcastAdd4DSlow(
+        op_params, tflite::micro::GetTensorShape(input1),
+        tflite::micro::GetTensorData<int8_t>(input1),
+        tflite::micro::GetTensorShape(input2),
+        tflite::micro::GetTensorData<int8_t>(input2),
+        tflite::micro::GetTensorShape(output),
+        tflite::micro::GetTensorData<int8_t>(output));
+  } else {
+    riscv_elementwise_add_s8(
+        tflite::micro::GetTensorData<int8_t>(input1),
+
+        tflite::micro::GetTensorData<int8_t>(input2), op_params.input1_offset,
+        op_params.input1_multiplier, op_params.input1_shift,
+        op_params.input2_offset, op_params.input2_multiplier,
+        op_params.input2_shift, op_params.left_shift,
+        tflite::micro::GetTensorData<int8_t>(output), op_params.output_offset,
+        op_params.output_multiplier, op_params.output_shift,
+        op_params.quantized_activation_min, op_params.quantized_activation_max,
+        MatchingElementsSize(tflite::micro::GetTensorShape(input1),
+                             tflite::micro::GetTensorShape(input2),
+                             tflite::micro::GetTensorShape(output)));
+  }
 
 #endif
 

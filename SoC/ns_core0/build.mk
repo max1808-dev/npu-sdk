@@ -30,7 +30,7 @@
 
 BOARD ?= fpga_eval
 # available core list can be found in $(NUCLEI_SDK_BUILD)/Makefile.core
-override CORE := core0_n300fd
+# override CORE := core0_n300fd
 # SMP must be a number, and above 1
 # it will define c macro SMP_CPU_CNT to be SMP value
 # and define a ld symbol __SMP_CPU_CNT to be used by linker script

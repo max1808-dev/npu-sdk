@@ -221,7 +221,7 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
         printf("pad_x = %d, pad_y = %d\r\n", pad_x_t, pad_y_t);
         printf("input_offset = %d, out_offset = %d\r\n", input_offset, out_offset);
         printf("dilation_x = %d, dilation_y = %d\r\n", dilation_x, dilation_y);
-#if 1
+
         printf("basic_input(%dx%dx%d):\n", input_y_t, input_x_t, input_ch);
         for (int i = 0; i < input_y_t * input_x_t * input_ch; i++) {
             printf("0x%x,\n", (uint8_t)input_data_t[i]);
@@ -252,7 +252,7 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
             printf("0x%x,\n", (uint8_t)output_data[i]);
         }
         printf("\r\n");
-#endif
+
         printf("Nacc regs:\r\n");
         for (int i = 0; i < 0xFF; i += 4) {
               printf("reg_addr = %x, reg = %x\r\n", i, *(uint32_t *)(NACC0_BASE + i));
@@ -370,7 +370,7 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
         printf("pad_x = %d, pad_y = %d\r\n", pad_x, pad_y);
         printf("input_offset = %d, out_offset = %d\r\n", input_offset, out_offset);
         printf("dilation_x = %d, dilation_y = %d\r\n", dilation_x, dilation_y);
-#if 1
+
         printf("basic_input(%dx%dx%d):\n", input_y, input_x, input_ch);
         for (int i = 0; i < input_y * input_x * input_ch; i++) {
             printf("0x%x,\n", (uint8_t)input_data[i]);
@@ -402,7 +402,7 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
             printf("0x%x,\n", (uint8_t)output_data[i]);
         }
         printf("\r\n");
-#endif
+
     }
 #endif
 

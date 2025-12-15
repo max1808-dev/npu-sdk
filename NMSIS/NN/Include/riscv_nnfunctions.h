@@ -2529,7 +2529,7 @@ q7_t *riscv_nn_mat_mult_kernel_q7(const q7_t * pA,
  * @param[in]       block_size          number of samples
  * @return          The function returns    RISCV_NMSIS_NN_SUCCESS
  */
-#if 0
+#ifndef USE_NACC
 riscv_nmsis_nn_status riscv_elementwise_add_s8(const int8_t *input_1_vect,
                                            const int8_t *input_2_vect,
                                            const int32_t input_1_offset,
@@ -2546,7 +2546,7 @@ riscv_nmsis_nn_status riscv_elementwise_add_s8(const int8_t *input_1_vect,
                                            const int32_t out_activation_min,
                                            const int32_t out_activation_max,
                                            const int32_t block_size);
-#endif
+#else
 
 riscv_nmsis_nn_status riscv_elementwise_add_s8(const int8_t *input_1_vect,
                                            const int8_t *input_2_vect,
@@ -2567,6 +2567,7 @@ riscv_nmsis_nn_status riscv_elementwise_add_s8(const int8_t *input_1_vect,
                                            const int32_t *input1_dims,
                                            const int32_t *input2_dims,
                                            const int32_t broadcast_flag);
+#endif
 
 /**
  * @brief s16 elementwise add of two vectors
@@ -2622,7 +2623,7 @@ riscv_nmsis_nn_status riscv_elementwise_add_s16(const int16_t *input_1_vect,
  *
  * @details   Supported framework: TensorFlow Lite micro
  */
-#if 0
+#ifndef USE_NACC
 riscv_nmsis_nn_status riscv_elementwise_mul_s8(const int8_t *input_1_vect,
                                            const int8_t *input_2_vect,
                                            const int32_t input_1_offset,
@@ -2634,7 +2635,7 @@ riscv_nmsis_nn_status riscv_elementwise_mul_s8(const int8_t *input_1_vect,
                                            const int32_t out_activation_min,
                                            const int32_t out_activation_max,
                                            const int32_t block_size);
-#endif
+#else
 riscv_nmsis_nn_status riscv_elementwise_mul_s8(const int8_t *input_1_vect,
                                            const int8_t *input_2_vect,
                                            const int32_t input_1_offset,
@@ -2649,7 +2650,7 @@ riscv_nmsis_nn_status riscv_elementwise_mul_s8(const int8_t *input_1_vect,
                                            const int32_t *input1_dims,
                                            const int32_t *input2_dims,
                                            const int32_t broadcast_flag);
-
+#endif
 /**
  * @brief s16 elementwise multiplication
  * @param[in]       input_1_vect        pointer to input vector 1

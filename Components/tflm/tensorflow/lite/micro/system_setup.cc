@@ -17,9 +17,17 @@ limitations under the License.
 
 namespace tflite {
 
+#ifdef USE_NACC
+   extern void register_nacc_irq(void);
+#endif
 // To add an equivalent function for your own platform, create your own
 // implementation file, and place it in a subfolder named after the target. See
 // tensorflow/lite/micro/debug_log.cc for a similar example.
-void InitializeTarget() {}
+void InitializeTarget() {
+#ifdef USE_NACC
+   register_nacc_irq();
+#endif
+
+}
 
 }  // namespace tflite

@@ -28,7 +28,7 @@ limitations under the License.
 #include "nuclei_sdk_soc.h"
 
 #ifdef DEBUG_CYCLE
-uint64_t op_cycle[162];
+uint64_t op_cycle[200];
 #endif
 
 #ifdef USE_TFLM_COMPRESSION

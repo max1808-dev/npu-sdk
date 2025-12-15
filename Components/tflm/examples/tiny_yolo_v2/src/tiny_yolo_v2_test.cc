@@ -24,7 +24,6 @@ limitations under the License.
 #include "tiny_yolo_v2_224_int8.h"
 #include "image_provider.h"
 
-#include "nuclei_sdk_hal.h"
 #include "nmsis_bench.h"
 
 BENCH_DECLARE_VAR()
@@ -166,20 +165,6 @@ static inline float sigmod(float x)
   return y;
 }
 
-#ifdef USE_NACC
-NACC_HandleTypeDef nacc_hdl;
-volatile uint8_t full_trans_done_flg = 0;
-void NACC0_IRQHandler(void)
-{
-    /* NACC calculates finish interrupt */
-    // printf("Enter Interrupt\r\n");
-    if (NACC_GetITStatus(&nacc_hdl, NACC_INT_STATUS_FULL_TRANS_DONE_INTR) == SET) {
-        NACC_ClearITPendingBit(&nacc_hdl, NACC_INT_STATUS_FULL_TRANS_DONE_INTR);
-        full_trans_done_flg = 1;
-    }
-}
-#endif
-
 float anchors[5][2] = {{0.076023, 0.258508}, 
                        {0.163031, 0.413531}, 
                        {0.234769, 0.702585},
@@ -187,22 +172,7 @@ float anchors[5][2] = {{0.076023, 0.258508},
                        {0.748154, 0.857092}};
 int main(int argc, char* argv[]) {
   BENCH_INIT();
-#ifdef MISC_HAS_NACC0_HAS_CLK
-  nacc0_clk_en(ENABLE);
-#endif
-#ifdef MISC_HAS_NACC0_RST
-  nacc0_set_rst(DISABLE);
-  nacc0_set_rst(ENABLE);
-#endif
 
-#ifdef USE_NACC
-  /* enable global interrupt */
-  __enable_irq();
-  /* register interrupt NACC_IRQn */
-  ECLIC_Register_IRQ(NACC0_IRQn, ECLIC_NON_VECTOR_INTERRUPT,
-                                       ECLIC_LEVEL_TRIGGER, 1, 1,
-                                       NACC0_IRQHandler);
-#endif
    setup();
 
    float w_scale = 1.0;
