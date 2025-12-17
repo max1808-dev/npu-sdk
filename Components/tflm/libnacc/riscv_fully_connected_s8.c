@@ -226,6 +226,7 @@ riscv_nmsis_nn_status riscv_fully_connected_s8(const nmsis_nn_context *ctx,
 {
     fullyconnect_layer_num++;
 #ifdef NACC_FULLYCONNECT_ALT
+    if (fullyconnect_layer_num >= 0) {
 
     #ifdef MISC_HAS_NACC0_RST
     nacc0_set_rst(DISABLE);
@@ -314,8 +315,8 @@ riscv_nmsis_nn_status riscv_fully_connected_s8(const nmsis_nn_context *ctx,
         printf("nacc fullyconnect layer = %d\r\n", fullyconnect_layer_num);
         printf("lhs_offset = %d\r\n", lhs_offset);
         printf("dst_offset = %d\r\n", dst_offset);
-        printf("dst_multiplier = %d\r\n", dst_multiplier);
-        printf("dst_shift = %d\r\n", dst_shift);
+        printf("dst_multiplier = 0x%x\r\n", dst_multiplier);
+        printf("dst_shift = 0x%x\r\n", dst_shift);
         printf("rhs_cols = %d\r\n", rhs_cols);
         printf("rhs_rows = %d\r\n", rhs_rows);
         printf("activation_min = %d, activation_max = %d\r\n", activation_min, activation_max);
@@ -349,7 +350,12 @@ riscv_nmsis_nn_status riscv_fully_connected_s8(const nmsis_nn_context *ctx,
 
     EnableDCache();
     return (RISCV_NMSIS_NN_SUCCESS);
-#else
+
+  } else
+
+#endif /* #ifdef NACC_ELEMENT_ADD_ALT */
+  {
+    uint32_t *pbias = bias;
     uint8_t *pinput = input;
     uint8_t *pkernel = kernel;
     uint8_t *poutput = output;
@@ -393,11 +399,17 @@ riscv_nmsis_nn_status riscv_fully_connected_s8(const nmsis_nn_context *ctx,
         printf("c fullyconnect layer = %d\r\n", fullyconnect_layer_num);
         printf("lhs_offset = %d\r\n", lhs_offset);
         printf("dst_offset = %d\r\n", dst_offset);
-        printf("dst_multiplier = %d\r\n", dst_multiplier);
-        printf("dst_shift = %d\r\n", dst_shift);
+        printf("dst_multiplier = 0x%x\r\n", dst_multiplier);
+        printf("dst_shift = 0x%x\r\n", dst_shift);
         printf("rhs_cols = %d\r\n", rhs_cols);
         printf("rhs_rows = %d\r\n", rhs_rows);
         printf("activation_min = %d, activation_max = %d\r\n", activation_min, activation_max);
+
+        printf("bias(%d):\n", rhs_rows);
+        for (int i = 0; i < rhs_rows; i++) {
+            printf("0x%x,\n", pbias[i]);
+        }
+        printf("\r\n");
 
         printf("input(%d):\n", input_dims->c);
         for (int i = 0; i < input_dims->c; i++) {
@@ -417,7 +429,8 @@ riscv_nmsis_nn_status riscv_fully_connected_s8(const nmsis_nn_context *ctx,
     }
 #endif
     return (RISCV_NMSIS_NN_SUCCESS);
-#endif /* #ifdef NACC_ELEMENT_ADD_ALT */
+  }
+
 }
 
 #endif /* #ifdef USE_NACC */

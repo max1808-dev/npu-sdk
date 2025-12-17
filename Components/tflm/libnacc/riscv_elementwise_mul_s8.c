@@ -201,12 +201,11 @@ riscv_nmsis_nn_status riscv_elementwise_mul_s8(const int8_t *input_1_vect,
         printf("input1_block_size = %d, input2_block_size = %d \r\n", input1_block_size, input2_block_size);
         printf("input1_h = %d, input1_w = %d, input1_c = %d\r\n", input1_dims[1],  input1_dims[2],  input1_dims[3]);
         printf("input2_h = %d, input2_w = %d, input2_c = %d\r\n",  input2_dims[1],  input2_dims[2],  input2_dims[3]);
-        printf("input1_h = %d, input1_w = %d, input1_c = %d\r\n", H, W, C);
         printf("out_activation_min = %d, out_activation_max = %d\r\n", out_activation_min, out_activation_max);
         printf("input_1_offset = %d\r\n", input_1_offset);
-        printf("input_2_offset = %d\r\n", input_2_offset);
+        printf("input_2_offset = %d\n", input_2_offset);
         printf("out_offset = %d\r\n", out_offset);
-        printf("out_mult = %d, out_shift = %d\r\n", out_mult, out_shift);
+        printf("out_mult = 0x%x, out_shift = 0x%x\r\n", out_mult, out_shift);
 
         if (element_mul_layer_num == LAYER_NUM) {
     
@@ -314,7 +313,7 @@ riscv_nmsis_nn_status riscv_elementwise_mul_s8(const int8_t *input_1_vect,
         printf("input_1_offset = %d\r\n", input_1_offset);
         printf("input_2_offset = %d\r\n", input_2_offset);
         printf("out_offset = %d\r\n", out_offset);
-        printf("out_mult = %d, out_shift = %d\r\n", out_mult, out_shift);
+        printf("out_mult = 0x%x, out_shift = 0x%x\r\n", out_mult, out_shift);
 
         if (element_mul_layer_num == LAYER_NUM) {
     

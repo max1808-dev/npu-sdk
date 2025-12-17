@@ -344,7 +344,7 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
             } else {
                k_one_batch_size_max = k_one_batch_size_max_temp;
                k_one_batch_size = NACC_MAX_DIVISORS(origin_out_fm_ch, k_one_batch_size_max, 128);
-            }    
+            }
 
             if(broadcast_mode == 1) {
                eu_bias_start_offset = k_one_batch_size/(broadcast_num+1);
@@ -382,7 +382,7 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
         } else {
             in_dma_unicast_ov_offset  = 0;
             in_dma_unicast_avg_offset = 0;
-        } 
+        }
 
         ifm_mem_base = 0;
         k_mem_base = in_fm_split_width * k_size_y;
@@ -391,7 +391,7 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
 #if 0
         printf("out_fm_split_bit = %d k_one_batch_size_max = %d k_one_batch_size = %d k_size_y = %d in_fm_split_width = %d out_fm_split_width = %d k_size_x = %d k_size_y = %d in_ch_batch_size = %d\r\n", 
                 out_fm_split_bit, k_one_batch_size_max, k_one_batch_size, k_size_y, in_fm_split_width, out_fm_split_width, k_size_x, k_size_y, in_ch_batch_size);
-#endif      
+#endif
         if (out_fm_split_bit == 0) {
           printf("Line[%d] Constraint: k_one_batch_size_max = %d out_fm_width = %d out_fm_split_bit = %d padding_x = %d!!\r\n", __LINE__, k_one_batch_size_max, out_fm_width, out_fm_split_bit, padding_x);
         }
@@ -514,8 +514,8 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
       break;
       /* depthwise conv */
       case NACC_DEPTHWISE_CONV:
-        k_one_batch_size = out_fm_ch / in_fm_ch; 
-        in_ch_batch_size = (in_fm_ch + 63) / 64;  
+        k_one_batch_size = out_fm_ch / in_fm_ch;
+        in_ch_batch_size = (in_fm_ch + 63) / 64;
         dw_ch_mult = NACC_MAX_SQRT(k_one_batch_size);
         if (dw_ch_mult > 3) {
           printf("Line[%d] Constraint: dw_ch_mult must be <=3!!\r\n", __LINE__);
@@ -730,7 +730,7 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
         in_fm_mid_split_w_offset = in_fm_ch * (in_fm_split_width - (k_size_x - k_stride_x));
         in_fm_split_left_len = in_fm_ch * in_fm_split_left_width;
 
-        in_ch_batch_size = (matrix_a_xsize + 15) / 16;  
+        in_ch_batch_size = (matrix_a_xsize + 15) / 16;
 
         if (hnacc->Broadcast.data_in_type == 1) {
           temp_res_batch_size = (k_one_batch_size + 7) / 8;
@@ -799,7 +799,7 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
         } else {
             fm_trans_len = 64;
         }
-        in_ch_batch_size = (in_fm_ch + 63) / 64;  
+        in_ch_batch_size = (in_fm_ch + 63) / 64;
         fm_trans_offset = in_fm_ch;
         out_dma_offset = out_fm_ch * out_fm_width;
         dma_in_row_offset = in_fm_ch * in_fm_width;
@@ -840,14 +840,14 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
            } else if (broadcast_num == 31){
               broadcast_over_en = NACC_BROADCAST_OVER_EN(0x1f,out_fm_height);
            }
-            if (out_fm_height/(broadcast_num+1) == 0) {
+           if (out_fm_height/(broadcast_num+1) == 0) {
              printf("Line[%d] Constraint: out_fm_height should be divisible by broadcast_num  out_fm_height = %d broadcast_num = %d!!\r\n", __LINE__, out_fm_height, broadcast_num+1);
            }
         }else{
              broadcast_over_en = 0;
              broadcast_num = 0;
         }
-  
+
         in_dma_unicast_ov_offset  = 0;
         in_dma_unicast_avg_offset = 0;
         eu_bias_start_offset      = 0;
@@ -887,7 +887,7 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
   
         k_trans_len = in_fm_width*origin_in_fm_ch;
         fm_trans_len = in_fm_width*in_fm_ch;
-  
+
         bias_mem_base = 511-(origin_out_fm_ch+15)/16;
         quant_shift_mem_base = bias_mem_base;
         quant_mult_mem_base = quant_shift_mem_base;
@@ -899,7 +899,7 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
             k_one_batch_size_max *= (broadcast_num + 1);
             k_one_batch_size = NACC_MAX_DIVISORS(out_fm_ch,k_one_batch_size_max, 128 * (broadcast_num + 1)); 
         } else {
-            k_one_batch_size = NACC_MAX_DIVISORS(out_fm_ch,k_one_batch_size_max, 128); 
+            k_one_batch_size = NACC_MAX_DIVISORS(out_fm_ch,k_one_batch_size_max, 128);
         }
 
         k_batch_size = origin_out_fm_ch/k_one_batch_size;

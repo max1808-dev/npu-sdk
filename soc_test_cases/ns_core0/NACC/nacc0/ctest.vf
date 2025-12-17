@@ -1,6 +1,7 @@
 +incdir+$PROJ_SRC_ROOT/PROJ_NAME/configs/nacc0_config,v
 
 $PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_convolution/main.c
+$PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_convolution/Makefile
 $PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_convolution/README.TXT
 $PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_convolution/layer1/config_data.h
 $PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_convolution/layer1/sigmoid_table.h
@@ -12,6 +13,7 @@ $PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_convolution/layer1/simple_conv_quant_m
 $PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_convolution/layer1/simple_conv_quant_shift_data_store.h
 
 $PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_fullconv/main.c
+$PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_fullconv/Makefile
 $PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_fullconv/README.TXT
 $PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_fullconv/layer1/config_data.h
 $PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_fullconv/layer1/simple_conv_bias_data_store.h
@@ -22,6 +24,7 @@ $PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_fullconv/layer1/simple_conv_quant_mul_
 $PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_fullconv/layer1/simple_conv_quant_shift_data_store.h
 
 $PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_dwconv/main.c
+$PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_dwconv/Makefile
 $PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_dwconv/README.TXT
 $PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_dwconv/layer1/config_data.h
 $PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_dwconv/layer1/sigmoid_table.h
@@ -33,6 +36,7 @@ $PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_dwconv/layer1/simple_conv_quant_mul_da
 $PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_dwconv/layer1/simple_conv_quant_shift_data_store.h
 
 $PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_element_add/main.c
+$PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_element_add/Makefile
 $PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_element_add/README.TXT
 $PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_element_add/layer1/config_data.h
 $PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_element_add/layer1/sigmoid_table.h
@@ -44,6 +48,7 @@ $PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_element_add/layer1/simple_conv_quant_m
 $PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_element_add/layer1/simple_conv_quant_shift_data_store.h
 
 $PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_element_mul/main.c
+$PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_element_mul/Makefile
 $PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_element_mul/README.TXT
 $PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_element_mul/layer1/config_data.h
 $PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_element_mul/layer1/sigmoid_table.h
@@ -55,12 +60,14 @@ $PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_element_mul/layer1/simple_conv_quant_m
 $PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_element_mul/layer1/simple_conv_quant_shift_data_store.h
 
 $PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_max_pool/main.c
+$PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_max_pool/Makefile
 $PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_max_pool/README.TXT
 $PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_max_pool/layer1/config_data.h
 $PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_max_pool/layer1/simple_conv_input_data_store.h
 $PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_max_pool/layer1/simple_conv_output_data_store.h
 
 $PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_avg_pool/main.c
+$PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_avg_pool/Makefile
 $PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_avg_pool/README.TXT
 $PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_avg_pool/layer1/config_data.h
 $PROJ_SRC_ROOT/soc_verif/nacc/ctests/Nacc_avg_pool/layer1/simple_conv_input_data_store.h

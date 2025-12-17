@@ -126,7 +126,7 @@ int main(void)
             break;
         }
     }
-    printf("conv cmp complete!\r\n");
+    printf("fullconv cmp complete!\r\n");
     delay_1ms(1); 
     
     if (state0) {

@@ -6,8 +6,4 @@ SRCDIRS = .
 
 INCDIRS = . layer1
 
-NMSIS_LIB ?= nmsis_nn
-
-COMMON_FLAGS := -Wno-int-conversion
-
 include $(NUCLEI_SDK_ROOT)/Build/Makefile.base

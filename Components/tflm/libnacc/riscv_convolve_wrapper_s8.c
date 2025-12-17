@@ -365,6 +365,7 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
         printf("c layer = %d\r\n", conv_layer_num);
         printf("input_dim = %dx%dx%d\r\n", input_y, input_x, input_ch);
         printf("filter_dims = %dx%dx%dx%d\r\n", output_ch, kernel_y, kernel_x, input_ch);
+        printf("output_dims = %dx%dx%d\r\n", output_y, output_x, output_ch);
         printf("out_activation_min = %d, out_activation_max = %d\r\n", out_activation_min, out_activation_max);
         printf("stride_x = %d, stride_y = %d\r\n", stride_x, stride_y);
         printf("pad_x = %d, pad_y = %d\r\n", pad_x, pad_y);

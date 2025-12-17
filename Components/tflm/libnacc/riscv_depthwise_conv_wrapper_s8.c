@@ -329,7 +329,7 @@ riscv_nmsis_nn_status riscv_depthwise_conv_wrapper_s8(const nmsis_nn_context *ct
 
         printf("c depthwise layer = %d, ctx_size = %d\r\n", depth_layer_num, ctx->size);
         printf("basic_input(%dx%dx%d):\n", input_y, input_x, input_ch);
-        printf("basic_weights(%dx%dx%d):\n", kernel_y, kernel_x, output_ch);
+        printf("basic_weights(%dx%dx%dx%d):\n", output_ch, kernel_y, kernel_x, input_ch);
         printf("basic_output(%dx%dx%d):\n", output_y, output_x, output_ch);
         printf("stride_x = %d, stride_y = %d\r\n", stride_x, stride_y);
         printf("dilation_x = %d, dilation_y = %d\r\n", dilation_x, dilation_y);
@@ -338,8 +338,6 @@ riscv_nmsis_nn_status riscv_depthwise_conv_wrapper_s8(const nmsis_nn_context *ct
         printf("input_offset = %d, output_offset = %d\r\n", input_offset, output_offset);
         printf("ch_mult = %d\r\n", ch_mult);
 
-
-#if 1
         printf("basic_bias(%d):\n", output_ch);
         for (int i = 0; i < output_ch; i++) {
             printf("0x%x,\n", bias[i]);
@@ -370,7 +368,7 @@ riscv_nmsis_nn_status riscv_depthwise_conv_wrapper_s8(const nmsis_nn_context *ct
             printf("0x%x,\n", (uint8_t)output[i]);
         }
         printf("\r\n");
-#endif
+
      }
     /* Return to application */
     return status;

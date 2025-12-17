@@ -217,7 +217,7 @@ riscv_nmsis_nn_status riscv_elementwise_add_s8(const int8_t *input_1_vect,
         printf("input_2_offset = %d, input_2_mult = %d, input_2_shift = %d\r\n", input_2_offset, input_2_mult, input_2_shift);
         printf("left_shift = %d\r\n", left_shift);
         printf("out_offset = %d\r\n", out_offset);
-        printf("out_mult = %d, out_shift = %d\r\n", out_mult, out_shift);
+        printf("out_mult = 0x%x, out_shift = 0x%x\r\n", out_mult, out_shift);
 
         if (element_add_layer_num == LAYER_NUM) {
     
@@ -334,7 +334,7 @@ riscv_nmsis_nn_status riscv_elementwise_add_s8(const int8_t *input_1_vect,
         printf("input_2_offset = %d, input_2_mult = %d, input_2_shift = %d\r\n", input_2_offset, input_2_mult, input_2_shift);
         printf("left_shift = %d\r\n", left_shift);
         printf("out_offset = %d\r\n", out_offset);
-        printf("out_mult = %d, out_shift = %d\r\n", out_mult, out_shift);
+        printf("out_mult = 0x%x, out_shift = 0x%x\r\n", out_mult, out_shift);
 
         if (element_add_layer_num == LAYER_NUM) {
     

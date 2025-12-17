@@ -6,6 +6,4 @@ SRCDIRS = .
 
 INCDIRS = . layer1
 
-NMSIS_LIB ?= nmsis_dsp nmsis_nn
-
 include $(NUCLEI_SDK_ROOT)/Build/Makefile.base
