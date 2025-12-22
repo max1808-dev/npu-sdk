@@ -1067,27 +1067,19 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
         // broadcast
 
         int32_t element_broadcast_mode = hnacc->ConParams.element.element_broadcast_mode;
-        if (element_broadcast_mode != 0) {
-            hnacc->reg->NACC_CTRL |= BIT(28);
-            if (element_broadcast_mode == 4) {
-                hnacc->reg->NACC_BROADCAST_CTRL |= NACC_REG_NACC_BROADCAST_CTRL_ELEMENT_BROADCAST_MODE(3);
-            } else if (element_broadcast_mode == 1) { // Broadcast ch
-                hnacc->reg->NACC_BROADCAST_CTRL |= NACC_REG_NACC_BROADCAST_CTRL_ELEMENT_BROADCAST_MODE(0);
-            } else if (element_broadcast_mode == 2) { // broadcast w_ch
-                hnacc->reg->NACC_BROADCAST_CTRL |= NACC_REG_NACC_BROADCAST_CTRL_ELEMENT_BROADCAST_MODE(1);
-            } else if (element_broadcast_mode == 3) { // broadcast h_ch
-                hnacc->reg->NACC_BROADCAST_CTRL |= NACC_REG_NACC_BROADCAST_CTRL_ELEMENT_BROADCAST_MODE(2);
-            }
+        if (element_broadcast_mode != -1) {
+           hnacc->reg->NACC_CTRL |= BIT(28);
+           hnacc->reg->NACC_BROADCAST_CTRL |= NACC_REG_NACC_BROADCAST_CTRL_ELEMENT_BROADCAST_MODE(element_broadcast_mode);
 
-           if (element_broadcast_mode == 1 || element_broadcast_mode == 4) {
+           if (element_broadcast_mode == 0 || element_broadcast_mode == 3) {
               k_trans_end_size = 1;
               k_trans_len = in_fm_ch;
-           } else if (element_broadcast_mode == 3) {
+           } else if (element_broadcast_mode == 2) {
               k_trans_end_size = 1;
               k_trans_len = 64;
-           } else if (element_broadcast_mode == 6) {
+           } else if (element_broadcast_mode == 5) {
               k_trans_len = 1;
-           } else if (element_broadcast_mode == 5 || element_broadcast_mode == 5) {
+           } else if (element_broadcast_mode == 4 || element_broadcast_mode == 6) {
               if (in_fm_ch <= 64) {
                 k_trans_end_size = 1;
                 k_trans_len = in_fm_split_width;
@@ -1420,6 +1412,7 @@ void NACC_ConvParasConfig(NACC_HandleTypeDef *hnacc)
 
     val = NACC_REG_NACC_FM_OFFSET_IN_FM_OFFSET(hnacc->ConParams.input_offset) |
           NACC_REG_NACC_FM_OFFSET_OUT_FM_OFFSET(hnacc->ConParams.output_offset);
+
     hnacc->reg->NACC_FM_OFFSET = val;
 
     hnacc->reg->NACC_ACT_MIN = hnacc->ConParams.out_act.min;

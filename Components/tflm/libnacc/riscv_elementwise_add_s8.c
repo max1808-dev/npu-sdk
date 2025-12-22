@@ -252,7 +252,7 @@ riscv_nmsis_nn_status riscv_elementwise_add_s8(const int8_t *input_1_vect,
         int8_t *pinput_2_vect = input_2_vect;
         int8_t *poutput = output;
 #endif
-    if (broadcast_flag != 0) { // broadcast mul
+    if (broadcast_flag != -1) { // broadcast add
         int n1 = input1_dims[0];
         int h1 = input1_dims[1];
         int w1 = input1_dims[2];

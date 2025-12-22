@@ -134,48 +134,7 @@ TfLiteStatus EvalAddQuantizedInt8(TfLiteContext* context, TfLiteNode* node,
       tflite::micro::GetTensorShape(input2), &op_params);
 
 #ifdef USE_NACC
-    int32_t broadcast_flag = 0; // no broadcast
-    RuntimeShape shape0 = tflite::micro::GetTensorShape(input1);
-    RuntimeShape shape1 = tflite::micro::GetTensorShape(input2);
-    const int dims_count = 4; // [n, h, w, c]
-
-    RuntimeShape scalar_shape(dims_count, 1);
-
-    auto extended_shape0 = RuntimeShape::ExtendedShape(dims_count, shape0);
-    auto extended_shape1 = RuntimeShape::ExtendedShape(dims_count, shape1);
-    if (need_broadcast) {
-
-      if (extended_shape0.Dims(3) == extended_shape1.Dims(3)) {
-        broadcast_flag = 1; // broadcast ch
-        if (extended_shape0.Dims(2) == extended_shape1.Dims(2)) {
-          broadcast_flag = 2; // broadcast w_ch
-        } else {
-          if (extended_shape0.Dims(1) == extended_shape1.Dims(1)) {
-            broadcast_flag = 3; // broadcast h_ch
-          }
-        }
-      }
-
-      if (tflite::micro::GetTensorShape(input2).FlatSize() == 1) {
-        broadcast_flag = 4; // broadcast fix_data
-      }
-
-      if (op_params.broadcast_category ==
-            BroadcastableOpCategory::kFirstInputBroadcastsFast) {
-        broadcast_flag = 0;
-      }
-    }
-  
-    std::array<int32_t, 5> input1_dims;
-    for (int i = 0; i < 4; i++) {
-      input1_dims[i] = extended_shape0.Dims(i);
-    }
-    std::array<int32_t, 5> input2_dims;
-    for (int i = 0; i < 4; i++) {
-      input2_dims[i] = extended_shape1.Dims(i);
-    }
-
-    if (0) {
+    if (op_params.broadcast_category == BroadcastableOpCategory::kGenericBroadcast) {
       reference_integer_ops::BroadcastAdd4DSlow(
           op_params, tflite::micro::GetTensorShape(input1),
           tflite::micro::GetTensorData<int8_t>(input1),
@@ -184,6 +143,68 @@ TfLiteStatus EvalAddQuantizedInt8(TfLiteContext* context, TfLiteNode* node,
           tflite::micro::GetTensorShape(output),
           tflite::micro::GetTensorData<int8_t>(output));
     } else {
+      if (op_params.broadcast_category ==
+          BroadcastableOpCategory::kFirstInputBroadcastsFast) {
+          std::swap(input1, input2);
+          std::swap(op_params.input1_offset, op_params.input2_offset);
+          std::swap(op_params.input1_multiplier, op_params.input2_multiplier);
+          std::swap(op_params.input1_shift, op_params.input2_shift);
+      }
+
+      RuntimeShape shape0 = tflite::micro::GetTensorShape(input1);
+      RuntimeShape shape1 = tflite::micro::GetTensorShape(input2);
+
+      const int dims_count = 4; // [n, h, w, c]
+
+      RuntimeShape scalar_shape(dims_count, 1);
+
+      auto extended_shape0 = RuntimeShape::ExtendedShape(dims_count, shape0);
+      auto extended_shape1 = RuntimeShape::ExtendedShape(dims_count, shape1);
+
+      std::array<int32_t, 5> input1_dims;
+      for (int i = 0; i < 4; i++) {
+        input1_dims[i] = extended_shape0.Dims(i);
+      }
+      std::array<int32_t, 5> input2_dims;
+      for (int i = 0; i < 4; i++) {
+        input2_dims[i] = extended_shape1.Dims(i);
+      }
+
+      int32_t input2_h = extended_shape1.Dims(1);
+      int32_t input2_w = extended_shape1.Dims(2);
+      int32_t input2_c = extended_shape1.Dims(3);
+      /*
+       * broadcast_flag = -1 : no broadcast
+       * broadcast_flag = 0 : broadcast ch
+       * broadcast_flag = 1 : broadcast w_ch
+       * broadcast_flag = 2 : broadcast h_ch
+       * broadcast_flag = 3 : broadcast fix_data
+       * broadcast_flag = 4 : broadcast w(broadcast fix_data)
+       * broadcast_flag = 5 : broadcast h
+       * broadcast_flag = 6 : broadcast w_h
+       */
+      int32_t broadcast_flag = -1; // no broadcast
+      if (need_broadcast) {
+        if (input2_h == 1) {
+          broadcast_flag = 1;        // broadcast w_ch
+          if (input2_w == 1) {
+            broadcast_flag = 0;      // broadcast ch
+            if (input2_c == 1) {
+              broadcast_flag = 3;    // broadcast fix_data
+            }
+          } else if (input2_c == 1) {
+              broadcast_flag = 4;    // broadcast w
+          }
+        } else if (input2_w == 1) {
+          broadcast_flag = 2;        // broadcast h_ch
+          if (input2_c == 1) {
+            broadcast_flag = 5;      // broadcast h
+          }
+        } else if (input2_c == 1) {
+          broadcast_flag = 6;
+        }
+      }
+
       riscv_elementwise_add_s8(
       tflite::micro::GetTensorData<int8_t>(input1),
 

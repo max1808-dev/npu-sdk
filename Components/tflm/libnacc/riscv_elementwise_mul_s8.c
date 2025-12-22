@@ -104,9 +104,8 @@ riscv_nmsis_nn_status riscv_elementwise_mul_s8(const int8_t *input_1_vect,
     input1_block_size = input1_dims[0] * input1_dims[1] * input1_dims[2] * input1_dims[3];
     input2_block_size = input2_dims[0] * input2_dims[1] * input2_dims[2] * input2_dims[3];
 
-  int32_t block_size = input1_block_size;
+    int32_t block_size = input1_block_size;
     element_mul_layer_num++;
-
 #ifdef NACC_ELEMENT_MUL_ALT
     if (element_mul_layer_num >= 0) {
 #if DEBUG
@@ -239,7 +238,7 @@ riscv_nmsis_nn_status riscv_elementwise_mul_s8(const int8_t *input_1_vect,
         int8_t *pinput_2_vect = input_2_vect;
         int8_t *poutput = output;
 #endif
-    if (broadcast_flag != 0) { // broadcast mul
+    if (broadcast_flag != -1) { // broadcast mul
         int n1 = input1_dims[0];
         int h1 = input1_dims[1];
         int w1 = input1_dims[2];
@@ -277,31 +276,31 @@ riscv_nmsis_nn_status riscv_elementwise_mul_s8(const int8_t *input_1_vect,
             }
         }
     } else {
-    int32_t loop_count;
-    int32_t input_1;
-    int32_t input_2;
-    int32_t mul_res;
+        int32_t loop_count;
+        int32_t input_1;
+        int32_t input_2;
+        int32_t mul_res;
 
-    loop_count = block_size;
+        loop_count = block_size;
 
-    while (loop_count > 0)
-    {
-        /* C = A * B */
+        while (loop_count > 0)
+        {
+            /* C = A * B */
 
-        input_1 = *input_1_vect++ + input_1_offset;
-        input_2 = *input_2_vect++ + input_2_offset;
+            input_1 = *input_1_vect++ + input_1_offset;
+            input_2 = *input_2_vect++ + input_2_offset;
 
-        mul_res = input_1 * input_2;
-        mul_res = riscv_nn_requantize(mul_res, out_mult, out_shift) + out_offset;
+            mul_res = input_1 * input_2;
+            mul_res = riscv_nn_requantize(mul_res, out_mult, out_shift) + out_offset;
 
-        mul_res = MAX(mul_res, out_activation_min);
-        mul_res = MIN(mul_res, out_activation_max);
+            mul_res = MAX(mul_res, out_activation_min);
+            mul_res = MIN(mul_res, out_activation_max);
 
-        *output++ = (q7_t)mul_res;
+            *output++ = (q7_t)mul_res;
 
-        /* Decrement loop counter */
-        loop_count--;
-    }
+            /* Decrement loop counter */
+            loop_count--;
+        }
   }
 
 #if DEBUG
