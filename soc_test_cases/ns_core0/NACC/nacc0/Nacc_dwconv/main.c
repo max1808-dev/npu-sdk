@@ -5,8 +5,6 @@
 NACC_HandleTypeDef nacc_hdl;
 volatile uint8_t state0 = 1;
 volatile uint8_t full_trans_done_flg = 0;
-
-#include "sigmoid_table.h"
 #include "simple_conv_bias_data_store.h"
 #include "simple_conv_input_data_store.h"
 #include "simple_conv_kernel_data_store.h"
@@ -75,27 +73,27 @@ int main(void)
     nacc_hdl.Kernel.dims.h = BASIC_FILTER_Y;
     nacc_hdl.Kernel.dims.w = BASIC_FILTER_X;
     nacc_hdl.Kernel.dims.c = BASIC_OUT_CH;
-    nacc_hdl.Kernel.dilation.w = BASIC_DILATION_X;
     nacc_hdl.Kernel.dilation.h = BASIC_DILATION_Y;
-    nacc_hdl.Kernel.stride.w = BASIC_STRIDE_X;
+    nacc_hdl.Kernel.dilation.w = BASIC_DILATION_X;
     nacc_hdl.Kernel.stride.h = BASIC_STRIDE_Y;
+    nacc_hdl.Kernel.stride.w = BASIC_STRIDE_X;
 
     /* Conv params configuration */
     nacc_hdl.ConParams.input_offset = BASIC_INPUT_OFFSET;
     nacc_hdl.ConParams.output_offset = BASIC_OUTPUT_OFFSET;
-    nacc_hdl.ConParams.padding.w = BASIC_PAD_X;
     nacc_hdl.ConParams.padding.h = BASIC_PAD_Y;
+    nacc_hdl.ConParams.padding.w = BASIC_PAD_X;
+
+    nacc_hdl.Broadcast.data_in_type = 0;
+    nacc_hdl.Broadcast.data_out_type = 0;
 
     nacc_hdl.Broadcast.nacc_num = BASIC_BROADCAST_NUM;
     nacc_hdl.Broadcast.nacc_mode = BASIC_BROADCAST_MODE;
-    nacc_hdl.Broadcast.data_in_type = 0;
-    nacc_hdl.Broadcast.data_out_type = 0;
 
     nacc_hdl.ConParams.out_act.min = BASIC_OUT_ACTIVATION_MIN;
     nacc_hdl.ConParams.out_act.max = BASIC_OUT_ACTIVATION_MAX;
 
     /* Convolution parameters configuration */
-    nacc_hdl.ConParams.actmode.lut_addr = ADDR32(sigmoidTable_q7);
     nacc_hdl.ConParams.actmode.mode = ACT_MODE_NONE;
     nacc_hdl.ConParams.actmode.para = 0;
 

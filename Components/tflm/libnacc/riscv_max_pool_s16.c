@@ -97,7 +97,6 @@ riscv_nmsis_nn_status riscv_max_pool_s16(const nmsis_nn_context *ctx,
     nacc_hdl.OutFm.dims.w = output_x;
     nacc_hdl.OutFm.dims.c = ch_src;
     /* Convolution kernel configuration */
-    //nacc_hdl.Kernel.addr = KERNEL_DATA_ADDR;
     nacc_hdl.Kernel.dims.h = kernel_y;
     nacc_hdl.Kernel.dims.w = kernel_x;
     nacc_hdl.Kernel.stride.h = stride_y;

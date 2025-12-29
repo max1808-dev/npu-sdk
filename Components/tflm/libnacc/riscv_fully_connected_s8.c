@@ -255,14 +255,19 @@ riscv_nmsis_nn_status riscv_fully_connected_s8(const nmsis_nn_context *ctx,
     /* Convolution kernel configuration */
     nacc_hdl.Kernel.addr = kernel;
     nacc_hdl.Kernel.dims.c = filter_dims->c;
-    nacc_hdl.Kernel.dilation.w = 1;
+    nacc_hdl.Kernel.dims.h = 1;
+    nacc_hdl.Kernel.dims.w = 1;
     nacc_hdl.Kernel.dilation.h = 1;
+    nacc_hdl.Kernel.dilation.w = 1;
+
+    nacc_hdl.Kernel.stride.w = 1;
+    nacc_hdl.Kernel.stride.h = 1;
 
     /* Conv params configuration */
     nacc_hdl.ConParams.input_offset = fc_params->input_offset;
     nacc_hdl.ConParams.output_offset = fc_params->output_offset;
-    nacc_hdl.ConParams.padding.w = 0;
     nacc_hdl.ConParams.padding.h = 0;
+    nacc_hdl.ConParams.padding.w = 0;
 
     nacc_hdl.Broadcast.nacc_num = BASIC_BROADCAST_NUM;
     if (nacc_hdl.Broadcast.nacc_num == 0 || output_dims->c <= 16) {

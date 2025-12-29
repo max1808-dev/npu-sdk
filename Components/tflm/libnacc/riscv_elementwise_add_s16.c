@@ -135,21 +135,21 @@ riscv_nmsis_nn_status riscv_elementwise_add_s16(const int16_t *input_1_vect,
     nacc_hdl.Kernel.addr = input_2_vect;
     nacc_hdl.Kernel.dims.h = 1;
     nacc_hdl.Kernel.dims.w = 1;
-//    nacc_hdl.Kernel.dims.c = 1;
+
     nacc_hdl.Kernel.dilation.w = 1;
     nacc_hdl.Kernel.dilation.h = 1;
     nacc_hdl.Kernel.stride.w = 1;
     nacc_hdl.Kernel.stride.h = 1;
 
+    nacc_hdl.Broadcast.data_in_type = 1;
+    nacc_hdl.Broadcast.data_out_type = 1;
+
     nacc_hdl.Broadcast.nacc_num = BASIC_BROADCAST_NUM;
-    if (nacc_hdl.Broadcast.nacc_num == 0) {
+    if (nacc_hdl.Broadcast.nacc_num == 0 || H <= BASIC_BROADCAST_NUM) {
         nacc_hdl.Broadcast.nacc_mode = 0;
     } else {
         nacc_hdl.Broadcast.nacc_mode = 2;
     }
-    NACC_HandleTypeDef *hnacc = &nacc_hdl;
-    nacc_hdl.Broadcast.data_in_type = 1;
-    nacc_hdl.Broadcast.data_out_type = 1;
 
     nacc_hdl.ConParams.element.input_1_offset = input_1_offset;
     nacc_hdl.ConParams.element.input_1_mult = input_1_mult;

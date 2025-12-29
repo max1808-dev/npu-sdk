@@ -81,6 +81,7 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
     nacc0_set_rst(DISABLE);
     nacc0_set_rst(ENABLE);
     #endif
+    /* if input_ch = 3, need pad before */
     int8_t *input_data_t = input_data;
     uint16_t input_x_t = input_dims->w;
     uint16_t input_y_t = input_dims->h;
@@ -121,10 +122,17 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
     nacc_hdl.Kernel.dims.h = filter_dims->h;
     nacc_hdl.Kernel.dims.w = filter_dims->w;
     nacc_hdl.Kernel.dims.c = filter_dims->c;
-    nacc_hdl.Kernel.dilation.w = conv_params->dilation.w;
+
     nacc_hdl.Kernel.dilation.h = conv_params->dilation.h;
-    nacc_hdl.Kernel.stride.w = conv_params->stride.w;
+    nacc_hdl.Kernel.dilation.w = conv_params->dilation.w;
     nacc_hdl.Kernel.stride.h = conv_params->stride.h;
+    nacc_hdl.Kernel.stride.w = conv_params->stride.w;
+
+    /* Conv params configuration */
+    nacc_hdl.ConParams.input_offset = conv_params->input_offset;
+    nacc_hdl.ConParams.output_offset = conv_params->output_offset;
+    nacc_hdl.ConParams.padding.h = pad_y_t;
+    nacc_hdl.ConParams.padding.w = pad_x_t;
 
     nacc_hdl.Broadcast.nacc_num = BASIC_BROADCAST_NUM;
     if (nacc_hdl.Broadcast.nacc_num == 0) {
@@ -139,17 +147,11 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
         }
     }
 
-    /* Conv params configuration */
-    nacc_hdl.ConParams.input_offset = conv_params->input_offset;
-    nacc_hdl.ConParams.output_offset = conv_params->output_offset;
-    nacc_hdl.ConParams.padding.w = pad_x_t;
-    nacc_hdl.ConParams.padding.h = pad_y_t;
-
     nacc_hdl.ConParams.out_act.min = conv_params->activation.min;
     nacc_hdl.ConParams.out_act.max = conv_params->activation.max;
 
     /* Convolution parameters configuration */
-    //nacc_hdl.ConParams.actmode.lut_addr = ADDR32(sigmoidTable_q7);
+    // nacc_hdl.ConParams.actmode.lut_addr = ADDR32(sigmoidTable_q7);
     nacc_hdl.ConParams.actmode.mode = ACT_MODE_NONE;
     nacc_hdl.ConParams.actmode.para = 0;
 
@@ -173,6 +175,7 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
     while(!full_trans_done_flg);
     full_trans_done_flg = 0;
 
+    EnableDCache();
 #if DEBUG
     const int32_t input_batches = input_dims->n;
     const uint16_t input_x = input_dims->w;
@@ -200,15 +203,14 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
     int32_t *output_shift = quant_params->shift;
 
     printf("nacc layer = %d\r\n", conv_layer_num);
-    printf("basic_input(%dx%dx%d):\n", input_y_t, input_x_t, input_ch);
+    printf("basic_input(%dx%dx%d)\n", input_y_t, input_x_t, input_ch);
     printf("basic_weights(%dx%dx%dx%d):\n", output_ch, kernel_y, kernel_x, input_ch);
-    printf("output_dims = %dx%dx%d\r\n", output_y, output_x, output_ch);
+    printf("basic_output(%dx%dx%d)\n", output_y, output_x, output_ch);
     printf("stride_x = %d, stride_y = %d\r\n", stride_x, stride_y);
     printf("origin pad_x = %d, pad_y = %d\r\n", pad_x, pad_y);
     printf("pad_x = %d, pad_y = %d\r\n", pad_x_t, pad_y_t);
     printf("input_offset = %d, out_offset = %d\r\n", input_offset, out_offset);
     printf("dilation_x = %d, dilation_y = %d\r\n", dilation_x, dilation_y);
-    printf("input_data = %x, filter_data = %x, output_mult = %x, output_shift = %x, bias_data = %x \r\n", input_data, filter_data, output_mult, output_shift, bias_data);
 
     if (conv_layer_num == LAYER_NUM) {
 
@@ -261,7 +263,6 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
     }
 #endif
 
-    EnableDCache();
     if (input_data_t != input_data) {
         free(input_data_t);
     }
@@ -360,7 +361,6 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
 
     int32_t *output_mult = quant_params->multiplier;
     int32_t *output_shift = quant_params->shift;
-    //printf("c layer = %d\r\n", conv_layer_num);
     if (conv_layer_num == LAYER_NUM) {
         printf("c layer = %d\r\n", conv_layer_num);
         printf("input_dim = %dx%dx%d\r\n", input_y, input_x, input_ch);

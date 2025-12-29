@@ -70,7 +70,6 @@ static void findClosestFactors(int N, int *A, int *B) {
 
         int b = N / square;
 
-        // printf("best_B = %d, best_A = %d\r\n", best_B, best_A);
         if (b <= max_B && b > best_B) {
             best_B = b;
             best_A = a;
@@ -120,7 +119,7 @@ riscv_nmsis_nn_status riscv_elementwise_mul_s16(const int16_t *input_1_vect,
     nacc_hdl.Kernel.addr = input_2_vect;
     nacc_hdl.Kernel.dims.h = 1;
     nacc_hdl.Kernel.dims.w = 1;
-//    nacc_hdl.Kernel.dims.c = 1;
+
     nacc_hdl.Kernel.dilation.w = 1;
     nacc_hdl.Kernel.dilation.h = 1;
     nacc_hdl.Kernel.stride.w = 1;
@@ -135,6 +134,9 @@ riscv_nmsis_nn_status riscv_elementwise_mul_s16(const int16_t *input_1_vect,
     nacc_hdl.ConParams.padding.w = 0;
     nacc_hdl.ConParams.padding.h = 0;
 
+    nacc_hdl.Broadcast.data_in_type = 1;
+    nacc_hdl.Broadcast.data_out_type = 1;
+
     nacc_hdl.Broadcast.nacc_num = BASIC_BROADCAST_NUM;
     if (nacc_hdl.Broadcast.nacc_num == 0) {
         nacc_hdl.Broadcast.nacc_mode = 0;
@@ -143,9 +145,6 @@ riscv_nmsis_nn_status riscv_elementwise_mul_s16(const int16_t *input_1_vect,
     }
 
     NACC_HandleTypeDef *hnacc = &nacc_hdl;
-
-    nacc_hdl.Broadcast.data_in_type = 1;
-    nacc_hdl.Broadcast.data_out_type = 1;
 
     nacc_hdl.ConParams.out_act.min = out_activation_min;
     nacc_hdl.ConParams.out_act.max = out_activation_max;
@@ -173,9 +172,6 @@ riscv_nmsis_nn_status riscv_elementwise_mul_s16(const int16_t *input_1_vect,
 
     while(!full_trans_done_flg);
     full_trans_done_flg = 0;
-    // if (input1_block_size != input2_block_size) { // Broadcast add
-    //    hnacc->reg->NACC_CTRL &= ~BIT(28);
-    // }
     EnableDCache();
 #else
     int32_t loop_count;

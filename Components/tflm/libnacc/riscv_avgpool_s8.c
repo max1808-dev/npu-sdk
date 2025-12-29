@@ -79,8 +79,9 @@ riscv_nmsis_nn_status riscv_avgpool_s8(const nmsis_nn_context *ctx,
     const int32_t act_max = pool_params->activation.max;
     const int32_t ch_src = input_dims->c;
 
+    avg_pool_layer_num++;
 #ifdef NACC_AVGPOOL_ALT
-  if (kernel_x == 2 && kernel_y == 2) {
+  if (kernel_x == 2 && kernel_y == 2 && (avg_pool_layer_num >= 0)) {
     #ifdef MISC_HAS_NACC0_RST
     nacc0_set_rst(DISABLE);
     nacc0_set_rst(ENABLE);
@@ -100,11 +101,12 @@ riscv_nmsis_nn_status riscv_avgpool_s8(const nmsis_nn_context *ctx,
     nacc_hdl.OutFm.dims.w = output_x;
     nacc_hdl.OutFm.dims.c = ch_src;
     /* Convolution kernel configuration */
-    //nacc_hdl.Kernel.addr = KERNEL_DATA_ADDR;
     nacc_hdl.Kernel.dims.h = kernel_y;
     nacc_hdl.Kernel.dims.w = kernel_x;
     nacc_hdl.Kernel.stride.h = stride_y;
     nacc_hdl.Kernel.stride.w = stride_x;
+    nacc_hdl.Kernel.dilation.h = 1;
+    nacc_hdl.Kernel.dilation.w = 1;
 
     /* Conv params configuration */
     nacc_hdl.ConParams.input_offset = 0;
@@ -116,7 +118,6 @@ riscv_nmsis_nn_status riscv_avgpool_s8(const nmsis_nn_context *ctx,
     nacc_hdl.ConParams.out_act.max = act_max;
 
     /* Convolution parameters configuration */
-
     nacc_hdl.Broadcast.nacc_num = BASIC_BROADCAST_NUM;
     if (nacc_hdl.Broadcast.nacc_num == 0) {
         nacc_hdl.Broadcast.nacc_mode = 0;

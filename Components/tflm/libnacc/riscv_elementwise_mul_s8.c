@@ -118,7 +118,6 @@ riscv_nmsis_nn_status riscv_elementwise_mul_s8(const int8_t *input_1_vect,
     nacc0_set_rst(ENABLE);
     #endif
     int H, W, C;
-
     H = input1_dims[1];
     W = input1_dims[2];
     C = input1_dims[3];
@@ -140,13 +139,13 @@ riscv_nmsis_nn_status riscv_elementwise_mul_s8(const int8_t *input_1_vect,
     nacc_hdl.Kernel.addr = input_2_vect;
     nacc_hdl.Kernel.dims.h = 1;
     nacc_hdl.Kernel.dims.w = 1;
-//    nacc_hdl.Kernel.dims.c = 1;
+
     nacc_hdl.Kernel.dilation.w = 1;
     nacc_hdl.Kernel.dilation.h = 1;
     nacc_hdl.Kernel.stride.w = 1;
     nacc_hdl.Kernel.stride.h = 1;
 
-    if (broadcast_flag > 1) {
+    if (broadcast_flag > 0) {
         nacc_hdl.Broadcast.nacc_num = 0;
     } else {
         nacc_hdl.Broadcast.nacc_num = BASIC_BROADCAST_NUM;

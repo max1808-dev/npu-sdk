@@ -104,13 +104,12 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s16(const nmsis_nn_context *ctx,
     int32_t *output_shift = quant_params->shift;
 
     printf("nacc layer = %d\r\n", conv_s16_layer_num);
-    printf("basic_input(%dx%dx%d):\n", input_y, input_x, input_ch);
+    printf("basic_input(%dx%dx%d)\n", input_y, input_x, input_ch);
     printf("basic_weights(%dx%dx%dx%d):\n", output_ch, kernel_y, kernel_x, input_ch);
-    printf("basic_output(%dx%dx%d):\n", output_y, output_x, output_ch);
+    printf("basic_output(%dx%dx%d)\n", output_y, output_x, output_ch);
     printf("stride_x = %d, stride_y = %d\r\n", stride_x, stride_y);
     printf("dilation_x = %d, dilation_y = %d\r\n", dilation_x, dilation_y);
     printf("pad_x = %d, pad_y = %d\r\n", pad_x, pad_y);
-    printf("input_data = %x, filter_data = %x, output_mult = %x, output_shift = %x, bias_data = %x \r\n", input_data, filter_data, output_mult, output_shift, bias_data);
 
 
 #endif
@@ -138,11 +137,18 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s16(const nmsis_nn_context *ctx,
     nacc_hdl.Kernel.dims.h = filter_dims->h;
     nacc_hdl.Kernel.dims.w = filter_dims->w;
     nacc_hdl.Kernel.dims.c = filter_dims->c;
-    nacc_hdl.Kernel.dilation.w = conv_params->dilation.w;
     nacc_hdl.Kernel.dilation.h = conv_params->dilation.h;
-    nacc_hdl.Kernel.stride.w = conv_params->stride.w;
+    nacc_hdl.Kernel.dilation.w = conv_params->dilation.w;
     nacc_hdl.Kernel.stride.h = conv_params->stride.h;
+    nacc_hdl.Kernel.stride.w = conv_params->stride.w;
 
+    /* Conv params configuration */
+    nacc_hdl.ConParams.input_offset = conv_params->input_offset;
+    nacc_hdl.ConParams.output_offset = conv_params->output_offset;
+    nacc_hdl.ConParams.padding.h = conv_params->padding.h;
+    nacc_hdl.ConParams.padding.w = conv_params->padding.w;
+
+    nacc_hdl.Broadcast.data_in_type = 1;
     nacc_hdl.Broadcast.nacc_num = BASIC_BROADCAST_NUM;
     if (nacc_hdl.Broadcast.nacc_num == 0) {
         nacc_hdl.Broadcast.nacc_mode = 0;
@@ -155,14 +161,6 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s16(const nmsis_nn_context *ctx,
             nacc_hdl.Broadcast.nacc_mode = 2;
         }
     }
-
-    nacc_hdl.Broadcast.data_in_type = 1;
-
-    /* Conv params configuration */
-    nacc_hdl.ConParams.input_offset = conv_params->input_offset;
-    nacc_hdl.ConParams.output_offset = conv_params->output_offset;
-    nacc_hdl.ConParams.padding.w = conv_params->padding.w;
-    nacc_hdl.ConParams.padding.h = conv_params->padding.h;
 
     nacc_hdl.ConParams.out_act.min = conv_params->activation.min;
     nacc_hdl.ConParams.out_act.max = conv_params->activation.max;

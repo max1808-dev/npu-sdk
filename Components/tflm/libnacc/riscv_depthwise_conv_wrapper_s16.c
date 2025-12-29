@@ -98,16 +98,19 @@ riscv_nmsis_nn_status riscv_depthwise_conv_s16(const nmsis_nn_context *ctx,
     nacc_hdl.Kernel.dims.h = filter_dims->h;
     nacc_hdl.Kernel.dims.w = filter_dims->w;
     nacc_hdl.Kernel.dims.c = filter_dims->c;
-    nacc_hdl.Kernel.dilation.w = dw_conv_params->dilation.w;
+
     nacc_hdl.Kernel.dilation.h = dw_conv_params->dilation.h;
-    nacc_hdl.Kernel.stride.w = dw_conv_params->stride.w;
+    nacc_hdl.Kernel.dilation.w = dw_conv_params->dilation.w;
     nacc_hdl.Kernel.stride.h = dw_conv_params->stride.h;
+    nacc_hdl.Kernel.stride.w = dw_conv_params->stride.w;
 
     /* Conv params configuration */
     nacc_hdl.ConParams.input_offset = dw_conv_params->input_offset;
     nacc_hdl.ConParams.output_offset = dw_conv_params->output_offset;
-    nacc_hdl.ConParams.padding.w = dw_conv_params->padding.w;
     nacc_hdl.ConParams.padding.h = dw_conv_params->padding.h;
+    nacc_hdl.ConParams.padding.w = dw_conv_params->padding.w;
+
+    nacc_hdl.Broadcast.data_in_type = 1;
 
     nacc_hdl.Broadcast.nacc_num = BASIC_BROADCAST_NUM;
     if (nacc_hdl.Broadcast.nacc_num == 0) {
@@ -116,13 +119,10 @@ riscv_nmsis_nn_status riscv_depthwise_conv_s16(const nmsis_nn_context *ctx,
         nacc_hdl.Broadcast.nacc_mode = 2;
     }
 
-    nacc_hdl.Broadcast.data_in_type = 1;
-
     nacc_hdl.ConParams.out_act.min = dw_conv_params->activation.min;
     nacc_hdl.ConParams.out_act.max = dw_conv_params->activation.max;
 
     /* Convolution parameters configuration */
-    //nacc_hdl.ConParams.actmode.lut_addr = ADDR32(sigmoidTable_q7);
     nacc_hdl.ConParams.actmode.mode = ACT_MODE_NONE;
     nacc_hdl.ConParams.actmode.para = 0;
 
@@ -188,7 +188,6 @@ riscv_nmsis_nn_status riscv_depthwise_conv_s16(const nmsis_nn_context *ctx,
     /* Return to application */
     return status;
   }
-
 }
 
 #endif /* #ifdef USE_NACC */

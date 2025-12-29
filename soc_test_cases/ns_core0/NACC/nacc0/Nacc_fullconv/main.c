@@ -75,17 +75,19 @@ int main(void)
     nacc_hdl.Kernel.dims.h = 1;
     nacc_hdl.Kernel.dims.w = 1;
 
-    nacc_hdl.Kernel.dilation.w = BASIC_DILATION_X;
-    nacc_hdl.Kernel.dilation.h = BASIC_DILATION_Y;
+    nacc_hdl.Kernel.dilation.h = 1;
+    nacc_hdl.Kernel.dilation.w = 1;
+
     nacc_hdl.Kernel.stride.w = 1;
     nacc_hdl.Kernel.stride.h = 1;
 
     /* Conv params configuration */
     nacc_hdl.ConParams.input_offset = BASIC_INPUT_OFFSET;
     nacc_hdl.ConParams.output_offset = BASIC_OUTPUT_OFFSET;
-    nacc_hdl.ConParams.padding.w = BASIC_PAD_X;
-    nacc_hdl.ConParams.padding.h = BASIC_PAD_Y;
-
+    nacc_hdl.ConParams.padding.w = 0;
+    nacc_hdl.ConParams.padding.h = 0;
+    nacc_hdl.Broadcast.data_in_type = 1;
+    nacc_hdl.Broadcast.data_out_type = 1;
     nacc_hdl.Broadcast.nacc_num  = BASIC_BROADCAST_NUM;
     nacc_hdl.Broadcast.nacc_mode = BASIC_BROADCAST_MODE;
 
@@ -126,6 +128,7 @@ int main(void)
             break;
         }
     }
+
     printf("fullconv cmp complete!\r\n");
     delay_1ms(1); 
     
