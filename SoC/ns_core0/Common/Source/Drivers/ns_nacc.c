@@ -358,10 +358,10 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
             }
             k_batch_size = origin_out_fm_ch / k_one_batch_size;
             if (in_fm_ch != 3) {
-                if ((k_one_batch_size_max_temp < quant_mult_mem_base) && (k_one_batch_size_max_temp > 0) && (out_fm_width % out_fm_split_bit > padding_x) && (out_fm_split_width * temp_res_batch_size <= 256))
+                if ((k_one_batch_size_max_temp < quant_mult_mem_base) && (k_one_batch_size_max_temp > 0) && (out_fm_width % out_fm_split_bit >= padding_x) && (out_fm_split_width * temp_res_batch_size <= 256))
                   break;
             } else {
-                if ((k_one_batch_size_max_temp < quant_mult_mem_base) && (k_one_batch_size_max_temp > 0) && (out_fm_width % out_fm_split_bit > padding_x) && (in_fm_split_width <= 20) && (out_fm_split_size > 0) && (out_fm_split_width * temp_res_batch_size <= 256))
+                if ((k_one_batch_size_max_temp < quant_mult_mem_base) && (k_one_batch_size_max_temp > 0) && (out_fm_width % out_fm_split_bit >= padding_x) && (in_fm_split_width <= 20) && (out_fm_split_size > 0) && (out_fm_split_width * temp_res_batch_size <= 256))
                   break;
             }
         }
