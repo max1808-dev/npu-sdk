@@ -128,6 +128,9 @@ riscv_nmsis_nn_status riscv_max_pool_s8(const nmsis_nn_context *ctx,
         nacc_hdl.Broadcast.nacc_mode = 2;
     }
 
+    nacc_hdl.Broadcast.data_in_type = 0;
+    nacc_hdl.Broadcast.data_out_type = 0;
+
     nacc_hdl.ConParams.actmode.mode = ACT_MODE_NONE;
     nacc_hdl.ConParams.actmode.para = 0;
 

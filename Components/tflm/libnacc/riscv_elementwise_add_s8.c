@@ -154,6 +154,10 @@ riscv_nmsis_nn_status riscv_elementwise_add_s8(const int8_t *input_1_vect,
     nacc_hdl.Kernel.dilation.h = 1;
     nacc_hdl.Kernel.stride.w = 1;
     nacc_hdl.Kernel.stride.h = 1;
+
+    nacc_hdl.Broadcast.data_in_type = 0;
+    nacc_hdl.Broadcast.data_out_type = 0;
+
     if (broadcast_flag > 0) {
         nacc_hdl.Broadcast.nacc_num = 0;
     } else {

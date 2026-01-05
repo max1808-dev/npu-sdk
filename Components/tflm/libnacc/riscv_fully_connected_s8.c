@@ -268,6 +268,8 @@ riscv_nmsis_nn_status riscv_fully_connected_s8(const nmsis_nn_context *ctx,
     nacc_hdl.ConParams.output_offset = fc_params->output_offset;
     nacc_hdl.ConParams.padding.h = 0;
     nacc_hdl.ConParams.padding.w = 0;
+    nacc_hdl.Broadcast.data_in_type = 0;
+    nacc_hdl.Broadcast.data_out_type = 0;
 
     nacc_hdl.Broadcast.nacc_num = BASIC_BROADCAST_NUM;
     if (nacc_hdl.Broadcast.nacc_num == 0 || output_dims->c <= 16) {

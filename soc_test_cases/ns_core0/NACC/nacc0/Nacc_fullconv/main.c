@@ -55,7 +55,6 @@ int main(void)
 
     #define OUTPUT_DATA_ADDR  (0x30000000)
     uint8_t *output = ADDR8P(OUTPUT_DATA_ADDR);
-
     /* Register base address */
     nacc_hdl.reg = NACC0;
     nacc_hdl.FcnOps = NACC_FULLYCONNECT;
@@ -86,8 +85,8 @@ int main(void)
     nacc_hdl.ConParams.output_offset = BASIC_OUTPUT_OFFSET;
     nacc_hdl.ConParams.padding.w = 0;
     nacc_hdl.ConParams.padding.h = 0;
-    nacc_hdl.Broadcast.data_in_type = 1;
-    nacc_hdl.Broadcast.data_out_type = 1;
+    nacc_hdl.Broadcast.data_in_type = 0;
+    nacc_hdl.Broadcast.data_out_type = 0;
     nacc_hdl.Broadcast.nacc_num  = BASIC_BROADCAST_NUM;
     nacc_hdl.Broadcast.nacc_mode = BASIC_BROADCAST_MODE;
 

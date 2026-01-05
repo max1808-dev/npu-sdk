@@ -125,15 +125,6 @@ riscv_nmsis_nn_status riscv_elementwise_mul_s16(const int16_t *input_1_vect,
     nacc_hdl.Kernel.stride.w = 1;
     nacc_hdl.Kernel.stride.h = 1;
 
-    nacc_hdl.ConParams.element.input_1_offset = input_1_offset;
-    nacc_hdl.ConParams.element.input_2_offset = input_2_offset;
-
-    /* Conv params configuration */
-    nacc_hdl.ConParams.input_offset = 0;
-    nacc_hdl.ConParams.output_offset = out_offset;
-    nacc_hdl.ConParams.padding.w = 0;
-    nacc_hdl.ConParams.padding.h = 0;
-
     nacc_hdl.Broadcast.data_in_type = 1;
     nacc_hdl.Broadcast.data_out_type = 1;
 
@@ -143,8 +134,15 @@ riscv_nmsis_nn_status riscv_elementwise_mul_s16(const int16_t *input_1_vect,
     } else {
         nacc_hdl.Broadcast.nacc_mode = 2;
     }
+    nacc_hdl.ConParams.element.input_1_offset = input_1_offset;
+    nacc_hdl.ConParams.element.input_2_offset = input_2_offset;
+    nacc_hdl.ConParams.element.element_broadcast_mode = -1;
 
-    NACC_HandleTypeDef *hnacc = &nacc_hdl;
+    /* Conv params configuration */
+    nacc_hdl.ConParams.input_offset = 0;
+    nacc_hdl.ConParams.output_offset = out_offset;
+    nacc_hdl.ConParams.padding.w = 0;
+    nacc_hdl.ConParams.padding.h = 0;
 
     nacc_hdl.ConParams.out_act.min = out_activation_min;
     nacc_hdl.ConParams.out_act.max = out_activation_max;

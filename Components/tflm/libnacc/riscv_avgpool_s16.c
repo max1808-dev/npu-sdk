@@ -122,6 +122,7 @@ riscv_nmsis_nn_status riscv_avgpool_s16(const nmsis_nn_context *ctx,
     }
 
     nacc_hdl.Broadcast.data_in_type = 1;
+    nacc_hdl.Broadcast.data_out_type = 1;
 
     nacc_hdl.ConParams.actmode.mode = ACT_MODE_NONE;
     nacc_hdl.ConParams.actmode.para = 0;

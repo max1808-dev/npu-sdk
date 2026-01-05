@@ -111,6 +111,7 @@ riscv_nmsis_nn_status riscv_depthwise_conv_s16(const nmsis_nn_context *ctx,
     nacc_hdl.ConParams.padding.w = dw_conv_params->padding.w;
 
     nacc_hdl.Broadcast.data_in_type = 1;
+    nacc_hdl.Broadcast.data_out_type = 1;
 
     nacc_hdl.Broadcast.nacc_num = BASIC_BROADCAST_NUM;
     if (nacc_hdl.Broadcast.nacc_num == 0) {

@@ -45,9 +45,6 @@
 #include "nuclei_sdk_hal.h"
 #include "riscv_nnfunctions.h"
 
-#include "nmsis_bench.h"
-
-BENCH_DECLARE_VAR()
 /*
  * Convolution layer
  *
@@ -77,43 +74,6 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s16(const nmsis_nn_context *ctx,
     conv_s16_layer_num++;
 #ifdef NACC_CONV_ALT
     if (conv_s16_layer_num >= 0) {
-#if DEBUG
-    const int32_t input_batches = input_dims->n;
-    const uint16_t input_x = input_dims->w;
-    const uint16_t input_y = input_dims->h;
-    const uint16_t input_ch = input_dims->c;
-    const uint16_t kernel_x = filter_dims->w;
-    const uint16_t kernel_y = filter_dims->h;
-    const uint16_t output_x = output_dims->w;
-    const uint16_t output_y = output_dims->h;
-    const uint16_t output_ch = output_dims->c;
-
-    const uint16_t pad_x = conv_params->padding.w;
-    const uint16_t pad_y = conv_params->padding.h;
-    const uint16_t stride_x = conv_params->stride.w;
-    const uint16_t stride_y = conv_params->stride.h;
-    const int32_t dilation_x = conv_params->dilation.w;
-    const int32_t dilation_y = conv_params->dilation.h;
-    const int32_t out_offset = conv_params->output_offset;
-    const int32_t out_activation_min = conv_params->activation.min;
-    const int32_t out_activation_max = conv_params->activation.max;
-    const int32_t rhs_cols = kernel_x * kernel_y * input_ch;
-    const int32_t input_offset = conv_params->input_offset;
-
-    int32_t *output_mult = quant_params->multiplier;
-    int32_t *output_shift = quant_params->shift;
-
-    printf("nacc layer = %d\r\n", conv_s16_layer_num);
-    printf("basic_input(%dx%dx%d)\n", input_y, input_x, input_ch);
-    printf("basic_weights(%dx%dx%dx%d):\n", output_ch, kernel_y, kernel_x, input_ch);
-    printf("basic_output(%dx%dx%d)\n", output_y, output_x, output_ch);
-    printf("stride_x = %d, stride_y = %d\r\n", stride_x, stride_y);
-    printf("dilation_x = %d, dilation_y = %d\r\n", dilation_x, dilation_y);
-    printf("pad_x = %d, pad_y = %d\r\n", pad_x, pad_y);
-
-
-#endif
-
     #ifdef MISC_HAS_NACC0_RST
     nacc0_set_rst(DISABLE);
     nacc0_set_rst(ENABLE);
@@ -149,6 +109,8 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s16(const nmsis_nn_context *ctx,
     nacc_hdl.ConParams.padding.w = conv_params->padding.w;
 
     nacc_hdl.Broadcast.data_in_type = 1;
+    nacc_hdl.Broadcast.data_out_type = 1;
+
     nacc_hdl.Broadcast.nacc_num = BASIC_BROADCAST_NUM;
     if (nacc_hdl.Broadcast.nacc_num == 0) {
         nacc_hdl.Broadcast.nacc_mode = 0;
@@ -191,6 +153,7 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s16(const nmsis_nn_context *ctx,
     full_trans_done_flg = 0;
 
     EnableDCache();
+
 
     /* Return to application */
     return RISCV_NMSIS_NN_SUCCESS;

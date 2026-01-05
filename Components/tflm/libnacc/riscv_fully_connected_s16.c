@@ -176,10 +176,13 @@ riscv_nmsis_nn_status riscv_fully_connected_s16(const nmsis_nn_context *ctx,
     /* Convolution kernel configuration */
     nacc_hdl.Kernel.addr = kernel;
     nacc_hdl.Kernel.dims.c = filter_dims->c;
-
+    nacc_hdl.Kernel.dims.h = 1;
+    nacc_hdl.Kernel.dims.w = 1;
     nacc_hdl.Kernel.dilation.h = 1;
     nacc_hdl.Kernel.dilation.w = 1;
 
+    nacc_hdl.Kernel.stride.w = 1;
+    nacc_hdl.Kernel.stride.h = 1;
 
     /* Conv params configuration */
     nacc_hdl.ConParams.input_offset = fc_params->input_offset;

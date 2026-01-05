@@ -108,6 +108,8 @@ riscv_nmsis_nn_status riscv_depthwise_conv_wrapper_s8(const nmsis_nn_context *ct
     nacc_hdl.ConParams.output_offset = dw_conv_params->output_offset;
     nacc_hdl.ConParams.padding.h = dw_conv_params->padding.h;
     nacc_hdl.ConParams.padding.w = dw_conv_params->padding.w;
+    nacc_hdl.Broadcast.data_in_type = 0;
+    nacc_hdl.Broadcast.data_out_type = 0;
 
     nacc_hdl.Broadcast.nacc_num = BASIC_BROADCAST_NUM;
     if (nacc_hdl.Broadcast.nacc_num == 0) {

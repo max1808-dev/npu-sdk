@@ -133,6 +133,8 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
     nacc_hdl.ConParams.output_offset = conv_params->output_offset;
     nacc_hdl.ConParams.padding.h = pad_y_t;
     nacc_hdl.ConParams.padding.w = pad_x_t;
+    nacc_hdl.Broadcast.data_in_type = 0;
+    nacc_hdl.Broadcast.data_out_type = 0;
 
     nacc_hdl.Broadcast.nacc_num = BASIC_BROADCAST_NUM;
     if (nacc_hdl.Broadcast.nacc_num == 0) {
@@ -202,16 +204,6 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
     int32_t *output_mult = quant_params->multiplier;
     int32_t *output_shift = quant_params->shift;
 
-    printf("nacc layer = %d\r\n", conv_layer_num);
-    printf("basic_input(%dx%dx%d)\n", input_y_t, input_x_t, input_ch);
-    printf("basic_weights(%dx%dx%dx%d):\n", output_ch, kernel_y, kernel_x, input_ch);
-    printf("basic_output(%dx%dx%d)\n", output_y, output_x, output_ch);
-    printf("stride_x = %d, stride_y = %d\r\n", stride_x, stride_y);
-    printf("origin pad_x = %d, pad_y = %d\r\n", pad_x, pad_y);
-    printf("pad_x = %d, pad_y = %d\r\n", pad_x_t, pad_y_t);
-    printf("input_offset = %d, out_offset = %d\r\n", input_offset, out_offset);
-    printf("dilation_x = %d, dilation_y = %d\r\n", dilation_x, dilation_y);
-
     if (conv_layer_num == LAYER_NUM) {
 
         printf("nacc layer = %d\r\n", conv_layer_num);
@@ -220,6 +212,7 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
         printf("output_dims = %dx%dx%d\r\n", output_y, output_x, output_ch);
         printf("out_activation_min = %d, out_activation_max = %d\r\n", out_activation_min, out_activation_max);
         printf("stride_x = %d, stride_y = %d\r\n", stride_x, stride_y);
+        printf("origin pad_x = %d, pad_y = %d\r\n", pad_x, pad_y);
         printf("pad_x = %d, pad_y = %d\r\n", pad_x_t, pad_y_t);
         printf("input_offset = %d, out_offset = %d\r\n", input_offset, out_offset);
         printf("dilation_x = %d, dilation_y = %d\r\n", dilation_x, dilation_y);

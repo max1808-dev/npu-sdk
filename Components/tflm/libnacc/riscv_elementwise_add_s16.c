@@ -158,6 +158,7 @@ riscv_nmsis_nn_status riscv_elementwise_add_s16(const int16_t *input_1_vect,
     nacc_hdl.ConParams.element.input_2_mult = input_2_mult;
     nacc_hdl.ConParams.element.input_2_shift = input_2_shift;
     nacc_hdl.ConParams.element.left_shift = left_shift;
+    nacc_hdl.ConParams.element.element_broadcast_mode = -1;
 
     /* Conv params configuration */
     nacc_hdl.ConParams.input_offset = 0;
