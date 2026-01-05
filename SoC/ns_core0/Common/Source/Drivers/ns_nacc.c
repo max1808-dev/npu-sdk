@@ -542,7 +542,7 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
              in_fm_split_width = (out_fm_split_width - 1) * k_stride_x + k_size_x;
              in_fm_split_left_width = (out_fm_split_left_width - 1) * k_stride_x + k_size_x - padding_x;
            }
-            if ((k_size_y * in_fm_split_width + k_size_x * k_size_y * k_one_batch_size * in_ch_batch_size + out_fm_split_width * k_one_batch_size < quant_mult_mem_base) && (out_fm_width%out_fm_split_bit > padding_x))
+           if ((k_size_y * in_fm_split_width + k_size_x * k_size_y * k_one_batch_size * in_ch_batch_size + out_fm_split_width * k_one_batch_size < quant_mult_mem_base) && (out_fm_width%out_fm_split_bit >= padding_x))
               break;
         }
 
@@ -786,6 +786,9 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
         k_batch_size = 1;
         if (out_fm_ch != in_fm_ch) {
             printf("Line[%d] Constraint: pooling out_fm_ch(%d) should equal in_fm_ch(%d)!!\r\n",__LINE__, out_fm_ch, in_fm_ch);
+        }
+        if (!((k_size_x > padding_x) && (k_size_y > padding_y))) {
+          printf("Line[%d] Constraint: Not support k_size_x(%d) > padding_x(%d), k_size_y(%d) should greater than padding_y(%d)\r\n", __LINE__, k_size_x, padding_x, k_size_y, padding_y);
         }
         if (in_fm_ch == 64) {
             ofm_trans_end_size = 1;
