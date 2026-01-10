@@ -73,7 +73,7 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s16(const nmsis_nn_context *ctx,
 
     conv_s16_layer_num++;
 #ifdef NACC_CONV_ALT
-    if (conv_s16_layer_num >= 0) {
+    if (conv_s16_layer_num == 0) {
     #ifdef MISC_HAS_NACC0_RST
     nacc0_set_rst(DISABLE);
     nacc0_set_rst(ENABLE);
@@ -132,7 +132,7 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s16(const nmsis_nn_context *ctx,
     nacc_hdl.ConParams.actmode.mode = ACT_MODE_NONE;
     nacc_hdl.ConParams.actmode.para = 0;
 
-    nacc_hdl.Bias.addr = bias_data;
+    nacc_hdl.Bias.addr = bias_data->data;
     nacc_hdl.Bias.bias_en = NACC_CTRL_BIAS_ENABLE;
 
     nacc_hdl.QuantParams.mult_addr = quant_params->multiplier;

@@ -23,6 +23,6 @@ NMSIS_LIB := nmsis_nn
 
 STDCLIB ?= newlib_small
 
-COMMON_FLAGS := -O3
+COMMON_FLAGS := -O3 -DDEBUG_CYCLE
 
 include $(NUCLEI_SDK_ROOT)/Components/tflm/examples/Makefile.common

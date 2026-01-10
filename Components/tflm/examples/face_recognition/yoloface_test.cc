@@ -30,6 +30,9 @@ limitations under the License.
 
 BENCH_DECLARE_VAR()
 
+#ifdef DEBUG_CYCLE
+extern uint64_t op_cycle[162];
+#endif
 namespace yolo {
   const tflite::Model* model = nullptr;
   tflite::MicroInterpreter* interpreter = nullptr;
@@ -217,6 +220,13 @@ int main(int argc, char* argv[]) {
    W = 956;
    C = 3;
 
+#ifdef DEBUG_CYCLE
+  for (int i = 0; i < 162; i++) {
+    op_cycle[i] = 0;
+  }
+#endif
+
+
    w_scale = W * 1.0 / 56;
    h_scale = H * 1.0 / 56;
 
@@ -373,9 +383,14 @@ int main(int argc, char* argv[]) {
             printf("Result Error!\r\n");
           }
         }
-    }
-    BENCH_END(face_recognition);
-
+#ifdef DEBUG_CYCLE
+  uint64_t total_cyc = 0;
+  for (int i = 0; i < 162; i++) {
+    total_cyc += op_cycle[i];
+    printf("op%3d costs %-10llu cycles\r\n", i, op_cycle[i]);
+  }
+  printf("Total cyc is %llu cycles\r\n", total_cyc);
+#endif
 
   return kTfLiteOk;
 }

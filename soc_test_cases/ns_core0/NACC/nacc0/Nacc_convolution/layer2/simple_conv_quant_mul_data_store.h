@@ -1,0 +1,23 @@
+#include "config_data.h"
+
+extern uint32_t basic_output_mult[BASIC_OUT_CH];
+
+uint32_t basic_output_mult[BASIC_OUT_CH] = {
+0x456f952e,
+0x53ad288d,
+0x48ddaadb,
+0x59e31ee6,
+0x4a47a631,
+0x41184b81,
+0x4b398f32,
+0x68d68a46,
+0x56e7da3a,
+0x528cf08c,
+0x65ecf844,
+0x43570e2d,
+0x73d4ee4d,
+0x7a505cfc,
+0x40976580,
+0x56eaf38f,
+
+};

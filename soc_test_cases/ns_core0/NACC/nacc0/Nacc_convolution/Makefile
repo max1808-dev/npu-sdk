@@ -4,6 +4,6 @@ NUCLEI_SDK_ROOT = ../../../../..
 
 SRCDIRS = .
 
-INCDIRS = . layer1
+INCDIRS = . layer2
 
 include $(NUCLEI_SDK_ROOT)/Build/Makefile.base

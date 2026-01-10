@@ -28,6 +28,9 @@ limitations under the License.
 
 BENCH_DECLARE_VAR()
 
+#ifdef DEBUG_CYCLE
+extern uint64_t op_cycle[162];
+#endif
 namespace mobilenet_v2 {
   const tflite::Model* model = nullptr;
   tflite::MicroInterpreter* interpreter = nullptr;
@@ -184,6 +187,11 @@ int main(int argc, char* argv[]) {
   BENCH_INIT();
 
   setup();
+#ifdef DEBUG_CYCLE
+  for (int i = 0; i < 162; i++) {
+    op_cycle[i] = 0;
+  }
+#endif
     rv_csr_t csr_mirgb = __RV_CSR_READ(CSR_MIRGB_INFO);
     rv_csr_t iregion_base = csr_mirgb & (~0x3FF);
 
@@ -227,5 +235,13 @@ int main(int argc, char* argv[]) {
     if (strcmp(class_names[topk[2].index], "gorilla, Gorilla gorilla") != 0 || fabs(topk[2].precision - 0.1054) > 0.01) {
     printf("Result Error!\r\n");
   }
+#ifdef DEBUG_CYCLE
+  uint64_t total_cyc = 0;
+  for (int i = 0; i < 162; i++) {
+    total_cyc += op_cycle[i];
+    printf("op%3d costs %-10llu cycles\r\n", i, op_cycle[i]);
+  }
+  printf("Total cyc is %llu cycles\r\n", total_cyc);
+#endif
   return kTfLiteOk;
 }

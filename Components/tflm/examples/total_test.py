@@ -54,5 +54,5 @@ if __name__ == '__main__':
         cmd = 'cd' + ' ' + mk
         print(cmd)
         os.chdir(mkdir)
-        os.system('bash /Local/shuzhuo/tinyML/nacc/nuclei-aisdk_v1.0.2/Components/tflm/examples/test.sh')
+        os.system('bash /Local/shuzhuo/tinyML/nacc/nuclei-aisdk_v1.0.3/Components/tflm/examples/test.sh')
 

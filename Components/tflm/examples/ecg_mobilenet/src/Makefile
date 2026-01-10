@@ -7,7 +7,7 @@ NUCLEI_SDK_ROOT ?= ../../../../../
 REBUILD_TFLM ?= 0
 
 # if USE_NACC_ALT = 1, means use NACC accelerate, else use CPU
-USE_NACC_ALT ?= 1
+USE_NACC_ALT ?= 0
 SOC ?= ns_core0
 CORE ?= n300fd
 

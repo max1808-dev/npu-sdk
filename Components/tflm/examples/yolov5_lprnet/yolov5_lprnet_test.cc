@@ -28,6 +28,10 @@ limitations under the License.
 
 BENCH_DECLARE_VAR()
 
+#ifdef DEBUG_CYCLE
+extern uint64_t op_cycle[162];
+#endif
+
 namespace yolo {
   const tflite::Model* model = nullptr;
   tflite::MicroInterpreter* interpreter = nullptr;
@@ -224,6 +228,12 @@ int main(int argc, char* argv[]) {
    W = 720;
    C = 3;
 
+#ifdef DEBUG_CYCLE
+  for (int i = 0; i < 162; i++) {
+    op_cycle[i] = 0;
+  }
+#endif
+
   // Get image from provider.
   if (kTfLiteOk != GetImage(W, H, C, yolo::input)) {
     MicroPrintf("Image capture failed.");
@@ -250,7 +260,7 @@ int main(int argc, char* argv[]) {
       max_idx = i;
     }
   }
-  
+
   score = score_max * YOLO_QUANTIZATION * YOLO_QUANTIZATION;
   x = (output[max_idx    ] - 2) * YOLO_QUANTIZATION * W;
   y = (output[max_idx + 1] - 2) * YOLO_QUANTIZATION * H;
@@ -306,6 +316,15 @@ int main(int argc, char* argv[]) {
   if (strcmp(res, "luAB5540") != 0) {
     printf("Result Error!\r\n");
   }
+
+#ifdef DEBUG_CYCLE
+  uint64_t total_cyc = 0;
+  for (int i = 0; i < 162; i++) {
+    total_cyc += op_cycle[i];
+    printf("op%3d costs %-10llu cycles\r\n", i, op_cycle[i]);
+  }
+  printf("Total cyc is %llu cycles\r\n", total_cyc);
+#endif
 
   return kTfLiteOk;
 }
