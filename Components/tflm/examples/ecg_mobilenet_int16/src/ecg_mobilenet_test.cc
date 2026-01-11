@@ -141,7 +141,7 @@ int main(int argc, char* argv[]) {
   } else {
     pred = 0;
   }
-  printf("Predict result is %s\r\n", class_names[pred]);
+  printf("Predict result is %s, outp_u8[0] = %d\r\n", class_names[pred], outp_u8[0]);
 
   return kTfLiteOk;
 }
