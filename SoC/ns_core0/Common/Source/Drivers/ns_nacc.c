@@ -305,7 +305,7 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
       in_fm_ch *= 2;
     }
 
-    bias_mem_base = 511 - ((origin_out_fm_ch + 15) / 16);
+    bias_mem_base = 511 - ((out_fm_ch + 15) / 16);
     quant_shift_mem_base = bias_mem_base - ((origin_out_fm_ch + 15) / 16);
     quant_mult_mem_base = quant_shift_mem_base - ((origin_out_fm_ch + 15) / 16);
     switch (ops) {
@@ -559,7 +559,6 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
         } else {
             dma_out_trans_len = out_fm_ch;
         }
-
         if (out_fm_ch == 64 && k_one_batch_size == 1) {
             ofm_trans_end_size = 1;
         } else {
@@ -654,130 +653,6 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
         out_fm_start_split_h_offset  = out_fm_ch*out_fm_split_ov_height*out_fm_width;
         out_fm_mid_split_h_offset    = out_fm_ch*out_fm_split_avg_height*out_fm_width;
   
-      break;
-      /* conv RGB */
-      case NACC_CONVOLUTION_RGB:
-        if (in_fm_ch != 3 ) {
-           printf("Line[%d] Constraint: RGB in_fm_ch(%d) should be 3 !!\r\n", __LINE__, in_fm_ch);
-        }
-
-        uint32_t matrix_a_xsize = k_size_x * k_size_y * in_fm_ch;
-        uint32_t matrix_a_ysize = out_fm_width * out_fm_height;
-        uint32_t matrix_b_xsize = out_fm_ch;
-        uint32_t matrix_b_ysize = k_size_x * k_size_y * in_fm_ch;
-
-        val = NACC_REG_NACC_MATRIX_A_MATRIX_A_XSIZE(matrix_a_xsize) |
-              NACC_REG_NACC_MATRIX_A_MATRIX_A_YSIZE(matrix_a_ysize);
-        hnacc->reg->NACC_MATRIX_A = val;
-        val = NACC_REG_NACC_MATRIX_B_MATRIX_B_XSIZE(matrix_b_xsize) |
-              NACC_REG_NACC_MATRIX_B_MATRIX_B_YSIZE(matrix_b_ysize);
-        hnacc->reg->NACC_MATRIX_B = val;
-
-        /* NACC memory base configuration */
-        ifm_mem_base = 0;
-        k_mem_base = out_fm_width;
-        k_one_batch_size_max = (quant_mult_mem_base - k_mem_base)/((matrix_b_ysize+15)/16);
-        if ((k_one_batch_size_max > quant_mult_mem_base) || (k_one_batch_size_max == 0)) {
-          printf("Line[%d] Constraint: memory overflow rgb!!\r\n", __LINE__);
-        }
-
-        k_one_batch_size = NACC_MAX_DIVISORS(out_fm_ch,k_one_batch_size_max,128);
-        k_batch_size = out_fm_ch / k_one_batch_size;
-        core_delay_cycle = 0;
-
-        out_fm_split_bit = 64;
-        if (in_fm_width <= out_fm_split_bit || out_fm_width <= out_fm_split_bit) {
-          out_fm_split_size = 0;
-          out_fm_split_width = out_fm_width;
-          out_fm_split_left_width = out_fm_width;
-          out_fm_split_len = 0;
-          out_fm_split_left_len = 0;
-        } else {
-          out_fm_split_size = ((out_fm_width + out_fm_split_bit - 1) / out_fm_split_bit) - 1;
-          out_fm_split_width = out_fm_split_bit;
-          if (out_fm_width % out_fm_split_bit == 0) {
-            out_fm_split_left_width = out_fm_split_bit;
-          } else {
-            out_fm_split_left_width = out_fm_width % out_fm_split_bit;
-        }
-          out_fm_split_len = k_size_x * k_size_y * in_fm_ch * out_fm_split_width;
-          out_fm_split_left_len = k_size_x * k_size_y * in_fm_ch * out_fm_split_left_width;
-        }
-
-        if (out_fm_split_size == 0) {
-          in_fm_split_width = in_fm_width;
-          in_fm_split_left_width = in_fm_width;
-        } else {
-          in_fm_split_width = (out_fm_split_width - 1) * k_stride_x + k_size_x;
-          in_fm_split_left_width = (out_fm_split_left_width - 1) * k_stride_x + k_size_x - padding_x;
-        }
-
-        k_trans_end_size = k_one_batch_size;
-        ifm_trans_end_size = out_fm_width;
-        k_trans_len = k_size_x * k_size_y * in_fm_ch * k_one_batch_size;
-        fm_trans_len = k_size_x * k_size_y * in_fm_ch * out_fm_width;
-
-        ofm_trans_end_size = out_fm_width;
-        dma_out_trans_len = k_one_batch_size;
-
-        fm_trans_offset = k_size_x * k_size_y * in_fm_ch;
-        k_trans_offset = k_size_x * k_size_y * in_fm_ch;
-        in_dma_offset = (k_size_x * k_size_y * in_fm_ch) % 16;
-        dma_in_row_offset = in_fm_ch * in_fm_width;
-        out_dma_offset = out_fm_ch * out_fm_width;
-
-        in_fm_start_split_w_offset =  in_fm_ch * (in_fm_split_width - (k_size_x - k_stride_x) - padding_x);
-        in_fm_mid_split_w_offset = in_fm_ch * (in_fm_split_width - (k_size_x - k_stride_x));
-        in_fm_split_left_len = in_fm_ch * in_fm_split_left_width;
-
-        in_ch_batch_size = (matrix_a_xsize + 15) / 16;
-
-        if (hnacc->Broadcast.data_in_type == 1) {
-          temp_res_batch_size = (k_one_batch_size + 7) / 8;
-        } else {
-          temp_res_batch_size = (k_one_batch_size + 15) / 16;
-        }
-
-        if(broadcast_mode == 2){
-           if(broadcast_num == 0){
-              broadcast_over_en = 0;
-           } else if (broadcast_num == 1){
-              broadcast_over_en = NACC_BROADCAST_OVER_EN(0x1,out_fm_height);
-           } else if (broadcast_num == 3){
-              broadcast_over_en = NACC_BROADCAST_OVER_EN(0x3,out_fm_height);
-           } else if (broadcast_num == 7){
-              broadcast_over_en = NACC_BROADCAST_OVER_EN(0x7,out_fm_height);
-           } else if (broadcast_num == 15){
-              broadcast_over_en = NACC_BROADCAST_OVER_EN(0xf,out_fm_height);
-           } else if (broadcast_num == 31){
-              broadcast_over_en = NACC_BROADCAST_OVER_EN(0x1f,out_fm_height);
-           }
-            if (out_fm_height/(broadcast_num+1) == 0) {
-             printf("Line[%d] Constraint: out_fm_height should be divisible by broadcast_num  out_fm_height = %d broadcast_num = %d!!\r\n", __LINE__, out_fm_height, broadcast_num+1);
-           }
-        }else{
-             broadcast_over_en = 0;
-             broadcast_num = 0;
-        }
-  
-        in_dma_unicast_ov_offset  = 0;
-        in_dma_unicast_avg_offset = 0;
-        eu_bias_start_offset      = 0;
-  
-        if(broadcast_mode == 2){
-            out_fm_split_ov_height  = ((out_fm_height+broadcast_num)/(broadcast_num +1));
-            out_fm_split_avg_height = (out_fm_height/(broadcast_num +1));
-        }else{
-            out_fm_split_ov_height  = out_fm_height; 
-            out_fm_split_avg_height = out_fm_height;
-        } 
-  
-        in_fm_start_split_h_offset  = matrix_a_xsize*out_fm_split_ov_height*out_fm_width;
-        in_fm_mid_split_h_ov_offset = matrix_a_xsize*out_fm_split_ov_height*out_fm_width;
-        in_fm_mid_split_h_avg_offset= matrix_a_xsize*out_fm_split_avg_height*out_fm_width;
-        out_fm_start_split_h_offset = matrix_b_xsize*out_fm_split_ov_height*out_fm_width;
-        out_fm_mid_split_h_offset   = matrix_b_xsize*out_fm_split_avg_height*out_fm_width;
-
       break;
       /* pool */
       case NACC_POOLING_MAX:
@@ -891,7 +766,7 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
         k_trans_len = in_fm_width*origin_in_fm_ch;
         fm_trans_len = in_fm_width*in_fm_ch;
 
-        bias_mem_base = 511-(origin_out_fm_ch+15)/16;
+        bias_mem_base = 511-(out_fm_ch+15)/16;
         quant_shift_mem_base = bias_mem_base;
         quant_mult_mem_base = quant_shift_mem_base;
         k_one_batch_size_max = ((quant_mult_mem_base - out_fm_width*4)/(in_fm_width*((in_fm_ch+63)/64))-1); 
@@ -973,6 +848,9 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
         out_fm_mid_split_h_offset    = 0;
   
         dma_out_trans_len = eu_bias_start_offset;
+        if (hnacc->Broadcast.data_in_type == 1) {
+          dma_out_trans_len *= 2;
+        }
 
       break;
       case NACC_ELEMENT_ADD:

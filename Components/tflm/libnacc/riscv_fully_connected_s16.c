@@ -256,7 +256,7 @@ riscv_nmsis_nn_status riscv_fully_connected_s16(const nmsis_nn_context *ctx,
 
         printf("bias(%d):\n", rhs_rows);
         for (int i = 0; i < rhs_rows; i++) {
-            printf("0x%lx,\n", bias[i]);
+            printf("0x%llx,\n", bias[i]);
         }
         printf("\r\n");
     
@@ -336,7 +336,7 @@ riscv_nmsis_nn_status riscv_fully_connected_s16(const nmsis_nn_context *ctx,
 
         printf("bias(%d):\n", rhs_rows);
         for (int i = 0; i < rhs_rows; i++) {
-            printf("0x%lx,\n", pbias[i]);
+            printf("0x%llx,\n", pbias[i]);
         }
         printf("\r\n");
 

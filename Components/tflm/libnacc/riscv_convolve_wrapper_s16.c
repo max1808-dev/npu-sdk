@@ -58,6 +58,8 @@ uint32_t conv_s16_layer_num = 0;
 
 #define DEBUG 0
 
+#define LAYER_NUM 0
+
 riscv_nmsis_nn_status riscv_convolve_wrapper_s16(const nmsis_nn_context *ctx,
                                              const nmsis_nn_conv_params *conv_params,
                                              const nmsis_nn_per_channel_quant_params *quant_params,
@@ -72,8 +74,13 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s16(const nmsis_nn_context *ctx,
 {
 
     conv_s16_layer_num++;
+    int16_t rgb_need_pad = 0;
+    /* if input_ch = 3, need pad before */
+    if ((input_dims->c == 3) && (conv_params->padding.w != 0 || conv_params->padding.h != 0)) {
+      rgb_need_pad = 1;
+    }
 #ifdef NACC_CONV_ALT
-    if (conv_s16_layer_num == 0) {
+    if (conv_s16_layer_num >= 0 && rgb_need_pad == 0) {
     #ifdef MISC_HAS_NACC0_RST
     nacc0_set_rst(DISABLE);
     nacc0_set_rst(ENABLE);
@@ -105,8 +112,8 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s16(const nmsis_nn_context *ctx,
     /* Conv params configuration */
     nacc_hdl.ConParams.input_offset = conv_params->input_offset;
     nacc_hdl.ConParams.output_offset = conv_params->output_offset;
-    nacc_hdl.ConParams.padding.h = conv_params->padding.h;
-    nacc_hdl.ConParams.padding.w = conv_params->padding.w;
+    nacc_hdl.ConParams.padding.h = conv_params->padding.w;
+    nacc_hdl.ConParams.padding.w = conv_params->padding.h;
 
     nacc_hdl.Broadcast.data_in_type = 1;
     nacc_hdl.Broadcast.data_out_type = 1;
@@ -153,7 +160,82 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s16(const nmsis_nn_context *ctx,
     full_trans_done_flg = 0;
 
     EnableDCache();
+#if DEBUG
+    const int32_t input_batches = input_dims->n;
+    const uint16_t input_x = input_dims->w;
+    const uint16_t input_y = input_dims->h;
+    const uint16_t input_ch = input_dims->c;
+    const uint16_t kernel_x = filter_dims->w;
+    const uint16_t kernel_y = filter_dims->h;
+    const uint16_t output_x = output_dims->w;
+    const uint16_t output_y = output_dims->h;
+    const uint16_t output_ch = output_dims->c;
 
+    const uint16_t pad_x = conv_params->padding.w;
+    const uint16_t pad_y = conv_params->padding.h;
+    const uint16_t stride_x = conv_params->stride.w;
+    const uint16_t stride_y = conv_params->stride.h;
+    const int32_t dilation_x = conv_params->dilation.w;
+    const int32_t dilation_y = conv_params->dilation.h;
+    const int32_t out_offset = conv_params->output_offset;
+    const int32_t out_activation_min = conv_params->activation.min;
+    const int32_t out_activation_max = conv_params->activation.max;
+    const int32_t rhs_cols = kernel_x * kernel_y * input_ch;
+    const int32_t input_offset = conv_params->input_offset;
+
+    int32_t *output_mult = quant_params->multiplier;
+    int32_t *output_shift = quant_params->shift;
+
+    if (conv_s16_layer_num == LAYER_NUM) {
+
+        printf("nacc layer = %d\r\n", conv_s16_layer_num);
+        printf("input_dim = %dx%dx%d\r\n", input_y, input_x, input_ch);
+        printf("filter_dims = %dx%dx%dx%d\r\n", output_ch, kernel_y, kernel_x, input_ch);
+        printf("output_dims = %dx%dx%d\r\n", output_y, output_x, output_ch);
+        printf("out_activation_min = %d, out_activation_max = %d\r\n", out_activation_min, out_activation_max);
+        printf("stride_x = %d, stride_y = %d\r\n", stride_x, stride_y);
+        printf("pad_x = %d, pad_y = %d\r\n", pad_x, pad_y);
+        printf("input_offset = %d, out_offset = %d\r\n", input_offset, out_offset);
+        printf("dilation_x = %d, dilation_y = %d\r\n", dilation_x, dilation_y);
+
+        printf("basic_input(%dx%dx%d):\n", input_y, input_x, input_ch);
+        for (int i = 0; i < input_y * input_x * input_ch; i++) {
+            printf("0x%x,\n", (uint16_t)input_data[i]);
+        }
+        printf("\r\n");
+        printf("basic_weights(%dx%dx%dx%d):\n", output_ch, kernel_y, kernel_x, input_ch);
+        for (int i = 0; i < output_ch * kernel_y * kernel_x * input_ch; i++) {
+            printf("0x%x,\n", (uint8_t)filter_data[i]);
+        }
+        printf("\r\n");
+        printf("basic_output_mult(%d):\n", output_ch);
+        for (int i = 0; i < output_ch; i++) {
+            printf("0x%x,\n", output_mult[i]);
+        }
+        printf("\r\n");
+        printf("basic_output_shift(%d):\n", output_ch);
+        for (int i = 0; i < output_ch; i++) {
+            printf("0x%x,\n", output_shift[i]);
+        }
+        printf("\r\n");
+        printf("basic_bias(%d):\n", output_ch);
+        for (int i = 0; i < output_ch; i++) {
+            printf("0x%llx,\n", ((int64_t*)bias_data->data)[i]);
+        }
+        printf("\r\n");
+        printf("output(%dx%dx%d):\n", output_y, output_x, output_ch);
+        for (int i = 0; i < output_y * output_x * output_ch; i++) {
+            printf("0x%x,\n", (uint16_t)output_data[i]);
+        }
+        printf("\r\n");
+
+        printf("Nacc regs:\r\n");
+        for (int i = 0; i < 0xFF; i += 4) {
+              printf("reg_addr = %x, reg = %x\r\n", i, *(uint32_t *)(NACC0_BASE + i));
+        }
+
+    }
+#endif
 
     /* Return to application */
     return RISCV_NMSIS_NN_SUCCESS;
@@ -174,7 +256,77 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s16(const nmsis_nn_context *ctx,
                             bias_data,
                             output_dims,
                             output_data);
+#if DEBUG
+    const int32_t input_batches = input_dims->n;
+    const uint16_t input_x = input_dims->w;
+    const uint16_t input_y = input_dims->h;
+    const uint16_t input_ch = input_dims->c;
+    const uint16_t kernel_x = filter_dims->w;
+    const uint16_t kernel_y = filter_dims->h;
+    const uint16_t output_x = output_dims->w;
+    const uint16_t output_y = output_dims->h;
+    const uint16_t output_ch = output_dims->c;
 
+    const uint16_t pad_x = conv_params->padding.w;
+    const uint16_t pad_y = conv_params->padding.h;
+    const uint16_t stride_x = conv_params->stride.w;
+    const uint16_t stride_y = conv_params->stride.h;
+    const int32_t dilation_x = conv_params->dilation.w;
+    const int32_t dilation_y = conv_params->dilation.h;
+    const int32_t out_offset = conv_params->output_offset;
+    const int32_t out_activation_min = conv_params->activation.min;
+    const int32_t out_activation_max = conv_params->activation.max;
+    const int32_t rhs_cols = kernel_x * kernel_y * input_ch;
+    const int32_t input_offset = conv_params->input_offset;
+
+    int32_t *output_mult = quant_params->multiplier;
+    int32_t *output_shift = quant_params->shift;
+    if (conv_s16_layer_num == LAYER_NUM) {
+        printf("c layer = %d\r\n", conv_s16_layer_num);
+        printf("input_dim = %dx%dx%d\r\n", input_y, input_x, input_ch);
+        printf("filter_dims = %dx%dx%dx%d\r\n", output_ch, kernel_y, kernel_x, input_ch);
+        printf("output_dims = %dx%dx%d\r\n", output_y, output_x, output_ch);
+        printf("out_activation_min = %d, out_activation_max = %d\r\n", out_activation_min, out_activation_max);
+        printf("stride_x = %d, stride_y = %d\r\n", stride_x, stride_y);
+        printf("pad_x = %d, pad_y = %d\r\n", pad_x, pad_y);
+        printf("input_offset = %d, out_offset = %d\r\n", input_offset, out_offset);
+        printf("dilation_x = %d, dilation_y = %d\r\n", dilation_x, dilation_y);
+
+        printf("basic_input(%dx%dx%d):\n", input_y, input_x, input_ch);
+        for (int i = 0; i < input_y * input_x * input_ch; i++) {
+            printf("0x%x,\n", (uint16_t)input_data[i]);
+        }
+        printf("\r\n");
+        printf("basic_weights(%dx%dx%dx%d):\n", output_ch, kernel_y, kernel_x, input_ch);
+        for (int i = 0; i < output_ch * kernel_y * kernel_x * input_ch; i++) {
+            printf("0x%x,\n", (uint8_t)filter_data[i]);
+        }
+        printf("\r\n");
+        printf("basic_output_mult(%d):\n", output_ch);
+        for (int i = 0; i < output_ch; i++) {
+            printf("0x%x,\n", output_mult[i]);
+        }
+        printf("\r\n");
+        printf("basic_output_shift(%d):\n", output_ch);
+        for (int i = 0; i < output_ch; i++) {
+            printf("0x%x,\n", output_shift[i]);
+        }
+        printf("\r\n");
+        printf("basic_bias(%d):\n", output_ch);
+        for (int i = 0; i < output_ch; i++) {
+            printf("0x%llx,\n", ((int64_t*)bias_data->data)[i]);
+        }
+        printf("\r\n");
+
+        printf("output(%dx%dx%d):\n", output_y, output_x, output_ch);
+        for (int i = 0; i < output_y * output_x * output_ch; i++) {
+            printf("0x%x,\n", (uint16_t)output_data[i]);
+        }
+        printf("\r\n");
+
+    }
+
+#endif
     return ret;
   }
 }
