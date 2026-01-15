@@ -109,9 +109,10 @@ extern volatile uint8_t full_trans_done_flg;
 
 uint32_t fullyconnect_layer_num_s16 = 0;
 
-#define DEBUG 1
+#define DEBUG 0
 
-#define LAYER_NUM 1
+#define LAYER_NUM 0
+
 #define MAX_CHANEL 1024
 static void findClosestFactors(int N, int *A, int *B) {
     int max_B = MAX_CHANEL;
@@ -155,6 +156,7 @@ riscv_nmsis_nn_status riscv_fully_connected_s16(const nmsis_nn_context *ctx,
 {
     fullyconnect_layer_num_s16++;
 #ifdef NACC_FULLYCONNECT_ALT
+    if (fullyconnect_layer_num_s16 == 0) {
 
     #ifdef MISC_HAS_NACC0_RST
     nacc0_set_rst(DISABLE);
@@ -283,8 +285,10 @@ riscv_nmsis_nn_status riscv_fully_connected_s16(const nmsis_nn_context *ctx,
 
     EnableDCache();
     return (RISCV_NMSIS_NN_SUCCESS);
-#else
+  } else
 
+#endif /* #ifdef NACC_ELEMENT_ADD_ALT */
+  {
     uint64_t *pbias = bias;
     uint16_t *pinput = input;
     uint8_t *pkernel = kernel;
@@ -358,7 +362,8 @@ riscv_nmsis_nn_status riscv_fully_connected_s16(const nmsis_nn_context *ctx,
     }
 #endif
     return (RISCV_NMSIS_NN_SUCCESS);
-#endif /* #ifdef NACC_ELEMENT_ADD_ALT */
+  }
+
 }
 
 #endif /* #ifdef USE_NACC */

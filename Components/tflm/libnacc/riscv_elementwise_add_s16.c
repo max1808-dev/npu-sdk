@@ -194,10 +194,49 @@ riscv_nmsis_nn_status riscv_elementwise_add_s16(const int16_t *input_1_vect,
 
     EnableDCache();
 
+#if DEBUG
+        printf("nacc element add layer = %d\r\n", add_s16_layer_num);
+        printf("block_size = %d \r\n", block_size);
+        printf("input1_h = %d, input1_w = %d, input1_c = %d\r\n", H,  W,  C);
+        printf("input2_h = %d, input2_w = %d, input2_c = %d\r\n", H,  W,  C);
+        printf("out_activation_min = %d, out_activation_max = %d\r\n", out_activation_min, out_activation_max);
+        printf("input_1_offset = %d, input_1_mult = %d, input_1_shift = %d\r\n", input_1_offset, input_1_mult, input_1_shift);
+        printf("input_2_offset = %d, input_2_mult = %d, input_2_shift = %d\r\n", input_2_offset, input_2_mult, input_2_shift);
+        printf("left_shift = %d\r\n", left_shift);
+        printf("out_offset = %d\r\n", out_offset);
+        printf("out_mult = 0x%x, out_shift = 0x%x\r\n", out_mult, out_shift);
+
+        if (add_s16_layer_num == LAYER_NUM) {
+
+            printf("input_1_vect(%d):\n", block_size);
+            for (int i = 0; i < block_size; i++) {
+                printf("0x%x,\n", (uint16_t)input_1_vect[i]);
+            }
+            printf("\r\n");
+            printf("input_2_vect(%d):\n", block_size);
+            for (int i = 0; i < block_size; i++) {
+                printf("0x%x,\n", (uint16_t)input_2_vect[i]);
+            }
+            printf("\r\n");
+            printf("output(%d):\n", block_size);
+            for (int i = 0; i < block_size; i++) {
+                printf("0x%x,\n", (uint16_t)output[i]);
+            }
+            printf("\r\n");
+            printf("Nacc regs:\r\n");
+            for (int i = 0; i < 0xFF; i += 4) {
+              printf("reg_addr = %x, reg = %x\r\n", i, *(uint32_t *)(NACC0_BASE + i));
+            }
+        }
+#endif
  } else
 #endif /* #ifdef NACC_ELEMENT_ADD_ALT*/
  {
-
+#if DEBUG
+    int16_t *pinput_1_vect = input_1_vect;
+    int16_t *pinput_2_vect = input_2_vect;
+    int16_t *poutput = output;
+#endif
     int32_t loop_count;
     int32_t input_1;
     int32_t input_2;
@@ -225,6 +264,35 @@ riscv_nmsis_nn_status riscv_elementwise_add_s16(const int16_t *input_1_vect,
         /* Decrement loop counter */
         loop_count--;
     }
+#if DEBUG
+        printf("c element add layer = %d\r\n", add_s16_layer_num);
+        printf("block_size = %d \r\n", block_size);
+        printf("out_activation_min = %d, out_activation_max = %d\r\n", out_activation_min, out_activation_max);
+        printf("input_1_offset = %d, input_1_mult = %d, input_1_shift = %d\r\n", input_1_offset, input_1_mult, input_1_shift);
+        printf("input_2_offset = %d, input_2_mult = %d, input_2_shift = %d\r\n", input_2_offset, input_2_mult, input_2_shift);
+        printf("left_shift = %d\r\n", left_shift);
+        printf("out_offset = %d\r\n", out_offset);
+        printf("out_mult = 0x%x, out_shift = 0x%x\r\n", out_mult, out_shift);
+
+        if (add_s16_layer_num == LAYER_NUM) {
+
+            printf("input_1_vect(%d):\n", block_size);
+            for (int i = 0; i < block_size; i++) {
+                printf("0x%x,\n", (uint16_t)pinput_1_vect[i]);
+            }
+            printf("\r\n");
+            printf("input_2_vect(%d):\n", block_size);
+            for (int i = 0; i < block_size; i++) {
+                printf("0x%x,\n", (uint16_t)pinput_2_vect[i]);
+            }
+            printf("\r\n");
+            printf("output(%d):\n", block_size);
+            for (int i = 0; i < block_size; i++) {
+                printf("0x%x,\n", (uint16_t)poutput[i]);
+            }
+        }
+#endif
+
   }
   return RISCV_NMSIS_NN_SUCCESS;
 }

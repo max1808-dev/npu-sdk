@@ -108,11 +108,7 @@ riscv_nmsis_nn_status riscv_elementwise_mul_s8(const int8_t *input_1_vect,
     element_mul_layer_num++;
 #ifdef NACC_ELEMENT_MUL_ALT
     if (element_mul_layer_num >= 0) {
-#if DEBUG
-        int8_t *pinput_1_vect = input_1_vect;
-        int8_t *pinput_2_vect = input_2_vect;
-        int8_t *poutput = output;
-#endif
+
     #ifdef MISC_HAS_NACC0_RST
     nacc0_set_rst(DISABLE);
     nacc0_set_rst(ENABLE);
@@ -212,17 +208,17 @@ riscv_nmsis_nn_status riscv_elementwise_mul_s8(const int8_t *input_1_vect,
     
             printf("input_1_vect(%d):\n", input1_block_size);
             for (int i = 0; i < input1_block_size; i++) {
-                printf("0x%x,\n", (uint8_t)pinput_1_vect[i]);
+                printf("0x%x,\n", (uint8_t)input_1_vect[i]);
             }
             printf("\r\n");
             printf("input_2_vect(%d):\n", input2_block_size);
             for (int i = 0; i < input2_block_size; i++) {
-                printf("0x%x,\n", (uint8_t)pinput_2_vect[i]);
+                printf("0x%x,\n", (uint8_t)input_2_vect[i]);
             }
             printf("\r\n");
             printf("output(%d):\n", input1_block_size);
             for (int i = 0; i < input1_block_size; i++) {
-                printf("0x%x,\n", (uint8_t)poutput[i]);
+                printf("0x%x,\n", (uint8_t)output[i]);
             }
             printf("\r\n");
             printf("Nacc regs:\r\n");
@@ -332,7 +328,6 @@ riscv_nmsis_nn_status riscv_elementwise_mul_s8(const int8_t *input_1_vect,
             for (int i = 0; i < input1_block_size; i++) {
                 printf("0x%x,\n", (uint8_t)poutput[i]);
             }
-            printf("\r\n");
         }
 #endif
 } /* #ifdef NACC_ELEMENT_MUL_ALT*/

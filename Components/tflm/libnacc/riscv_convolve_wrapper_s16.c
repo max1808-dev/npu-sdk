@@ -80,7 +80,7 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s16(const nmsis_nn_context *ctx,
       rgb_need_pad = 1;
     }
 #ifdef NACC_CONV_ALT
-    if (conv_s16_layer_num >= 0 && rgb_need_pad == 0) {
+    if (conv_s16_layer_num == 3 && rgb_need_pad == 0) {
     #ifdef MISC_HAS_NACC0_RST
     nacc0_set_rst(DISABLE);
     nacc0_set_rst(ENABLE);

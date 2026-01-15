@@ -52,6 +52,7 @@
  */
 extern NACC_HandleTypeDef nacc_hdl;
 extern volatile uint8_t full_trans_done_flg;
+uint32_t mul_s16_layer_num = 0;
 
 #define MAX_CHANEL 2048
 static void findClosestFactors(int N, int *A, int *B) {
@@ -93,7 +94,9 @@ riscv_nmsis_nn_status riscv_elementwise_mul_s16(const int16_t *input_1_vect,
                                             const int32_t out_activation_max,
                                             const int32_t block_size)
 {
+  mul_s16_layer_num++;
 #ifdef NACC_ELEMENT_MUL_ALT
+  if (mul_s16_layer_num >= 0) {
     #ifdef MISC_HAS_NACC0_RST
     nacc0_set_rst(DISABLE);
     nacc0_set_rst(ENABLE);
@@ -171,7 +174,48 @@ riscv_nmsis_nn_status riscv_elementwise_mul_s16(const int16_t *input_1_vect,
     while(!full_trans_done_flg);
     full_trans_done_flg = 0;
     EnableDCache();
-#else
+#if DEBUG
+        printf("nacc element mul layer = %d \r\n", mul_s16_layer_num);
+        printf("block_size = %d \r\n", block_size);
+        printf("input1_h = %d, input1_w = %d, input1_c = %d\r\n", H,  W, C);
+        printf("input2_h = %d, input2_w = %d, input2_c = %d\r\n", H,  W, C);
+        printf("out_activation_min = %d, out_activation_max = %d\r\n", out_activation_min, out_activation_max);
+        printf("input_1_offset = %d\r\n", input_1_offset);
+        printf("input_2_offset = %d\n", input_2_offset);
+        printf("out_offset = %d\r\n", out_offset);
+        printf("out_mult = 0x%x, out_shift = 0x%x\r\n", out_mult, out_shift);
+
+        if (element_mul_layer_num == LAYER_NUM) {
+
+            printf("input_1_vect(%d):\n", input1_block_size);
+            for (int i = 0; i < input1_block_size; i++) {
+                printf("0x%x,\n", (uint16_t)input_1_vect[i]);
+            }
+            printf("\r\n");
+            printf("input_2_vect(%d):\n", input2_block_size);
+            for (int i = 0; i < input2_block_size; i++) {
+                printf("0x%x,\n", (uint16_t)input_2_vect[i]);
+            }
+            printf("\r\n");
+            printf("output(%d):\n", input1_block_size);
+            for (int i = 0; i < input1_block_size; i++) {
+                printf("0x%x,\n", (uint16_t)output[i]);
+            }
+            printf("\r\n");
+            printf("Nacc regs:\r\n");
+            for (int i = 0; i < 0xFF; i += 4) {
+              printf("reg_addr = %x, reg = %x\r\n", i, *(uint32_t *)(NACC0_BASE + i));
+            }
+        }
+#endif
+} else
+#endif
+  {
+#if DEBUG
+        int16_t *pinput_1_vect = input_1_vect;
+        int16_t *pinput_2_vect = input_2_vect;
+        int16_t *poutput = output;
+#endif
     int32_t loop_count;
     int32_t input_1;
     int32_t input_2;
@@ -197,8 +241,35 @@ riscv_nmsis_nn_status riscv_elementwise_mul_s16(const int16_t *input_1_vect,
         /* Decrement loop counter */
         loop_count--;
     }
+#if DEBUG
+        printf("c element mul layer = %d \r\n", mul_s16_layer_num);
+        printf("block_size = %d \r\n", block_size);
 
-#endif /* #ifdef NACC_ELEMENT_MUL_ALT*/
+        printf("out_activation_min = %d, out_activation_max = %d\r\n", out_activation_min, out_activation_max);
+        printf("input_1_offset = %d\r\n", input_1_offset);
+        printf("input_2_offset = %d\n", input_2_offset);
+        printf("out_offset = %d\r\n", out_offset);
+        printf("out_mult = 0x%x, out_shift = 0x%x\r\n", out_mult, out_shift);
+
+        if (mul_s16_layer_num == LAYER_NUM) {
+
+            printf("input_1_vect(%d):\n", input1_block_size);
+            for (int i = 0; i < input1_block_size; i++) {
+                printf("0x%x,\n", (uint16_t)pinput_1_vect[i]);
+            }
+            printf("\r\n");
+            printf("input_2_vect(%d):\n", input2_block_size);
+            for (int i = 0; i < input2_block_size; i++) {
+                printf("0x%x,\n", (uint16_t)pinput_2_vect[i]);
+            }
+            printf("\r\n");
+            printf("output(%d):\n", input1_block_size);
+            for (int i = 0; i < input1_block_size; i++) {
+                printf("0x%x,\n", (uint16_t)poutput[i]);
+            }
+        }
+#endif
+  }
 
   return RISCV_NMSIS_NN_SUCCESS;
 }

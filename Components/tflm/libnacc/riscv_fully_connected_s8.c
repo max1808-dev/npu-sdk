@@ -292,8 +292,6 @@ riscv_nmsis_nn_status riscv_fully_connected_s8(const nmsis_nn_context *ctx,
     nacc_hdl.QuantParams.shift_val = quant_params->shift;
     nacc_hdl.QuantParams.quant_en = NACC_CTRL_QUANT_ENABLE;
 
-    /* Convolution kernel configuration */
-
     MFlushInvalDCache();
     DisableDCache();
 
