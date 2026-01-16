@@ -336,8 +336,11 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
               in_fm_split_width = (out_fm_split_width - 1) * k_stride_x + k_size_x;
               in_fm_split_left_width = (out_fm_split_left_width - 1) * k_stride_x + k_size_x - padding_x;
             }
-
-            k_one_batch_size_max_temp =  (quant_mult_mem_base - k_size_y * in_fm_split_width - out_fm_split_width) / (k_size_x * k_size_y * in_ch_batch_size + out_fm_split_width/16);
+            if (hnacc->Broadcast.data_in_type == 1) {
+               k_one_batch_size_max_temp =  (quant_mult_mem_base - k_size_y * in_fm_split_width * 2 - out_fm_split_width) / (k_size_x * k_size_y * in_ch_batch_size + out_fm_split_width/16);
+            } else {
+              k_one_batch_size_max_temp =  (quant_mult_mem_base - k_size_y * in_fm_split_width - out_fm_split_width) / (k_size_x * k_size_y * in_ch_batch_size + out_fm_split_width/16);
+            }
             if(broadcast_mode == 1) {
                k_one_batch_size_max = k_one_batch_size_max_temp * (broadcast_num + 1);
                k_one_batch_size = NACC_MAX_DIVISORS(origin_out_fm_ch, k_one_batch_size_max, 128 * (broadcast_num + 1));
