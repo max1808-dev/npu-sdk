@@ -854,7 +854,7 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
         out_fm_mid_split_h_offset    = 0;
   
         dma_out_trans_len = eu_bias_start_offset;
-        if (hnacc->Broadcast.data_in_type == 1) {
+        if (hnacc->Broadcast.data_out_type == 1) {
           dma_out_trans_len *= 2;
         }
 
@@ -893,31 +893,34 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
             quant_mult_mem_base = quant_shift_mem_base;
             if (k_mem_base < quant_mult_mem_base)
                break;
-            }
-            if (k_mem_base > quant_mult_mem_base) {
-               printf("Line[%d] Constraint: memory overflow!!\r\n", __LINE__);
-            }
-      if(broadcast_mode == 2){
-           if(broadcast_num == 0){
-              broadcast_over_en = 0;
-           } else if (broadcast_num == 1){
+        }
+        if (k_mem_base > quant_mult_mem_base) {
+            printf("Line[%d] Constraint: memory overflow!!\r\n", __LINE__);
+            return -1;
+        }
 
-              broadcast_over_en = NACC_BROADCAST_OVER_EN(0x1,out_fm_height);
-           } else if (broadcast_num == 3){
-              broadcast_over_en = NACC_BROADCAST_OVER_EN(0x3,out_fm_height);
-           } else if (broadcast_num == 7){
-              broadcast_over_en = NACC_BROADCAST_OVER_EN(0x7,out_fm_height);
-           } else if (broadcast_num == 15){
-              broadcast_over_en = NACC_BROADCAST_OVER_EN(0xf,out_fm_height);
-           } else if (broadcast_num == 31){
-              broadcast_over_en = NACC_BROADCAST_OVER_EN(0x1f,out_fm_height);
-           }
-           if (out_fm_height/(broadcast_num+1) == 0) {
-             printf("Line[%d] Constraint: out_fm_height should be divisible by broadcast_num  out_fm_height = %d broadcast_num = %d!!\r\n", __LINE__, out_fm_height, broadcast_num+1);
-           }
+        if(broadcast_mode == 2){
+            if(broadcast_num == 0){
+                broadcast_over_en = 0;
+            } else if (broadcast_num == 1){
+
+                broadcast_over_en = NACC_BROADCAST_OVER_EN(0x1,out_fm_height);
+            } else if (broadcast_num == 3){
+                broadcast_over_en = NACC_BROADCAST_OVER_EN(0x3,out_fm_height);
+            } else if (broadcast_num == 7){
+                broadcast_over_en = NACC_BROADCAST_OVER_EN(0x7,out_fm_height);
+            } else if (broadcast_num == 15){
+                broadcast_over_en = NACC_BROADCAST_OVER_EN(0xf,out_fm_height);
+            } else if (broadcast_num == 31){
+                broadcast_over_en = NACC_BROADCAST_OVER_EN(0x1f,out_fm_height);
+            }
+            if (out_fm_height/(broadcast_num+1) == 0) {
+              printf("Line[%d] Constraint: out_fm_height should be divisible by broadcast_num  out_fm_height = %d broadcast_num = %d!!\r\n", __LINE__, out_fm_height, broadcast_num+1);
+              return -1;
+              }
         }else{
-             broadcast_over_en = 0;
-             broadcast_num = 0;
+              broadcast_over_en = 0;
+              broadcast_num = 0;
         }
   
         in_dma_unicast_ov_offset  = 0;

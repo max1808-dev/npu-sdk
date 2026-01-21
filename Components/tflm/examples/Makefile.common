@@ -19,7 +19,8 @@ CXXFLAGS += $(NACC_DEFINES)
 
 CFLAGS += $(NACC_DEFINES)
 
-SRCDIRS += $(NUCLEI_SDK_ROOT)/Components/tflm/libnacc
+SRCDIRS += $(NUCLEI_SDK_ROOT)/Components/tflm/libnacc \
+           $(NUCLEI_SDK_ROOT)/Components/tflm/libnacc/lstm
 
 MIDDLEWARE_TFLM := ${NUCLEI_SDK_ROOT}/Components/tflm
 
