@@ -39,27 +39,19 @@
  */
 
 #ifdef USE_NACC
-#include <stdio.h>
-#include <stdlib.h>
+
 #include "nuclei_sdk_hal.h"
 #include "riscv_nnfunctions.h"
 #include "riscv_nnsupportfunctions.h"
-#include "nmsis_bench.h"
 
-BENCH_DECLARE_VAR()
-/*
- * s8 elementwise add
- *
- * Refer header file for details.
- *
- */
-
-// #define ENABLE_BENCH
-
-/* Note: __SHIFT is expected to be <=0 */
 extern NACC_HandleTypeDef nacc_hdl;
 extern volatile uint8_t full_trans_done_flg;
+
+#define DEBUG 0
+#define LAYER_NUM 0
+
 uint32_t add_s16_layer_num = 0;
+
 
 #define MAX_CHANEL 2048
 static void findClosestFactors(int N, int *A, int *B) {
@@ -89,6 +81,13 @@ static void findClosestFactors(int N, int *A, int *B) {
     *B = best_B;
 }
 
+/*
+ * s16 elementwise add
+ *
+ * Refer header file for details.
+ *
+ */
+/* Note: __SHIFT is expected to be <=0 */
 riscv_nmsis_nn_status riscv_elementwise_add_s16(const int16_t *input_1_vect,
                                             const int16_t *input_2_vect,
                                             const int32_t input_1_offset,
@@ -145,6 +144,7 @@ riscv_nmsis_nn_status riscv_elementwise_add_s16(const int16_t *input_1_vect,
     nacc_hdl.Broadcast.data_out_type = 1;
 
     nacc_hdl.Broadcast.nacc_num = BASIC_BROADCAST_NUM;
+
     if (nacc_hdl.Broadcast.nacc_num == 0 || H <= BASIC_BROADCAST_NUM) {
         nacc_hdl.Broadcast.nacc_mode = 0;
     } else {
@@ -195,18 +195,18 @@ riscv_nmsis_nn_status riscv_elementwise_add_s16(const int16_t *input_1_vect,
     EnableDCache();
 
 #if DEBUG
-        printf("nacc element add layer = %d\r\n", add_s16_layer_num);
-        printf("block_size = %d \r\n", block_size);
-        printf("input1_h = %d, input1_w = %d, input1_c = %d\r\n", H,  W,  C);
-        printf("input2_h = %d, input2_w = %d, input2_c = %d\r\n", H,  W,  C);
-        printf("out_activation_min = %d, out_activation_max = %d\r\n", out_activation_min, out_activation_max);
-        printf("input_1_offset = %d, input_1_mult = %d, input_1_shift = %d\r\n", input_1_offset, input_1_mult, input_1_shift);
-        printf("input_2_offset = %d, input_2_mult = %d, input_2_shift = %d\r\n", input_2_offset, input_2_mult, input_2_shift);
-        printf("left_shift = %d\r\n", left_shift);
-        printf("out_offset = %d\r\n", out_offset);
-        printf("out_mult = 0x%x, out_shift = 0x%x\r\n", out_mult, out_shift);
 
         if (add_s16_layer_num == LAYER_NUM) {
+            printf("nacc element add layer = %d\r\n", add_s16_layer_num);
+            printf("block_size = %d \r\n", block_size);
+            printf("input1_h = %d, input1_w = %d, input1_c = %d\r\n", H,  W,  C);
+            printf("input2_h = %d, input2_w = %d, input2_c = %d\r\n", H,  W,  C);
+            printf("out_activation_min = %d, out_activation_max = %d\r\n", out_activation_min, out_activation_max);
+            printf("input_1_offset = %d, input_1_mult = %d, input_1_shift = %d\r\n", input_1_offset, input_1_mult, input_1_shift);
+            printf("input_2_offset = %d, input_2_mult = %d, input_2_shift = %d\r\n", input_2_offset, input_2_mult, input_2_shift);
+            printf("left_shift = %d\r\n", left_shift);
+            printf("out_offset = %d\r\n", out_offset);
+            printf("out_mult = 0x%x, out_shift = 0x%x\r\n", out_mult, out_shift);
 
             printf("input_1_vect(%d):\n", block_size);
             for (int i = 0; i < block_size; i++) {
@@ -265,17 +265,17 @@ riscv_nmsis_nn_status riscv_elementwise_add_s16(const int16_t *input_1_vect,
         loop_count--;
     }
 #if DEBUG
-        printf("c element add layer = %d\r\n", add_s16_layer_num);
-        printf("block_size = %d \r\n", block_size);
-        printf("out_activation_min = %d, out_activation_max = %d\r\n", out_activation_min, out_activation_max);
-        printf("input_1_offset = %d, input_1_mult = %d, input_1_shift = %d\r\n", input_1_offset, input_1_mult, input_1_shift);
-        printf("input_2_offset = %d, input_2_mult = %d, input_2_shift = %d\r\n", input_2_offset, input_2_mult, input_2_shift);
-        printf("left_shift = %d\r\n", left_shift);
-        printf("out_offset = %d\r\n", out_offset);
-        printf("out_mult = 0x%x, out_shift = 0x%x\r\n", out_mult, out_shift);
+
 
         if (add_s16_layer_num == LAYER_NUM) {
-
+            printf("c element add layer = %d\r\n", add_s16_layer_num);
+            printf("block_size = %d \r\n", block_size);
+            printf("out_activation_min = %d, out_activation_max = %d\r\n", out_activation_min, out_activation_max);
+            printf("input_1_offset = %d, input_1_mult = %d, input_1_shift = %d\r\n", input_1_offset, input_1_mult, input_1_shift);
+            printf("input_2_offset = %d, input_2_mult = %d, input_2_shift = %d\r\n", input_2_offset, input_2_mult, input_2_shift);
+            printf("left_shift = %d\r\n", left_shift);
+            printf("out_offset = %d\r\n", out_offset);
+            printf("out_mult = 0x%x, out_shift = 0x%x\r\n", out_mult, out_shift);
             printf("input_1_vect(%d):\n", block_size);
             for (int i = 0; i < block_size; i++) {
                 printf("0x%x,\n", (uint16_t)pinput_1_vect[i]);
@@ -290,10 +290,12 @@ riscv_nmsis_nn_status riscv_elementwise_add_s16(const int16_t *input_1_vect,
             for (int i = 0; i < block_size; i++) {
                 printf("0x%x,\n", (uint16_t)poutput[i]);
             }
+            printf("\r\n");
         }
 #endif
 
   }
+
   return RISCV_NMSIS_NN_SUCCESS;
 }
 

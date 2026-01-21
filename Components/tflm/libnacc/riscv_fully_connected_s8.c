@@ -30,15 +30,17 @@
  * -------------------------------------------------------------------- */
 
 #ifdef USE_NACC
- #include <stdio.h>
- #include <stdlib.h>
- #include "nuclei_sdk_hal.h"
- #include "riscv_nnfunctions.h"
- #include "riscv_nnsupportfunctions.h"
+#include "nuclei_sdk_hal.h"
+#include "riscv_nnfunctions.h"
+#include "riscv_nnsupportfunctions.h"
 
-/**
- *  @ingroup Public
- */
+extern NACC_HandleTypeDef nacc_hdl;
+extern volatile uint8_t full_trans_done_flg;
+
+#define DEBUG 0
+#define LAYER_NUM 0
+
+uint32_t fullyconnect_layer_num = 0;
 
 /**
  * @addtogroup FC
@@ -174,14 +176,6 @@ riscv_nmsis_nn_status riscv_nn_vec_mat_mult_t_s8(const int8_t *lhs,
  * Refer header file for details.
  *
  */
-extern NACC_HandleTypeDef nacc_hdl;
-extern volatile uint8_t full_trans_done_flg;
-
-uint32_t fullyconnect_layer_num = 0;
-
-#define DEBUG 0
-
-#define LAYER_NUM 0
 
 #define MAX_CHANEL 2048
 static void findClosestFactors(int N, int *A, int *B) {
@@ -237,6 +231,7 @@ riscv_nmsis_nn_status riscv_fully_connected_s8(const nmsis_nn_context *ctx,
     int32_t block_size = input_dims->h * input_dims->w * input_dims->c;
     findClosestFactors(block_size, &W, &C);
     H = W;
+
     /* Register base address */
     nacc_hdl.reg = NACC0;
     nacc_hdl.FcnOps = NACC_FULLYCONNECT;
@@ -281,7 +276,7 @@ riscv_nmsis_nn_status riscv_fully_connected_s8(const nmsis_nn_context *ctx,
     nacc_hdl.ConParams.out_act.min = fc_params->activation.min;
     nacc_hdl.ConParams.out_act.max = fc_params->activation.max;
 
-    /* Convolution parameters configuration */
+    /* Broadcast configuration */
     nacc_hdl.ConParams.actmode.mode = ACT_MODE_NONE;
     nacc_hdl.ConParams.actmode.para = 0;
 
@@ -347,6 +342,7 @@ riscv_nmsis_nn_status riscv_fully_connected_s8(const nmsis_nn_context *ctx,
             printf("0x%x,\n", (uint8_t)output[i]);
         }
         printf("\r\n");
+        printf("Nacc regs:\r\n");
         for (int i = 0; i < 0xFF; i += 4) {
             printf("reg_addr = %x, reg = %x\r\n", i, *(uint32_t *)(NACC0_BASE + i));
         }
@@ -358,7 +354,7 @@ riscv_nmsis_nn_status riscv_fully_connected_s8(const nmsis_nn_context *ctx,
 
   } else
 
-#endif /* #ifdef NACC_ELEMENT_ADD_ALT */
+#endif /* #ifdef NACC_FULLYCONNECT_ALT */
   {
     uint32_t *pbias = bias;
     uint8_t *pinput = input;
@@ -398,7 +394,7 @@ riscv_nmsis_nn_status riscv_fully_connected_s8(const nmsis_nn_context *ctx,
     const int32_t rhs_rows = output_dims->c;
     const int32_t activation_min = fc_params->activation.min;
     const int32_t activation_max = fc_params->activation.max;
-    
+
     if (fullyconnect_layer_num == LAYER_NUM) {
 
         printf("c fullyconnect layer = %d\r\n", fullyconnect_layer_num);

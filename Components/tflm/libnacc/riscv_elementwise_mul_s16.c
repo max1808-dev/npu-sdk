@@ -19,7 +19,7 @@
 
 /* ----------------------------------------------------------------------
  * Project:      NMSIS NN Library
- * Title:        riscv_elementwise_mul_s8
+ * Title:        riscv_elementwise_mul_s16
  * Description:  Element wise multiplication
  *
  * $Date:        3 Februari 2022
@@ -39,19 +39,16 @@
  */
 
 #ifdef USE_NACC
-#include <stdio.h>
-#include <stdlib.h>
 #include "nuclei_sdk_hal.h"
 #include "riscv_nnfunctions.h"
 #include "riscv_nnsupportfunctions.h"
-/**
- * @brief s8 element wise multiplication of two vectors
- *
- * @note   Refer header file for details.
- *
- */
+
 extern NACC_HandleTypeDef nacc_hdl;
 extern volatile uint8_t full_trans_done_flg;
+
+#define DEBUG 0
+#define LAYER_NUM 0
+
 uint32_t mul_s16_layer_num = 0;
 
 #define MAX_CHANEL 2048
@@ -82,6 +79,12 @@ static void findClosestFactors(int N, int *A, int *B) {
     *B = best_B;
 }
 
+/**
+ * @brief s16 element wise multiplication of two vectors
+ *
+ * @note   Refer header file for details.
+ *
+ */
 riscv_nmsis_nn_status riscv_elementwise_mul_s16(const int16_t *input_1_vect,
                                             const int16_t *input_2_vect,
                                             const int32_t input_1_offset,
@@ -132,7 +135,7 @@ riscv_nmsis_nn_status riscv_elementwise_mul_s16(const int16_t *input_1_vect,
     nacc_hdl.Broadcast.data_out_type = 1;
 
     nacc_hdl.Broadcast.nacc_num = BASIC_BROADCAST_NUM;
-    if (nacc_hdl.Broadcast.nacc_num == 0) {
+    if (nacc_hdl.Broadcast.nacc_num == 0 || H <= BASIC_BROADCAST_NUM) {
         nacc_hdl.Broadcast.nacc_mode = 0;
     } else {
         nacc_hdl.Broadcast.nacc_mode = 2;
@@ -209,7 +212,7 @@ riscv_nmsis_nn_status riscv_elementwise_mul_s16(const int16_t *input_1_vect,
         }
 #endif
 } else
-#endif
+#endif  /* #ifdef NACC_ELEMENT_MUL_ALT*/
   {
 #if DEBUG
         int16_t *pinput_1_vect = input_1_vect;
@@ -247,7 +250,7 @@ riscv_nmsis_nn_status riscv_elementwise_mul_s16(const int16_t *input_1_vect,
 
         printf("out_activation_min = %d, out_activation_max = %d\r\n", out_activation_min, out_activation_max);
         printf("input_1_offset = %d\r\n", input_1_offset);
-        printf("input_2_offset = %d\n", input_2_offset);
+        printf("input_2_offset = %d\r\n", input_2_offset);
         printf("out_offset = %d\r\n", out_offset);
         printf("out_mult = 0x%x, out_shift = 0x%x\r\n", out_mult, out_shift);
 

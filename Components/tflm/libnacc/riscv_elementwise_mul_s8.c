@@ -39,24 +39,19 @@
  */
 
 #ifdef USE_NACC
-#include <stdio.h>
-#include <stdlib.h>
 #include "nuclei_sdk_hal.h"
 #include "riscv_nnfunctions.h"
 #include "riscv_nnsupportfunctions.h"
-/**
- * @brief s8 element wise multiplication of two vectors
- *
- * @note   Refer header file for details.
- *
- */
+
 extern NACC_HandleTypeDef nacc_hdl;
 extern volatile uint8_t full_trans_done_flg;
-uint32_t element_mul_layer_num = 0;
 
 #define DEBUG 0
-
 #define LAYER_NUM 0
+
+uint32_t element_mul_layer_num = 0;
+
+
 #define MAX_CHANEL 2048
 static void findClosestFactors(int N, int *A, int *B) {
     int max_B = MAX_CHANEL;
@@ -84,6 +79,13 @@ static void findClosestFactors(int N, int *A, int *B) {
     *A = best_A;
     *B = best_B;
 }
+
+/**
+ * @brief s8 element wise multiplication of two vectors
+ *
+ * @note   Refer header file for details.
+ *
+ */
 riscv_nmsis_nn_status riscv_elementwise_mul_s8(const int8_t *input_1_vect,
                                   const int8_t *input_2_vect,
                                   const int32_t input_1_offset,
@@ -229,7 +231,7 @@ riscv_nmsis_nn_status riscv_elementwise_mul_s8(const int8_t *input_1_vect,
 #endif
 
 } else
-#endif
+#endif  /* #ifdef NACC_ELEMENT_MUL_ALT*/
   {
 #if DEBUG
         int8_t *pinput_1_vect = input_1_vect;
@@ -330,7 +332,7 @@ riscv_nmsis_nn_status riscv_elementwise_mul_s8(const int8_t *input_1_vect,
             }
         }
 #endif
-} /* #ifdef NACC_ELEMENT_MUL_ALT*/
+  }
 
   return RISCV_NMSIS_NN_SUCCESS;
 }

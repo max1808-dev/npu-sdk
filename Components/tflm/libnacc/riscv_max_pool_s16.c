@@ -38,11 +38,17 @@
  * @{
  */
 #ifdef USE_NACC
-
 #include "nuclei_sdk_hal.h"
-#include "nmsis_bench.h"
 #include "riscv_nnfunctions.h"
 #include "riscv_nnsupportfunctions.h"
+
+extern NACC_HandleTypeDef nacc_hdl;
+extern volatile uint8_t full_trans_done_flg;
+
+#define DEBUG 0
+#define LAYER_NUM 0
+
+uint32_t max_pool_s16_layer_num = 0;
 
 /*
  * Optimized s16 max pooling function
@@ -50,11 +56,6 @@
  * Refer to header file for details.
  *
  */
-
-extern NACC_HandleTypeDef nacc_hdl;
-extern volatile uint8_t full_trans_done_flg;
-uint32_t max_pool_s16_layer_num = 0;
-
 riscv_nmsis_nn_status riscv_max_pool_s16(const nmsis_nn_context *ctx,
                                     const nmsis_nn_pool_params *pool_params,
                                     const nmsis_nn_dims *input_dims,
@@ -112,7 +113,6 @@ riscv_nmsis_nn_status riscv_max_pool_s16(const nmsis_nn_context *ctx,
     nacc_hdl.ConParams.padding.h = pad_y;
     nacc_hdl.ConParams.padding.w = pad_x;
 
-
     nacc_hdl.ConParams.out_act.min = act_min;
     nacc_hdl.ConParams.out_act.max = act_max;
 
@@ -169,6 +169,7 @@ riscv_nmsis_nn_status riscv_max_pool_s16(const nmsis_nn_context *ctx,
             printf("0x%x,\n", (uint16_t)dst[i]);
         }
         printf("\r\n");
+        printf("Nacc regs:\r\n");
         for (int i = 0; i < 0xFF; i += 4) {
             printf("reg_addr = %x, reg = %x\r\n", i, *(uint32_t *)(NACC0_BASE + i));
         }
@@ -206,7 +207,7 @@ riscv_nmsis_nn_status riscv_max_pool_s16(const nmsis_nn_context *ctx,
         }
     }
 #if DEBUG
-
+    if (max_pool_s16_layer_num == LAYER_NUM) {
         printf("c max pool layer = %d\r\n", max_pool_s16_layer_num);
         printf("basic_input(%dx%dx%d):\n", input_y, input_x, ch_src);
         printf("kernel(%dx%d):\n",  kernel_y, kernel_x);
@@ -224,6 +225,8 @@ riscv_nmsis_nn_status riscv_max_pool_s16(const nmsis_nn_context *ctx,
         for (int i = 0; i < output_y * output_x * ch_src; i++) {
             printf("0x%x,\n", (uint16_t)dst[i]);
         }
+        printf("\r\n");
+    }
 #endif
   }
   return RISCV_NMSIS_NN_SUCCESS;

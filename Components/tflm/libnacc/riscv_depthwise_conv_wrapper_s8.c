@@ -40,10 +40,18 @@
  */
 #ifdef USE_NACC
 
-#include <stdio.h>
-#include <stdlib.h>
 #include "nuclei_sdk_hal.h"
 #include "riscv_nnfunctions.h"
+#include "riscv_nnsupportfunctions.h"
+
+extern NACC_HandleTypeDef nacc_hdl;
+extern volatile uint8_t full_trans_done_flg;
+
+#define DEBUG 0
+#define LAYER_NUM 0
+
+uint32_t depth_layer_num = 0;
+;
 
 /*
  *  s8 Depthwise conv wrapper function
@@ -51,14 +59,6 @@
  *  Refer header file for details.
  *
  */
-#define DEBUG 0
-
-#define LAYER_NUM 0
-
-uint32_t depth_layer_num = 0;
-extern NACC_HandleTypeDef nacc_hdl;
-extern volatile uint8_t full_trans_done_flg;
-
 riscv_nmsis_nn_status riscv_depthwise_conv_wrapper_s8(const nmsis_nn_context *ctx,
                                                   const nmsis_nn_dw_conv_params *dw_conv_params,
                                                   const nmsis_nn_per_channel_quant_params *quant_params,
@@ -163,40 +163,16 @@ riscv_nmsis_nn_status riscv_depthwise_conv_wrapper_s8(const nmsis_nn_context *ct
     const uint16_t stride_y = dw_conv_params->stride.h;
     const int32_t dilation_x = dw_conv_params->dilation.w;
     const int32_t dilation_y = dw_conv_params->dilation.h;
-    const int32_t out_offset = dw_conv_params->output_offset;
-    const int32_t out_activation_min = dw_conv_params->activation.min;
-    const int32_t out_activation_max = dw_conv_params->activation.max;
-    const int32_t rhs_cols = kernel_x * kernel_y * input_ch;
+    const int32_t output_offset = dw_conv_params->output_offset;
+    const int32_t output_activation_min = dw_conv_params->activation.min;
+    const int32_t output_activation_max = dw_conv_params->activation.max;
     const int32_t input_offset = dw_conv_params->input_offset;
+    const int32_t ch_mult = dw_conv_params->ch_mult;
 
     int32_t *output_mult = quant_params->multiplier;
     int32_t *output_shift = quant_params->shift;
 
     if (depth_layer_num == LAYER_NUM) {
-        const int32_t input_batches = input_dims->n;
-        const uint16_t input_x = input_dims->w;
-        const uint16_t input_y = input_dims->h;
-        const uint16_t input_ch = input_dims->c;
-        const uint16_t kernel_x = filter_dims->w;
-        const uint16_t kernel_y = filter_dims->h;
-        const uint16_t output_x = output_dims->w;
-        const uint16_t output_y = output_dims->h;
-        const uint16_t output_ch = output_dims->c;
-
-        const uint16_t pad_x = dw_conv_params->padding.w;
-        const uint16_t pad_y = dw_conv_params->padding.h;
-        const uint16_t stride_x = dw_conv_params->stride.w;
-        const uint16_t stride_y = dw_conv_params->stride.h;
-        const int32_t dilation_x = dw_conv_params->dilation.w;
-        const int32_t dilation_y = dw_conv_params->dilation.h;
-        const int32_t output_offset = dw_conv_params->output_offset;
-        const int32_t output_activation_min = dw_conv_params->activation.min;
-        const int32_t output_activation_max = dw_conv_params->activation.max;
-        const int32_t input_offset = dw_conv_params->input_offset;
-        const int32_t ch_mult = dw_conv_params->ch_mult;
-
-        int32_t *output_mult = quant_params->multiplier;
-        int32_t *output_shift = quant_params->shift;
 
         printf("nacc dwconv layer = %d\r\n", depth_layer_num);
         printf("basic_input(%dx%dx%d):\n", input_y, input_x, input_ch);
@@ -239,7 +215,6 @@ riscv_nmsis_nn_status riscv_depthwise_conv_wrapper_s8(const nmsis_nn_context *ct
             printf("0x%x,\n", (uint8_t)output[i]);
         }
         printf("\r\n");
-
         printf("Nacc regs:\r\n");
         for (int i = 0; i < 0xFF; i += 4) {
               printf("reg_addr = %x, reg = %x\r\n", i, *(uint32_t *)(NACC0_BASE + i));
@@ -251,7 +226,7 @@ riscv_nmsis_nn_status riscv_depthwise_conv_wrapper_s8(const nmsis_nn_context *ct
     return RISCV_NMSIS_NN_SUCCESS;
 
   } else
-#endif
+#endif /* #ifdef NACC_DEPTH_CONV_ALT */
   {
     riscv_nmsis_nn_status status = RISCV_NMSIS_NN_SUCCESS;
     if (1 == dw_conv_params->ch_mult && input_dims->n == 1 && dw_conv_params->dilation.w == 1 &&
@@ -302,7 +277,7 @@ riscv_nmsis_nn_status riscv_depthwise_conv_wrapper_s8(const nmsis_nn_context *ct
                                        output);
     }
 
-      if (depth_layer_num == LAYER_NUM) {
+#if DEBUG
         const int32_t input_batches = input_dims->n;
         const uint16_t input_x = input_dims->w;
         const uint16_t input_y = input_dims->h;
@@ -328,6 +303,7 @@ riscv_nmsis_nn_status riscv_depthwise_conv_wrapper_s8(const nmsis_nn_context *ct
         int32_t *output_mult = quant_params->multiplier;
         int32_t *output_shift = quant_params->shift;
 
+      if (depth_layer_num == LAYER_NUM) {
         printf("c depthwise layer = %d, ctx_size = %d\r\n", depth_layer_num, ctx->size);
         printf("basic_input(%dx%dx%d):\n", input_y, input_x, input_ch);
         printf("basic_weights(%dx%dx%dx%d):\n", output_ch, kernel_y, kernel_x, input_ch);
@@ -371,6 +347,7 @@ riscv_nmsis_nn_status riscv_depthwise_conv_wrapper_s8(const nmsis_nn_context *ct
         printf("\r\n");
 
      }
+#endif
     /* Return to application */
     return status;
   }

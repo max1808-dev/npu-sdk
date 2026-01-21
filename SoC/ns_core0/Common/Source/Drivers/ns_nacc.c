@@ -276,6 +276,7 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
     uint32_t out_fm_split_ov_height = 0;
     uint32_t out_fm_split_avg_height = 0;
     uint32_t full_ker_size = 0;
+    uint32_t in_fm_split_width_max;
 
     uint32_t val;
 
@@ -300,9 +301,11 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
     uint32_t origin_out_fm_ch = out_fm_ch;
     uint32_t origin_in_fm_ch = in_fm_ch;
 
+    in_fm_split_width_max = 20;
     if (hnacc->Broadcast.data_in_type == 1) {
       out_fm_ch *= 2;
       in_fm_ch *= 2;
+      in_fm_split_width_max = 10;
     }
 
     bias_mem_base = 511 - ((out_fm_ch + 15) / 16);
@@ -360,11 +363,11 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
               temp_res_batch_size = (eu_bias_start_offset + 15) / 16;
             }
             k_batch_size = origin_out_fm_ch / k_one_batch_size;
-            if (in_fm_ch != 3) {
+            if (origin_in_fm_ch != 3) {
                 if ((k_one_batch_size_max_temp < quant_mult_mem_base) && (k_one_batch_size_max_temp > 0) && (out_fm_width % out_fm_split_bit >= padding_x) && (out_fm_split_width * temp_res_batch_size <= 256))
                   break;
             } else {
-                if ((k_one_batch_size_max_temp < quant_mult_mem_base) && (k_one_batch_size_max_temp > 0) && (out_fm_width % out_fm_split_bit >= padding_x) && (in_fm_split_width <= 20) && (out_fm_split_size > 0) && (out_fm_split_width * temp_res_batch_size <= 256))
+                if ((k_one_batch_size_max_temp < quant_mult_mem_base) && (k_one_batch_size_max_temp > 0) && (out_fm_width % out_fm_split_bit >= padding_x) && (in_fm_split_width <= in_fm_split_width_max) && (out_fm_split_size > 0) && (out_fm_split_width * temp_res_batch_size <= 256))
                   break;
             }
         }

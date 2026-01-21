@@ -19,8 +19,8 @@
 
 /* ----------------------------------------------------------------------
  * Project:      NMSIS NN Library
- * Title:        riscv_convolve_wrapper_s8.c
- * Description:  s8 convolution layer wrapper function with the main purpose to call the optimal kernel available in
+ * Title:        riscv_convolve_wrapper_s16.c
+ * Description:  s16 convolution layer wrapper function with the main purpose to call the optimal kernel available in
  * nmsis-nn to perform the convolution.
  *
  * $Date:        8 March 2023
@@ -40,10 +40,17 @@
  */
 #ifdef USE_NACC
 
-#include <stdio.h>
-#include <stdlib.h>
 #include "nuclei_sdk_hal.h"
 #include "riscv_nnfunctions.h"
+#include "riscv_nnsupportfunctions.h"
+
+extern NACC_HandleTypeDef nacc_hdl;
+extern volatile uint8_t full_trans_done_flg;
+
+#define DEBUG 0
+#define LAYER_NUM 0
+
+uint32_t conv_s16_layer_num = 0;
 
 /*
  * Convolution layer
@@ -51,15 +58,6 @@
  * Refer header file for details.
  *
  */
-
-extern NACC_HandleTypeDef nacc_hdl;
-extern volatile uint8_t full_trans_done_flg;
-uint32_t conv_s16_layer_num = 0;
-
-#define DEBUG 0
-
-#define LAYER_NUM 0
-
 riscv_nmsis_nn_status riscv_convolve_wrapper_s16(const nmsis_nn_context *ctx,
                                              const nmsis_nn_conv_params *conv_params,
                                              const nmsis_nn_per_channel_quant_params *quant_params,
@@ -74,13 +72,13 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s16(const nmsis_nn_context *ctx,
 {
 
     conv_s16_layer_num++;
-    int16_t rgb_need_pad = 0;
     /* if input_ch = 3, need pad before */
+    int16_t rgb_need_pad = 0;
     if ((input_dims->c == 3) && (conv_params->padding.w != 0 || conv_params->padding.h != 0)) {
-      rgb_need_pad = 1;
+        rgb_need_pad = 1;
     }
 #ifdef NACC_CONV_ALT
-    if (conv_s16_layer_num == 3 && rgb_need_pad == 0) {
+    if (conv_s16_layer_num >= 0 && rgb_need_pad == 0) {
     #ifdef MISC_HAS_NACC0_RST
     nacc0_set_rst(DISABLE);
     nacc0_set_rst(ENABLE);
@@ -118,6 +116,7 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s16(const nmsis_nn_context *ctx,
     nacc_hdl.Broadcast.data_in_type = 1;
     nacc_hdl.Broadcast.data_out_type = 1;
 
+    /* Broadcast configuration */
     nacc_hdl.Broadcast.nacc_num = BASIC_BROADCAST_NUM;
     if (nacc_hdl.Broadcast.nacc_num == 0) {
         nacc_hdl.Broadcast.nacc_mode = 0;
@@ -134,7 +133,6 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s16(const nmsis_nn_context *ctx,
     nacc_hdl.ConParams.out_act.min = conv_params->activation.min;
     nacc_hdl.ConParams.out_act.max = conv_params->activation.max;
 
-    /* Convolution parameters configuration */
     //nacc_hdl.ConParams.actmode.lut_addr = ADDR32(sigmoidTable_q7);
     nacc_hdl.ConParams.actmode.mode = ACT_MODE_NONE;
     nacc_hdl.ConParams.actmode.para = 0;
@@ -228,7 +226,6 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s16(const nmsis_nn_context *ctx,
             printf("0x%x,\n", (uint16_t)output_data[i]);
         }
         printf("\r\n");
-
         printf("Nacc regs:\r\n");
         for (int i = 0; i < 0xFF; i += 4) {
               printf("reg_addr = %x, reg = %x\r\n", i, *(uint32_t *)(NACC0_BASE + i));
@@ -327,8 +324,10 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s16(const nmsis_nn_context *ctx,
     }
 
 #endif
+
     return ret;
   }
+
 }
 
 #endif /* #ifdef USE_NACC */

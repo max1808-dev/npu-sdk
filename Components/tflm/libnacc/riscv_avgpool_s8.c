@@ -43,19 +43,21 @@
 #include "riscv_nnfunctions.h"
 #include "riscv_nnsupportfunctions.h"
 
-#define DEBUG 0
 
+extern NACC_HandleTypeDef nacc_hdl;
+extern volatile uint8_t full_trans_done_flg;
+
+#define DEBUG 0
 #define LAYER_NUM 0
+
+uint32_t avg_pool_layer_num = 0;
+
 /*
  * s8 average pooling function
  *
  * Refer to header file for details.
  *
  */
-extern NACC_HandleTypeDef nacc_hdl;
-extern volatile uint8_t full_trans_done_flg;
-uint32_t avg_pool_layer_num = 0;
-
 riscv_nmsis_nn_status riscv_avgpool_s8(const nmsis_nn_context *ctx,
                                    const nmsis_nn_pool_params *pool_params,
                                    const nmsis_nn_dims *input_dims,
@@ -81,6 +83,7 @@ riscv_nmsis_nn_status riscv_avgpool_s8(const nmsis_nn_context *ctx,
 
     avg_pool_layer_num++;
 #ifdef NACC_AVGPOOL_ALT
+  /* The average pooling only support 2x2 */
   if (kernel_x == 2 && kernel_y == 2 && (avg_pool_layer_num >= 0)) {
     #ifdef MISC_HAS_NACC0_RST
     nacc0_set_rst(DISABLE);
@@ -100,7 +103,7 @@ riscv_nmsis_nn_status riscv_avgpool_s8(const nmsis_nn_context *ctx,
     nacc_hdl.OutFm.dims.h = output_y;
     nacc_hdl.OutFm.dims.w = output_x;
     nacc_hdl.OutFm.dims.c = ch_src;
-    /* Convolution kernel configuration */
+    /* kernel configuration */
     nacc_hdl.Kernel.dims.h = kernel_y;
     nacc_hdl.Kernel.dims.w = kernel_x;
     nacc_hdl.Kernel.stride.h = stride_y;
@@ -117,7 +120,7 @@ riscv_nmsis_nn_status riscv_avgpool_s8(const nmsis_nn_context *ctx,
     nacc_hdl.ConParams.out_act.min = act_min;
     nacc_hdl.ConParams.out_act.max = act_max;
 
-    /* Convolution parameters configuration */
+    /* Broadcast configuration */
     nacc_hdl.Broadcast.nacc_num = BASIC_BROADCAST_NUM;
     if (nacc_hdl.Broadcast.nacc_num == 0) {
         nacc_hdl.Broadcast.nacc_mode = 0;
@@ -154,9 +157,9 @@ riscv_nmsis_nn_status riscv_avgpool_s8(const nmsis_nn_context *ctx,
     if (avg_pool_layer_num == LAYER_NUM) {
 
         printf("nacc max pool layer = %d\r\n", avg_pool_layer_num);
-        printf("basic_input(%dx%dx%d):\n", input_y, input_x, ch_src);
+        printf("input(%dx%dx%d):\n", input_y, input_x, ch_src);
         printf("kernel(%dx%d):\n",  kernel_y, kernel_x);
-        printf("output_dims = %dx%dx%d\r\n", output_y, output_x, ch_src);
+        printf("output(%dx%dx%d)\r\n", output_y, output_x, ch_src);
         printf("stride_x = %d, stride_y = %d\r\n", stride_x, stride_y);
         printf("pad_x = %d, pad_y = %d\r\n", pad_x, pad_y);
         printf("act_min = %d, act_max = %d\r\n", act_min, act_max);
@@ -171,6 +174,7 @@ riscv_nmsis_nn_status riscv_avgpool_s8(const nmsis_nn_context *ctx,
             printf("0x%x,\n", (uint8_t)dst[i]);
         }
         printf("\r\n");
+        printf("Nacc regs:\r\n");
         for (int i = 0; i < 0xFF; i += 4) {
             printf("reg_addr = %x, reg = %x\r\n", i, *(uint32_t *)(NACC0_BASE + i));
         }
@@ -217,6 +221,7 @@ riscv_nmsis_nn_status riscv_avgpool_s8(const nmsis_nn_context *ctx,
     }
 #if DEBUG
 
+    if (avg_pool_layer_num == LAYER_NUM) {
         printf("c max pool layer = %d\r\n", avg_pool_layer_num);
         printf("basic_input(%dx%dx%d):\n", input_y, input_x, ch_src);
         printf("kernel(%dx%d):\n",  kernel_y, kernel_x);
@@ -235,6 +240,8 @@ riscv_nmsis_nn_status riscv_avgpool_s8(const nmsis_nn_context *ctx,
             printf("0x%x,\n", (uint8_t)dst[i]);
         }
         printf("\r\n");
+    }
+
 #endif
   }
   return RISCV_NMSIS_NN_SUCCESS;

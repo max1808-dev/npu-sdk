@@ -40,13 +40,16 @@
 #ifdef USE_NACC
 
 #include "nuclei_sdk_hal.h"
-#include "nmsis_bench.h"
 #include "riscv_nnfunctions.h"
 #include "riscv_nnsupportfunctions.h"
 
-#define DEBUG 0
+extern NACC_HandleTypeDef nacc_hdl;
+extern volatile uint8_t full_trans_done_flg;
 
+#define DEBUG 0
 #define LAYER_NUM 0
+
+uint32_t max_pool_layer_num = 0;
 
 /*
  * Optimized s8 max pooling function
@@ -54,10 +57,6 @@
  * Refer to header file for details.
  *
  */
-
-extern NACC_HandleTypeDef nacc_hdl;
-extern volatile uint8_t full_trans_done_flg;
-uint32_t max_pool_layer_num = 0;
 
 riscv_nmsis_nn_status riscv_max_pool_s8(const nmsis_nn_context *ctx,
                                     const nmsis_nn_pool_params *pool_params,
@@ -173,6 +172,7 @@ riscv_nmsis_nn_status riscv_max_pool_s8(const nmsis_nn_context *ctx,
             printf("0x%x,\n", (uint8_t)dst[i]);
         }
         printf("\r\n");
+        printf("Nacc regs:\r\n");
         for (int i = 0; i < 0xFF; i += 4) {
             printf("reg_addr = %x, reg = %x\r\n", i, *(uint32_t *)(NACC0_BASE + i));
         }
@@ -210,7 +210,7 @@ riscv_nmsis_nn_status riscv_max_pool_s8(const nmsis_nn_context *ctx,
         }
     }
 #if DEBUG
-
+    if (max_pool_layer_num == LAYER_NUM) {
         printf("c max pool layer = %d\r\n", max_pool_layer_num);
         printf("basic_input(%dx%dx%d):\n", input_y, input_x, ch_src);
         printf("kernel(%dx%d):\n",  kernel_y, kernel_x);
@@ -229,6 +229,7 @@ riscv_nmsis_nn_status riscv_max_pool_s8(const nmsis_nn_context *ctx,
             printf("0x%x,\n", (uint8_t)dst[i]);
         }
         printf("\r\n");
+    }
 #endif
   }
   return RISCV_NMSIS_NN_SUCCESS;

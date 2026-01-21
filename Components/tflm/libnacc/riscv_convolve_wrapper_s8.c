@@ -39,27 +39,24 @@
  * @{
  */
 #ifdef USE_NACC
-
-#include <stdio.h>
 #include <stdlib.h>
 #include "nuclei_sdk_hal.h"
 #include "riscv_nnfunctions.h"
+#include "riscv_nnsupportfunctions.h"
 
+extern NACC_HandleTypeDef nacc_hdl;
+extern volatile uint8_t full_trans_done_flg;
+
+#define DEBUG 0
+#define LAYER_NUM 0
+
+uint32_t conv_layer_num = 0;
 /*
  * Convolution layer
  *
  * Refer header file for details.
  *
  */
-
-extern NACC_HandleTypeDef nacc_hdl;
-extern volatile uint8_t full_trans_done_flg;
-uint32_t conv_layer_num = 0;
-
-#define DEBUG 0
-
-#define LAYER_NUM 0
-
 riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
                                             const nmsis_nn_conv_params *conv_params,
                                             const nmsis_nn_per_channel_quant_params *quant_params,
@@ -136,6 +133,7 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
     nacc_hdl.Broadcast.data_in_type = 0;
     nacc_hdl.Broadcast.data_out_type = 0;
 
+    /* Broadcast configuration */
     nacc_hdl.Broadcast.nacc_num = BASIC_BROADCAST_NUM;
     if (nacc_hdl.Broadcast.nacc_num == 0) {
         nacc_hdl.Broadcast.nacc_mode = 0;
@@ -152,7 +150,6 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
     nacc_hdl.ConParams.out_act.min = conv_params->activation.min;
     nacc_hdl.ConParams.out_act.max = conv_params->activation.max;
 
-    /* Convolution parameters configuration */
     // nacc_hdl.ConParams.actmode.lut_addr = ADDR32(sigmoidTable_q7);
     nacc_hdl.ConParams.actmode.mode = ACT_MODE_NONE;
     nacc_hdl.ConParams.actmode.para = 0;
@@ -247,7 +244,6 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
             printf("0x%x,\n", (uint8_t)output_data[i]);
         }
         printf("\r\n");
-
         printf("Nacc regs:\r\n");
         for (int i = 0; i < 0xFF; i += 4) {
               printf("reg_addr = %x, reg = %x\r\n", i, *(uint32_t *)(NACC0_BASE + i));
