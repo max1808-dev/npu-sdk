@@ -166,7 +166,11 @@ riscv_nmsis_nn_status riscv_elementwise_mul_s16(const int16_t *input_1_vect,
     MFlushInvalDCache();
     DisableDCache();
 
-    NACC_Init(&nacc_hdl);
+    int8_t ret = NACC_Init(&nacc_hdl);
+    if (ret != 0) {
+        printf("goto scalar handler!\r\n");
+        goto scalar_handler;
+    }
 
     /* Enable calculation done interrupt */
     NACC_ITConfig(&nacc_hdl, ENABLE, NACC_INT_EN_FULL_TRANS_DONE_INTR_EN);
@@ -214,6 +218,7 @@ riscv_nmsis_nn_status riscv_elementwise_mul_s16(const int16_t *input_1_vect,
 } else
 #endif  /* #ifdef NACC_ELEMENT_MUL_ALT*/
   {
+scalar_handler:
 #if DEBUG
         int16_t *pinput_1_vect = input_1_vect;
         int16_t *pinput_2_vect = input_2_vect;

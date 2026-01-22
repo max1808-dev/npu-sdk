@@ -383,14 +383,15 @@ int main(int argc, char* argv[]) {
             printf("Result Error!\r\n");
           }
         }
-#ifdef DEBUG_CYCLE
-  uint64_t total_cyc = 0;
-  for (int i = 0; i < 162; i++) {
-    total_cyc += op_cycle[i];
-    printf("op%3d costs %-10llu cycles\r\n", i, op_cycle[i]);
-  }
-  printf("Total cyc is %llu cycles\r\n", total_cyc);
-#endif
+      }
+  #ifdef DEBUG_CYCLE
+    uint64_t total_cyc = 0;
+    for (int i = 0; i < 162; i++) {
+      total_cyc += op_cycle[i];
+      printf("op%3d costs %-10llu cycles\r\n", i, op_cycle[i]);
+    }
+    printf("Total cyc is %llu cycles\r\n", total_cyc);
+  #endif
 
   return kTfLiteOk;
 }

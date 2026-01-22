@@ -24,7 +24,7 @@
   * \param  hnacc pointer to a NACC_HandleTypeDef structure that contains
   *         the configuration information for NACC
   */
-void NACC_Init(NACC_HandleTypeDef *hnacc)
+int8_t NACC_Init(NACC_HandleTypeDef *hnacc)
 {
     /* Set default config */
     NACC_SetDefaultConfig(hnacc);
@@ -39,7 +39,8 @@ void NACC_Init(NACC_HandleTypeDef *hnacc)
     /* Quant */
     NACC_QuantConfig(hnacc);
     /* DMA Param */
-    NACC_DMAParamsInit(hnacc);
+    int8_t ret = NACC_DMAParamsInit(hnacc);
+    return ret;
 }
 
 /**
@@ -68,14 +69,6 @@ void NACC_FcnStart(NACC_HandleTypeDef *hnacc)
 
       hnacc->reg->NACC_CTRL |= NACC_CTRL_FM_UPD_ENABLE;
       hnacc->reg->NACC_CTRL |= NACC_CTRL_K_UPD_ENABLE;
-      break;
-      case NACC_CONVOLUTION_RGB:
-      hnacc->reg->NACC_CTRL &= ~NACC_REG_NACC_CTRL_CONV_MODE_MASK;
-      hnacc->reg->NACC_CTRL |= NACC_CTRL_CONV_MODE_RGB;
-
-      hnacc->reg->NACC_CTRL |= NACC_CTRL_FM_UPD_ENABLE;
-      hnacc->reg->NACC_CTRL |= NACC_CTRL_K_UPD_ENABLE;
-      hnacc->reg->NACC_CTRL |= NACC_CTRL_IM2COL_EN_ENABLE;
       break;
       case NACC_DEPTHWISE_CONV:
       hnacc->reg->NACC_CTRL &= ~NACC_REG_NACC_CTRL_CONV_MODE_MASK;
@@ -211,7 +204,7 @@ int NACC_BROADCAST_OVER_EN(int max_bit, int para)
   * \param  hnacc pointer to a NACC_HandleTypeDef structure that contains
   *         the configuration information for NACC
   */
-void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
+int8_t NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
 {
     uint32_t k_one_batch_size = 0;
     uint32_t k_one_batch_size_max = 0;
@@ -400,6 +393,7 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
 #endif
         if (out_fm_split_bit == 0) {
           printf("Line[%d] Constraint: k_one_batch_size_max = %d out_fm_width = %d out_fm_split_bit = %d padding_x = %d!!\r\n", __LINE__, k_one_batch_size_max, out_fm_width, out_fm_split_bit, padding_x);
+          return -1;
         }
 
         k_trans_len = k_size_x * k_size_y * origin_in_fm_ch * k_one_batch_size;
@@ -438,6 +432,7 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
            }
            if (k_one_batch_size/(broadcast_num+1) == 0) {
              printf("Line[%d] Constraint: k_one_batch_size should be divisible by broadcast_num  k_one_batch_size = %d broadcast_num = %d!!\r\n",__LINE__, k_one_batch_size, broadcast_num+1);
+             return -1;
            }
         }else if(broadcast_mode == 2){
            if(broadcast_num == 0){
@@ -525,6 +520,7 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
         dw_ch_mult = NACC_MAX_SQRT(k_one_batch_size);
         if (dw_ch_mult > 3) {
           printf("Line[%d] Constraint: dw_ch_mult must be <=3!!\r\n", __LINE__);
+          return -1;
         }
 
         for (out_fm_split_bit = 64; out_fm_split_bit > 0; out_fm_split_bit -= 1) {    
@@ -554,6 +550,7 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
 
         if (out_fm_split_bit == 0) {
           printf("Line[%d] Constraint: memory overflow!!\r\n", __LINE__);
+          return -1;
         }
         uint32_t conv_ceil_en1 = out_fm_width - ((in_fm_width + 2 * padding_x - k_size_x) / k_stride_x + 1);
         if (conv_ceil_en1 != 0) {
@@ -630,8 +627,9 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
               broadcast_over_en = NACC_BROADCAST_OVER_EN(0x1f,out_fm_height);
            }
             if (out_fm_height/(broadcast_num+1) == 0) {
-             printf("Line[%d] Constraint: out_fm_height should be divisible by broadcast_num  out_fm_height = %d broadcast_num = %d!!\r\n", __LINE__, out_fm_height, broadcast_num+1);
-           }
+              printf("Line[%d] Constraint: out_fm_height should be divisible by broadcast_num  out_fm_height = %d broadcast_num = %d!!\r\n", __LINE__, out_fm_height, broadcast_num+1);
+              return -1;
+            }
         }else{
              broadcast_over_en = 0;
              broadcast_num = 0;
@@ -667,9 +665,11 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
         k_batch_size = 1;
         if (out_fm_ch != in_fm_ch) {
             printf("Line[%d] Constraint: pooling out_fm_ch(%d) should equal in_fm_ch(%d)!!\r\n",__LINE__, out_fm_ch, in_fm_ch);
+            return -1;
         }
         if (!((k_size_x > padding_x) && (k_size_y > padding_y))) {
           printf("Line[%d] Constraint: Not support k_size_x(%d) > padding_x(%d), k_size_y(%d) should greater than padding_y(%d)\r\n", __LINE__, k_size_x, padding_x, k_size_y, padding_y);
+          return -1;
         }
         if (in_fm_ch == 64) {
             ofm_trans_end_size = 1;
@@ -708,6 +708,7 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
         quant_mult_mem_base = quant_shift_mem_base;
         if (k_mem_base > quant_mult_mem_base) {
           printf("Line[%d] Constraint: memory overflow! > quant_mult_mem_base(%d)\r\n", __LINE__, quant_mult_mem_base);
+          return -1;
         }
 
         if(broadcast_mode == 2){
@@ -726,6 +727,7 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
            }
            if (out_fm_height/(broadcast_num+1) == 0) {
              printf("Line[%d] Constraint: out_fm_height should be divisible by broadcast_num  out_fm_height = %d broadcast_num = %d!!\r\n", __LINE__, out_fm_height, broadcast_num+1);
+             return -1;
            }
         }else{
              broadcast_over_en = 0;
@@ -764,9 +766,7 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
         out_fm_split_width = out_fm_width;       
         
         full_ker_size = in_fm_width*((in_fm_ch+63)/64) - 1;
-        val = NACC_REG_NACC_FULL_CONV_PARA_FULL_KER_SIZE(full_ker_size) |
-              NACC_REG_NACC_FULL_CONV_PARA_BIAS_SHIFT(0) |
-              NACC_REG_NACC_FULL_CONV_PARA_OUT_SHIFT(0);
+        val = NACC_REG_NACC_FULL_CONV_PARA_FULL_KER_SIZE(full_ker_size);
         hnacc->reg->NACC_FULL_CONV_PARA = val;
   
         k_trans_len = in_fm_width*origin_in_fm_ch;
@@ -778,6 +778,7 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
         k_one_batch_size_max = ((quant_mult_mem_base - out_fm_width*4)/(in_fm_width*((in_fm_ch+63)/64))-1); 
         if ((k_one_batch_size_max > quant_mult_mem_base) || (k_one_batch_size_max == 0)) {
           printf("Line[%d] Constraint: memory overflow k_one_batch_size_max = %d out_fm_width = %d in_fm_width = %d!!\r\n", __LINE__, k_one_batch_size_max, out_fm_width, in_fm_width);
+          return -1;
         }
         if(broadcast_mode == 1) {
             k_one_batch_size_max *= (broadcast_num + 1);
@@ -824,8 +825,9 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
               broadcast_over_en = NACC_BROADCAST_OVER_EN(0x1f,k_one_batch_size);
            }
            if (k_one_batch_size/(broadcast_num+1) == 0) {
-             printf("Line[%d] Constraint: k_one_batch_size should be divisible by broadcast_num  k_one_batch_size = %d broadcast_num = %d!!\r\n", __LINE__, k_one_batch_size, broadcast_num+1);
-           }
+              printf("Line[%d] Constraint: k_one_batch_size should be divisible by broadcast_num  k_one_batch_size = %d broadcast_num = %d!!\r\n", __LINE__, k_one_batch_size, broadcast_num+1);
+              return -1;
+            }
         }else{
              broadcast_over_en = 0;
         }
@@ -954,8 +956,8 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
            fm_trans_len = 64;
            in_fm_split_left_len  = 64;
         }
-        // broadcast
 
+        // broadcast
         int32_t element_broadcast_mode = hnacc->ConParams.element.element_broadcast_mode;
         if (element_broadcast_mode != -1) {
            hnacc->reg->NACC_CTRL |= BIT(28);
@@ -1102,6 +1104,7 @@ void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
     val = NACC_REG_NACC_OUT_FM_SPLIT_H_OFFSET1_OUT_FM_MID_SPLIT_H_OFFSET(out_fm_mid_split_h_offset);
     hnacc->reg->NACC_OUT_FM_SPLIT_H_OFFSET1 = val; 
 
+    return 0;
 }
 
 /**
@@ -1328,26 +1331,6 @@ void NACC_ConvParasConfig(NACC_HandleTypeDef *hnacc)
       hnacc->reg->NACC_ELEMENT_QUANT2_SHIFT = val;
     }
     NACC_ActiveFcnConfig(hnacc);
-}
-
-/**
-  * \brief  NACC full connect configuration
-  *
-  * \param  hnacc pointer to a NACC_HandleTypeDef structure that contains
-  *         the configuration information for NACC
-  * \param  size full connect size
-  * \param  bias full connect bias shift
-  * \param  out full connect out shift
-  */
-void NACC_FullConnectConfig(NACC_HandleTypeDef *hnacc, uint16_t size, uint16_t bias, uint16_t out)
-{
-    uint32_t val = 0;
-
-    val = NACC_REG_NACC_FULL_CONV_PARA_FULL_KER_SIZE(size * size - 1) |
-          NACC_REG_NACC_FULL_CONV_PARA_BIAS_SHIFT(bias) |
-          NACC_REG_NACC_FULL_CONV_PARA_OUT_SHIFT(out);
-
-    hnacc->reg->NACC_FULL_CONV_PARA = val;
 }
 
 /**

@@ -716,12 +716,7 @@ typedef struct {
 #define NACC_REG_NACC_FULL_CONV_PARA_FULL_KER_SIZE_OFS            0U                                          /*!< NACC REG NACC FULL CONV PARA: FULL_KER_SIZE Bit Offset */
 #define NACC_REG_NACC_FULL_CONV_PARA_FULL_KER_SIZE(regval)        (BITS(0,7) & ((uint32_t)(regval) << 0))        /*!< NACC REG NACC FULL CONV PARA: FULL_KER_SIZE Bit Value */  
 #define NACC_REG_NACC_FULL_CONV_PARA_BIAS_SHIFT_MASK              BITS(8,15)                                   /*!< NACC REG NACC FULL CONV PARA: BIAS_SHIFT Bit Mask */  
-#define NACC_REG_NACC_FULL_CONV_PARA_BIAS_SHIFT_OFS               8U                                          /*!< NACC REG NACC FULL CONV PARA: BIAS_SHIFT Bit Offset */
-#define NACC_REG_NACC_FULL_CONV_PARA_BIAS_SHIFT(regval)           (BITS(8,15) & ((uint32_t)(regval) << 8))        /*!< NACC REG NACC FULL CONV PARA: BIAS_SHIFT Bit Value */  
-#define NACC_REG_NACC_FULL_CONV_PARA_OUT_SHIFT_MASK               BITS(16,23)                                   /*!< NACC REG NACC FULL CONV PARA: OUT_SHIFT Bit Mask */  
-#define NACC_REG_NACC_FULL_CONV_PARA_OUT_SHIFT_OFS                16U                                          /*!< NACC REG NACC FULL CONV PARA: OUT_SHIFT Bit Offset */
-#define NACC_REG_NACC_FULL_CONV_PARA_OUT_SHIFT(regval)            (BITS(16,23) & ((uint32_t)(regval) << 16))        /*!< NACC REG NACC FULL CONV PARA: OUT_SHIFT Bit Value */  
- 
+
  /* ===== NACC REG NACC_DMA_PARA1 Register definition ===== */
 #define NACC_REG_NACC_DMA_PARA1_IFM_TRANS_END_SIZE_MASK      BITS(0,15)                                   /*!< NACC REG NACC DMA PARA1: IFM_TRANS_END_SIZE Bit Mask */  
 #define NACC_REG_NACC_DMA_PARA1_IFM_TRANS_END_SIZE_OFS       0U                                          /*!< NACC REG NACC DMA PARA1: IFM_TRANS_END_SIZE Bit Offset */
@@ -1023,9 +1018,6 @@ typedef struct {
 #define NACC_CTRL_K_UPD_ENABLE                  NACC_REG_NACC_CTRL_K_UPD_VAL(1)
 #define NACC_CTRL_K_UPD_DISABLE                 NACC_REG_NACC_CTRL_K_UPD_VAL(0)
 
-#define NACC_CTRL_IM2COL_EN_ENABLE              NACC_REG_NACC_CTRL_IM2COL_EN_VAL(1)
-#define NACC_CTRL_IM2COL_EN_DISABLE             NACC_REG_NACC_CTRL_IM2COL_EN_VAL(0)
-
 #define NACC_CTRL_ELEMENT_EN_ENABLE             NACC_REG_NACC_CTRL_ELEMENT_EN_VAL(1)
 #define NACC_CTRL_ELEMENT_EN_DISABLE            NACC_REG_NACC_CTRL_ELEMENT_EN_VAL(0)
 
@@ -1045,11 +1037,11 @@ typedef struct {
 #define NACC_MAX(A, B) ((A) > (B) ? (A) : (B))
 #define NACC_MIN(A, B) ((A) < (B) ? (A) : (B))
 
-void NACC_Init(NACC_HandleTypeDef *hnacc);
+int8_t NACC_Init(NACC_HandleTypeDef *hnacc);
 void NACC_FcnStart(NACC_HandleTypeDef *hnacc);
 void NACC_FcnStop(NACC_HandleTypeDef *hnacc);
 void NACC_SetDefaultConfig(NACC_HandleTypeDef *hnacc);
-void NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc);
+int8_t NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc);
 void NACC_SetBiasStartAddr(NACC_HandleTypeDef *hnacc, uint32_t addr);
 void NACC_BiasConfig(NACC_HandleTypeDef *hnacc);
 void NACC_QuantConfig(NACC_HandleTypeDef *hnacc);
@@ -1062,7 +1054,6 @@ void NACC_ConvKernelConfig(NACC_HandleTypeDef *hnacc);
 void NACC_SetActFcnLutStartAddr(NACC_HandleTypeDef *hnacc, uint32_t addr);
 void NACC_ActiveFcnConfig(NACC_HandleTypeDef *hnacc);
 void NACC_ConvParasConfig(NACC_HandleTypeDef *hnacc);
-void NACC_FullConnectConfig(NACC_HandleTypeDef *hnacc, uint16_t size, uint16_t bias, uint16_t out);
 void NACC_ClearITPendingBit(NACC_HandleTypeDef *hnacc, uint32_t NACC_IT);
 void NACC_ITConfig(NACC_HandleTypeDef *hnacc, ControlStatus NewState, uint32_t NACC_IT);
 FlagStatus NACC_GetITStatus(NACC_HandleTypeDef *hnacc, uint32_t NACC_IT);

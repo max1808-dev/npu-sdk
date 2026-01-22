@@ -240,8 +240,12 @@ riscv_nmsis_nn_status riscv_depthwise_conv_s16(const nmsis_nn_context *ctx,
     MFlushInvalDCache();
     DisableDCache();
 
-    NACC_Init(&nacc_hdl);
-	  /* Enable calculation done interrupt */
+    int8_t ret = NACC_Init(&nacc_hdl);
+    if (ret != 0) {
+        printf("goto scalar handler!\r\n");
+        goto scalar_handler;
+    }
+    /* Enable calculation done interrupt */
     NACC_ITConfig(&nacc_hdl, ENABLE, NACC_INT_EN_FULL_TRANS_DONE_INTR_EN);
 
     /* Update kernel & feature imgae data, and enable NACC */
@@ -324,7 +328,6 @@ riscv_nmsis_nn_status riscv_depthwise_conv_s16(const nmsis_nn_context *ctx,
         for (int i = 0; i < 0xFF; i += 4) {
               printf("reg_addr = %x, reg = %x\r\n", i, *(uint32_t *)(NACC0_BASE + i));
         }
-
      }
 #endif
     /* Return to application */
@@ -333,7 +336,7 @@ riscv_nmsis_nn_status riscv_depthwise_conv_s16(const nmsis_nn_context *ctx,
 } else
 #endif /* #ifdef NACC_DEPTH_CONV_ALT */
   {
-
+scalar_handler:
     const uint16_t dilation_x = dw_conv_params->dilation.w;
     const uint16_t dilation_y = dw_conv_params->dilation.h;
 

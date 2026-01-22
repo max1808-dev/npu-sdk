@@ -170,8 +170,11 @@ riscv_nmsis_nn_status riscv_nn_vec_mat_mul_result_acc_s8_s16(const int8_t *lhs,
     MFlushInvalDCache();
     DisableDCache();
 
-    NACC_Init(&nacc_hdl);
-
+    int8_t ret = NACC_Init(&nacc_hdl);
+    if (ret != 0) {
+        printf("goto scalar handler!\r\n");
+        goto scalar_handler;
+    }
     /* Enable calculation done interrupt */
     NACC_ITConfig(&nacc_hdl, ENABLE, NACC_INT_EN_FULL_TRANS_DONE_INTR_EN);
 

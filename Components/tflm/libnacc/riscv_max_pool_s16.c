@@ -137,7 +137,11 @@ riscv_nmsis_nn_status riscv_max_pool_s16(const nmsis_nn_context *ctx,
     MFlushInvalDCache();
     DisableDCache();
 
-    NACC_Init(&nacc_hdl);
+    int8_t ret = NACC_Init(&nacc_hdl);
+    if (ret != 0) {
+        printf("goto scalar handler!\r\n");
+        goto scalar_handler;
+    }
 
     /* Enable calculation done interrupt */
     NACC_ITConfig(&nacc_hdl, ENABLE, NACC_INT_EN_FULL_TRANS_DONE_INTR_EN);
@@ -180,6 +184,7 @@ riscv_nmsis_nn_status riscv_max_pool_s16(const nmsis_nn_context *ctx,
  } else
 #endif
   {
+scalar_handler:
     for (int i_y = 0; i_y < output_y; i_y++)
     {
         for (int i_x = 0; i_x < output_x; i_x++)

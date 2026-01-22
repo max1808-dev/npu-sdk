@@ -92,8 +92,8 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
       const int32_t batch_block_size = input_y_t * input_x_t * input_dims->c;
       input_data_t = (int8_t *)malloc(batch_block_size * sizeof(int8_t));
       if (input_data_t == NULL) {
-         printf("malloc fail\r\n");
-         return -1;
+         printf("%s malloc fail!\r\n", __func__);
+         goto scalar_handler;
       }
       riscv_pad_s8(input_data, input_data_t, (int8_t)-(conv_params->input_offset), input_dims, &pre_pad,
                  &post_pad);
@@ -164,7 +164,14 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
     MFlushInvalDCache();
     DisableDCache();
 
-    NACC_Init(&nacc_hdl);
+    int8_t ret = NACC_Init(&nacc_hdl);
+    if (ret != 0) {
+        if (input_data_t != input_data) {
+            free(input_data_t);
+        }
+        printf("goto scalar handler!\r\n");
+        goto scalar_handler;
+    }
     /* Enable calculation done interrupt */
     NACC_ITConfig(&nacc_hdl, ENABLE, NACC_INT_EN_FULL_TRANS_DONE_INTR_EN);
 
@@ -262,6 +269,7 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
   } else
 #endif /* #ifdef NACC_CONV_ALT */
   {
+scalar_handler:
     riscv_nmsis_nn_status ret;
     if ((conv_params->padding.w == 0) && (conv_params->padding.h == 0) && (filter_dims->w == 1) &&
         (filter_dims->h == 1) && (conv_params->dilation.w == 1 && conv_params->dilation.h == 1))

@@ -147,7 +147,11 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s16(const nmsis_nn_context *ctx,
     MFlushInvalDCache();
     DisableDCache();
 
-    NACC_Init(&nacc_hdl);
+    int8_t ret = NACC_Init(&nacc_hdl);
+    if (ret != 0) {
+        printf("goto scalar handler!\r\n");
+        goto scalar_handler;
+    }
     /* Enable calculation done interrupt */
     NACC_ITConfig(&nacc_hdl, ENABLE, NACC_INT_EN_FULL_TRANS_DONE_INTR_EN);
 
@@ -239,7 +243,7 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s16(const nmsis_nn_context *ctx,
   } else
 #endif /* #ifdef NACC_CONV_ALT */
   {
-
+scalar_handler:
     riscv_nmsis_nn_status ret;
 
     ret = riscv_convolve_s16(ctx,
