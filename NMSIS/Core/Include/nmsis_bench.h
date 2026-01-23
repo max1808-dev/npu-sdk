@@ -32,7 +32,7 @@
 #include <stdio.h>
 
 #ifdef BENCH_XLEN_MODE
-typedef unsigned long Bench_Type;
+typedef uint64_t Bench_Type;
 #else
 typedef uint64_t Bench_Type;
 #endif
@@ -121,13 +121,13 @@ __STATIC_FORCEINLINE void __prepare_bench_env(void)
 
 /** Mark end of benchmark for proc, and calc used cycle, and print it */
 #define BENCH_END(proc)         BENCH_SAMPLE(proc); \
-                                printf("CSV, %s, %lu\n", #proc, (unsigned long)_bc_usecyc);
+                                printf("CSV, %s, %llu\n", #proc, (uint64_t)_bc_usecyc);
 
 /** Mark stop of benchmark, start -> sample -> sample -> stop, and print the sum cycle of a proc */
-#define BENCH_STOP(proc)        printf("CSV, %s, %lu\n", #proc, (unsigned long)_bc_sumcyc);
+#define BENCH_STOP(proc)        printf("CSV, %s, %llu\n", #proc, (uint64_t)_bc_sumcyc);
 
 /** Show statistics of benchmark, format: STAT, proc, loopcnt, sumcyc */
-#define BENCH_STAT(proc)        printf("STAT, %s, %lu, %lu\n", #proc, (unsigned long)_bc_lpcnt, (unsigned long)_bc_sumcyc);
+#define BENCH_STAT(proc)        printf("STAT, %s, %llu, %llu\n", #proc, (uint64_t)_bc_lpcnt, (uint64_t)_bc_sumcyc);
 
 /** Get benchmark use cycle */
 #define BENCH_GET_USECYC()      (_bc_usecyc)
