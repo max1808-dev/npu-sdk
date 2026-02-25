@@ -153,7 +153,7 @@ riscv_nmsis_nn_status riscv_elementwise_add_s8(const int8_t *input_1_vect,
     nacc_hdl.Broadcast.data_in_type = 0;
     nacc_hdl.Broadcast.data_out_type = 0;
 
-    /* when nacc_num = 1, 3, 7.., only support broadcast fm_ch */
+    /* Note: when nacc_num = 1, 3, 7.., only support no broadcast or broadcast fm_ch */
     if (broadcast_flag > 0) {
         nacc_hdl.Broadcast.nacc_num = 0;
     } else {
