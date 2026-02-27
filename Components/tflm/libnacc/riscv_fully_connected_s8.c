@@ -304,6 +304,8 @@ riscv_nmsis_nn_status riscv_fully_connected_s8(const nmsis_nn_context *ctx,
 
     while(!full_trans_done_flg);
     full_trans_done_flg = 0;
+    EnableDCache();
+
 #if DEBUG
     const int32_t lhs_offset = fc_params->input_offset;
     const int32_t dst_offset = fc_params->output_offset;
@@ -353,7 +355,6 @@ riscv_nmsis_nn_status riscv_fully_connected_s8(const nmsis_nn_context *ctx,
     }
 #endif
 
-    EnableDCache();
     return (RISCV_NMSIS_NN_SUCCESS);
 
   } else

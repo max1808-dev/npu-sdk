@@ -160,7 +160,7 @@ riscv_nmsis_nn_status riscv_avgpool_s8(const nmsis_nn_context *ctx,
 
     if (avg_pool_layer_num == LAYER_NUM) {
 
-        printf("nacc max pool layer = %d\r\n", avg_pool_layer_num);
+        printf("nacc avg pool layer = %d\r\n", avg_pool_layer_num);
         printf("input(%dx%dx%d):\n", input_y, input_x, ch_src);
         printf("kernel(%dx%d):\n",  kernel_y, kernel_x);
         printf("output(%dx%dx%d)\r\n", output_y, output_x, ch_src);
@@ -227,7 +227,7 @@ scalar_handler:
 #if DEBUG
 
     if (avg_pool_layer_num == LAYER_NUM) {
-        printf("c max pool layer = %d\r\n", avg_pool_layer_num);
+        printf("c avg pool layer = %d\r\n", avg_pool_layer_num);
         printf("basic_input(%dx%dx%d):\n", input_y, input_x, ch_src);
         printf("kernel(%dx%d):\n",  kernel_y, kernel_x);
         printf("output_dims = %dx%dx%d\r\n", output_y, output_x, ch_src);
