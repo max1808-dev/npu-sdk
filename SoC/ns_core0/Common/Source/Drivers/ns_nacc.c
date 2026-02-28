@@ -171,17 +171,10 @@ int NACC_MAX_DIVISORS(int dividend,int mem_max_value,int val)
     return max_divisors;
 }
 
-int NACC_MAX_SQRT(int sqrt_vlue)
+// x must be [1, 2, 4, 8]
+static int GET_EXPONENT_UINT32(uint32_t x)
 {
-    int cnt=0;
-    for (int i = 1; i <=4 ; i++) {
-        if (sqrt_vlue/2 != 0) {
-            cnt=cnt+1;
-            sqrt_vlue = sqrt_vlue/2;
-        }
-    }
-
-    return cnt;
+    return 31 - __builtin_clz(x);
 }
 
 int NACC_BROADCAST_OVER_EN(int max_bit, int para)
@@ -233,7 +226,7 @@ int8_t NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
     uint32_t dma_in_row_offset = 0;
     uint32_t out_dma_offset = 0;
     uint32_t temp_res_batch_size = 0;
-    uint32_t dw_ch_mult = 0;
+    uint32_t dw_ch_mult_exponent = 0;
     uint32_t ifm_mem_base = 0;
     uint32_t k_mem_base = 0;
     uint32_t core_delay_cycle = 0;
@@ -517,9 +510,9 @@ int8_t NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
       case NACC_DEPTHWISE_CONV:
         k_one_batch_size = out_fm_ch / in_fm_ch;
         in_ch_batch_size = (in_fm_ch + 63) / 64;
-        dw_ch_mult = NACC_MAX_SQRT(k_one_batch_size);
-        if (dw_ch_mult > 3) {
-          printf("Line[%d] Constraint: dw_ch_mult must be <=3!!\r\n", __LINE__);
+        dw_ch_mult_exponent = GET_EXPONENT_UINT32(k_one_batch_size);
+        if (dw_ch_mult_exponent > 3) {
+          printf("Line[%d] Constraint: dw_ch_mult_exponent must be <=3!!\r\n", __LINE__);
           return -1;
         }
 
@@ -544,7 +537,9 @@ int8_t NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
              in_fm_split_width = (out_fm_split_width - 1) * k_stride_x + k_size_x;
              in_fm_split_left_width = (out_fm_split_left_width - 1) * k_stride_x + k_size_x - padding_x;
            }
-           if ((k_size_y * in_fm_split_width + k_size_x * k_size_y * k_one_batch_size * in_ch_batch_size + out_fm_split_width * k_one_batch_size < quant_mult_mem_base) && (out_fm_width%out_fm_split_bit >= padding_x))
+           if ((k_size_y * in_fm_split_width + k_size_x * k_size_y * k_one_batch_size * in_ch_batch_size + out_fm_split_width * k_one_batch_size < quant_mult_mem_base) &&
+               (out_fm_width%out_fm_split_bit >= padding_x) &&
+               (out_fm_split_width * k_one_batch_size < 256))
               break;
         }
 
@@ -1040,7 +1035,7 @@ int8_t NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
     hnacc->reg->NACC_DMA_PARA4 = val;
 
     val = NACC_REG_NACC_DMA_PARA3_OFM_TRANS_END_SIZE(ofm_trans_end_size) |
-          NACC_REG_NACC_DMA_PARA3_DW_CH_MULT(dw_ch_mult);
+          NACC_REG_NACC_DMA_PARA3_DW_CH_MULT(dw_ch_mult_exponent);
     hnacc->reg->NACC_DMA_PARA3 = val;
 
     val = NACC_REG_NACC_BATCH_SIZE_IN_CH_BATCH_SIZE(in_ch_batch_size) |
