@@ -136,14 +136,14 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
     /* Broadcast configuration */
     nacc_hdl.Broadcast.nacc_num = BASIC_BROADCAST_NUM;
     if (nacc_hdl.Broadcast.nacc_num == 0) {
-        nacc_hdl.Broadcast.nacc_mode = 0;
+        nacc_hdl.Broadcast.nacc_mode = 0; /* no split */
     } else {
         if (output_dims->h <= BASIC_BROADCAST_NUM) {
             nacc_hdl.Broadcast.nacc_mode  = 0;
-        } else if ((output_dims->c) > 64 || (input_dims->c) == 3) {
-            nacc_hdl.Broadcast.nacc_mode = 1;
+        } else if ((output_dims->c) > 64 && (input_dims->c) != 3) {
+            nacc_hdl.Broadcast.nacc_mode = 1; /* split kernel */
         } else {
-            nacc_hdl.Broadcast.nacc_mode = 2;
+            nacc_hdl.Broadcast.nacc_mode = 2; /* split height */
         }
     }
 
