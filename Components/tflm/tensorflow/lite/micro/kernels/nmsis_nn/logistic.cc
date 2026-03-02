@@ -15,6 +15,7 @@ limitations under the License.
 
 #include "tensorflow/lite/kernels/internal/reference/integer_ops/logistic.h"
 
+#include "riscv_nnfunctions.h"
 #include "tensorflow/lite/c/builtin_op_data.h"
 #include "tensorflow/lite/c/common.h"
 #include "tensorflow/lite/kernels/internal/common.h"
@@ -78,12 +79,25 @@ TfLiteStatus LogisticEval(TfLiteContext* context, TfLiteNode* node) {
   } else if (input->type == kTfLiteInt8) {
     switch (output->type) {
       case kTfLiteInt8: {
+#ifdef USE_NACC
+    int32_t input_zero_point = data->input_zero_point;
+    int32_t input_range_radius = data->input_range_radius;
+    int32_t input_multiplier = data->input_multiplier;
+    int32_t input_left_shift = data->input_left_shift;
+    int32_t input_size = NumElements(input->dims);
+    const int8_t* input_data = tflite::micro::GetTensorData<int8_t>(input);
+    int8_t* output_data = tflite::micro::GetTensorData<int8_t>(output);
+    riscv_logistic_s8(input_zero_point, input_range_radius,
+                            input_multiplier, input_left_shift, input_size,
+                            input_data, output_data);
+#else
         reference_integer_ops::Logistic(
             data->input_zero_point, data->input_range_radius,
             data->input_multiplier, data->input_left_shift,
             NumElements(input->dims),
             tflite::micro::GetTensorData<int8_t>(input),
             tflite::micro::GetTensorData<int8_t>(output));
+#endif
         return kTfLiteOk;
       }
       default:

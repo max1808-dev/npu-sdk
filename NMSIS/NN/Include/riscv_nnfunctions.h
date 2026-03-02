@@ -2569,6 +2569,12 @@ riscv_nmsis_nn_status riscv_elementwise_add_s8(const int8_t *input_1_vect,
                                            const int32_t broadcast_flag);
 #endif
 
+#ifdef USE_NACC
+riscv_nmsis_nn_status riscv_logistic_s8(int32_t input_zero_point, int32_t input_range_radius,
+                          int32_t input_multiplier, int32_t input_left_shift,
+                          int input_size, const int8_t* input_data, int8_t* output_data);
+#endif
+
 /**
  * @brief s16 elementwise add of two vectors
  * @param[in]       input_1_vect        pointer to input vector 1

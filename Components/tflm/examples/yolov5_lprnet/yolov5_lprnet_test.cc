@@ -243,7 +243,7 @@ int main(int argc, char* argv[]) {
   if (kTfLiteOk != yolo::interpreter->Invoke()) {
     MicroPrintf("Invoke failed.");
   }
-
+  BENCH_END(yolov5_lprnet);
  // MicroPrintf("Invoke complete.");
   TfLiteTensor* outp = yolo::interpreter->output(0);
   uint8_t *output = outp->data.uint8;
@@ -283,7 +283,7 @@ int main(int argc, char* argv[]) {
   if (kTfLiteOk != lprnet::interpreter->Invoke()) {
     MicroPrintf("Lprnet invoke failed.");
   }
-  BENCH_END(yolov5_lprnet);
+
 //  MicroPrintf("Lprnet invoke complete.");
   outp = lprnet::interpreter->output(0);
   output = outp->data.uint8;

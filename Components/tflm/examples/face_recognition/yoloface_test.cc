@@ -239,6 +239,7 @@ int main(int argc, char* argv[]) {
   if (kTfLiteOk != yolo::interpreter->Invoke()) {
     MicroPrintf("Invoke failed.");
   }
+  BENCH_END(face_recognition);
 
   TfLiteTensor* outp = yolo::interpreter->output(0);
  

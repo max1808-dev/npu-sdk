@@ -100,6 +100,7 @@ typedef enum {
     ACT_MODE_TANH = 2,    /**< Tanh activation function */
     ACT_MODE_SIGMOID = 3, /**< Sigmoid activation function */
     ACT_MODE_NONE = 4,    /**< None */
+    ACT_MODE_LOGISTIC = 5,    /**< Logistic */
 } NACC_ActModeTypedef;
 
 typedef struct{
