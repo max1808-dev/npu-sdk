@@ -48,6 +48,7 @@ uint8_t basic_output_ref[CONV_DST_SIZE];
 
 #define DEBUG_NACC_LOG 0
 #define DEBUG_REF_LOG 0
+#define LAYER_NUM 0
 
 int main(void)
 {
@@ -198,35 +199,37 @@ int main(void)
     EnableDCache();
 
 #if DEBUG_NACC_LOG
-    printf("nacc element add layer = %d broadcast_flag = %d\r\n", test_num, broadcast_flag);
-    printf("input1_block_size = %d, input2_block_size = %d\r\n", input1_block_size, input2_block_size);
-    printf("input1_h = %d, input1_w = %d, input1_c = %d\r\n", input1_h, input1_w, input1_c);
-    printf("input2_h = %d, input2_w = %d, input2_c = %d\r\n",  input2_h, input2_w, input2_c);
-    printf("out_activation_min = %d, out_activation_max = %d\r\n", out_activation_min, out_activation_max);
-    printf("input_1_offset = %d, input_1_mult = %d, input_1_shift = %d\r\n", input_1_offset, input_1_mult, input_1_shift);
-    printf("input_2_offset = %d, input_2_mult = %d, input_2_shift = %d\r\n", input_2_offset, input_2_mult, input_2_shift);
-    printf("left_shift = %d\r\n", left_shift);
-    printf("out_offset = %d\r\n", out_offset);
-    printf("out_mult = 0x%x, out_shift = 0x%x\r\n", out_mult, out_shift);
+    if (test_num == LAYER_NUM) {
+        printf("nacc element add layer = %d broadcast_flag = %d\r\n", test_num, broadcast_flag);
+        printf("input1_block_size = %d, input2_block_size = %d\r\n", input1_block_size, input2_block_size);
+        printf("input1_h = %d, input1_w = %d, input1_c = %d\r\n", input1_h, input1_w, input1_c);
+        printf("input2_h = %d, input2_w = %d, input2_c = %d\r\n",  input2_h, input2_w, input2_c);
+        printf("out_activation_min = %d, out_activation_max = %d\r\n", out_activation_min, out_activation_max);
+        printf("input_1_offset = %d, input_1_mult = %d, input_1_shift = %d\r\n", input_1_offset, input_1_mult, input_1_shift);
+        printf("input_2_offset = %d, input_2_mult = %d, input_2_shift = %d\r\n", input_2_offset, input_2_mult, input_2_shift);
+        printf("left_shift = %d\r\n", left_shift);
+        printf("out_offset = %d\r\n", out_offset);
+        printf("out_mult = 0x%x, out_shift = 0x%x\r\n", out_mult, out_shift);
 
-    printf("input_1_vect(%d):\n", input1_block_size);
-    for (int i = 0; i < input1_block_size; i++) {
-        printf("0x%x,\n", (uint8_t)input_1_vect[i]);
-    }
-    printf("\r\n");
-    printf("input_2_vect(%d):\n", input2_block_size);
-    for (int i = 0; i < input2_block_size; i++) {
-        printf("0x%x,\n", (uint8_t)input_2_vect[i]);
-    }
-    printf("\r\n");
-    printf("output(%d):\n", input1_block_size);
-    for (int i = 0; i < input1_block_size; i++) {
-        printf("0x%x,\n", (uint8_t)output[i]);
-    }
-    printf("\r\n");
-    printf("Nacc regs:\r\n");
-    for (int i = 0; i < 0xFF; i += 4) {
-        printf("reg_addr = %x, reg = %x\r\n", i, *(uint32_t *)(NACC0_BASE + i));
+        printf("input_1_vect(%d):\n", input1_block_size);
+        for (int i = 0; i < input1_block_size; i++) {
+            printf("0x%x,\n", (uint8_t)input_1_vect[i]);
+        }
+        printf("\r\n");
+        printf("input_2_vect(%d):\n", input2_block_size);
+        for (int i = 0; i < input2_block_size; i++) {
+            printf("0x%x,\n", (uint8_t)input_2_vect[i]);
+        }
+        printf("\r\n");
+        printf("output(%d):\n", input1_block_size);
+        for (int i = 0; i < input1_block_size; i++) {
+            printf("0x%x,\n", (uint8_t)output[i]);
+        }
+        printf("\r\n");
+        printf("Nacc regs:\r\n");
+        for (int i = 0; i < 0xFF; i += 4) {
+            printf("reg_addr = %x, reg = %x\r\n", i, *(uint32_t *)(NACC0_BASE + i));
+        }
     }
 #endif
 }
@@ -312,33 +315,34 @@ scalar_handler:
   }
 
 #if DEBUG_REF_LOG
-    printf("c element add layer = %d broadcast_flag = %d\r\n", test_num, broadcast_flag);
-    printf("input1_block_size = %d, input2_block_size = %d\r\n", input1_block_size, input2_block_size);
-    printf("input1_h = %d, input1_w = %d, input1_c = %d\r\n", input1_h, input1_w, input1_c);
-    printf("input2_h = %d, input2_w = %d, input2_c = %d\r\n",  input2_h, input2_w, input2_c);
-    printf("out_activation_min = %d, out_activation_max = %d\r\n", out_activation_min, out_activation_max);
-    printf("input_1_offset = %d, input_1_mult = %d, input_1_shift = %d\r\n", input_1_offset, input_1_mult, input_1_shift);
-    printf("input_2_offset = %d, input_2_mult = %d, input_2_shift = %d\r\n", input_2_offset, input_2_mult, input_2_shift);
-    printf("left_shift = %d\r\n", left_shift);
-    printf("out_offset = %d\r\n", out_offset);
-    printf("out_mult = 0x%x, out_shift = 0x%x\r\n", out_mult, out_shift);
+    if (test_num == LAYER_NUM) {
+        printf("c element add layer = %d broadcast_flag = %d\r\n", test_num, broadcast_flag);
+        printf("input1_block_size = %d, input2_block_size = %d\r\n", input1_block_size, input2_block_size);
+        printf("input1_h = %d, input1_w = %d, input1_c = %d\r\n", input1_h, input1_w, input1_c);
+        printf("input2_h = %d, input2_w = %d, input2_c = %d\r\n",  input2_h, input2_w, input2_c);
+        printf("out_activation_min = %d, out_activation_max = %d\r\n", out_activation_min, out_activation_max);
+        printf("input_1_offset = %d, input_1_mult = %d, input_1_shift = %d\r\n", input_1_offset, input_1_mult, input_1_shift);
+        printf("input_2_offset = %d, input_2_mult = %d, input_2_shift = %d\r\n", input_2_offset, input_2_mult, input_2_shift);
+        printf("left_shift = %d\r\n", left_shift);
+        printf("out_offset = %d\r\n", out_offset);
+        printf("out_mult = 0x%x, out_shift = 0x%x\r\n", out_mult, out_shift);
 
-    printf("input_1_vect(%d):\n", input1_block_size);
-    for (int i = 0; i < input1_block_size; i++) {
-        printf("0x%x,\n", (uint8_t)pinput_1_vect[i]);
+        printf("input_1_vect(%d):\n", input1_block_size);
+        for (int i = 0; i < input1_block_size; i++) {
+            printf("0x%x,\n", (uint8_t)pinput_1_vect[i]);
+        }
+        printf("\r\n");
+        printf("input_2_vect(%d):\n", input2_block_size);
+        for (int i = 0; i < input2_block_size; i++) {
+            printf("0x%x,\n", (uint8_t)pinput_2_vect[i]);
+        }
+        printf("\r\n");
+        printf("output(%d):\n", input1_block_size);
+        for (int i = 0; i < input1_block_size; i++) {
+            printf("0x%x,\n", (uint8_t)poutput[i]);
+        }
+        printf("\r\n");
     }
-    printf("\r\n");
-    printf("input_2_vect(%d):\n", input2_block_size);
-    for (int i = 0; i < input2_block_size; i++) {
-        printf("0x%x,\n", (uint8_t)pinput_2_vect[i]);
-    }
-    printf("\r\n");
-    printf("output(%d):\n", input1_block_size);
-    for (int i = 0; i < input1_block_size; i++) {
-        printf("0x%x,\n", (uint8_t)poutput[i]);
-    }
-    printf("\r\n");
-
 #endif
   }
     // compare

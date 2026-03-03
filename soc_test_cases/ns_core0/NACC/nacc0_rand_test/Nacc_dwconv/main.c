@@ -59,6 +59,7 @@ uint8_t basic_output_ref[CONV_DST_SIZE];
 
 #define DEBUG_NACC_LOG 0
 #define DEBUG_REF_LOG 0
+#define LAYER_NUM 0
 
 int main(void)
 {
@@ -205,6 +206,7 @@ int main(void)
     EnableDCache();
 #if DEBUG_NACC_LOG
 
+    if (test_num == LAYER_NUM) {
         printf("nacc dwconv layer = %d\r\n", test_num);
         printf("basic_input(%dx%dx%d):\n", input_y, input_x, input_ch);
         printf("basic_weights(%dx%dx%dx%d):\n", output_ch, kernel_y, kernel_x, input_ch);
@@ -250,13 +252,17 @@ int main(void)
         for (int i = 0; i < 0xFF; i += 4) {
               printf("reg_addr = %x, reg = %x\r\n", i, *(uint32_t *)(NACC0_BASE + i));
         }
-
+    }
 #endif
 
   }
   {
     output = basic_output_ref;
     int32_t ch_mult = output_ch / input_ch;
+#if DEBUG_REF_LOG
+    int8_t *pinput = input;
+#endif
+
 scalar_handler:
     int i_out = 0;
     for (int i_batch = 0; i_batch < input_batches; i_batch++)
@@ -339,6 +345,7 @@ scalar_handler:
     }
 
 #if DEBUG_REF_LOG
+    if (test_num == LAYER_NUM) {
         printf("c depthwise layer = %d\r\n", test_num);
         printf("basic_input(%dx%dx%d):\n", input_y, input_x, input_ch);
         printf("basic_weights(%dx%dx%dx%d):\n", output_ch, kernel_y, kernel_x, input_ch);
@@ -352,7 +359,7 @@ scalar_handler:
 
         printf("basic_input(%dx%dx%d):\n", input_y, input_x, input_ch);
         for (int i = 0; i < input_y * input_x * input_ch; i++) {
-            printf("0x%x,\n", (uint8_t)input[i]);
+            printf("0x%x,\n", (uint8_t)pinput[i]);
         }
         printf("\r\n");
         printf("basic_weights(%dx%dx%d):\n", kernel_y, kernel_x, output_ch);
@@ -380,6 +387,7 @@ scalar_handler:
             printf("0x%x,\n", (uint8_t)output[i]);
         }
         printf("\r\n");
+    }
 #endif
   }
     // compare

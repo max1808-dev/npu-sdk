@@ -48,6 +48,7 @@ uint8_t basic_output_ref[CONV_DST_SIZE];
 
 #define DEBUG_NACC_LOG 0
 #define DEBUG_REF_LOG 0
+#define LAYER_NUM 0
 
 int main(void)
 {
@@ -182,6 +183,7 @@ int main(void)
     EnableDCache();
 
 #if DEBUG_NACC_LOG
+    if (test_num == LAYER_NUM) {
         printf("nacc element mul layer = %d broadcast_flag = %d\r\n", test_num, broadcast_flag);
         printf("input1_block_size = %d, input2_block_size = %d \r\n", input1_block_size, input2_block_size);
         printf("input1_h = %d, input1_w = %d, input1_c = %d\r\n", input1_h, input1_w, input1_c);
@@ -211,7 +213,7 @@ int main(void)
         for (int i = 0; i < 0xFF; i += 4) {
           printf("reg_addr = %x, reg = %x\r\n", i, *(uint32_t *)(NACC0_BASE + i));
         }
-
+    }
 #endif
 
 }
@@ -290,6 +292,7 @@ scalar_handler:
   }
 
 #if DEBUG_REF_LOG
+    if (test_num == LAYER_NUM) {
         printf("c element mul layer = %d broadcast_flag = %d\r\n", test_num, broadcast_flag);
         printf("input1_block_size = %d, input2_block_size = %d\r\n", input1_block_size, input2_block_size);
         printf("input1_h = %d, input1_w = %d, input1_c = %d\r\n", input1_h, input1_w, input1_c);
@@ -314,8 +317,8 @@ scalar_handler:
         for (int i = 0; i < input1_block_size; i++) {
             printf("0x%x,\n", (uint8_t)poutput[i]);
         }
-    printf("\r\n");
-
+        printf("\r\n");
+    }
 #endif
   }
     // compare

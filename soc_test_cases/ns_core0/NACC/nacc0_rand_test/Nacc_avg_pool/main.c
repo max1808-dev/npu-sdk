@@ -46,6 +46,7 @@ uint8_t basic_output_ref[CONV_DST_SIZE];
 
 #define DEBUG_NACC_LOG 0
 #define DEBUG_REF_LOG 0
+#define LAYER_NUM 0
 
 int main(void)
 {
@@ -166,6 +167,7 @@ int main(void)
 
         EnableDCache();
 #if DEBUG_NACC_LOG
+    if (test_num == LAYER_NUM) {
         printf("nacc avg pool layer = %d\r\n", test_num);
         printf("input(%dx%dx%d):\n", input_y, input_x, ch_src);
         printf("kernel(%dx%d):\n",  kernel_y, kernel_x);
@@ -188,8 +190,9 @@ int main(void)
         for (int i = 0; i < 0xFF; i += 4) {
             printf("reg_addr = %x, reg = %x\r\n", i, *(uint32_t *)(NACC0_BASE + i));
         }
-#endif
     }
+#endif
+  }
 
     {
     scalar_handler:
@@ -231,6 +234,7 @@ int main(void)
             }
         }
 #if DEBUG_REF_LOG
+    if (test_num == LAYER_NUM) {
         printf("c avg pool layer = %d\r\n", test_num);
         printf("basic_input(%dx%dx%d):\n", input_y, input_x, ch_src);
         printf("kernel(%dx%d):\n",  kernel_y, kernel_x);
@@ -249,8 +253,9 @@ int main(void)
             printf("0x%x,\n", (uint8_t)dst[i]);
         }
         printf("\r\n");
-    #endif
     }
+    #endif
+  }
 
     // compare
     for (int i = 0; i < output_y * output_x * ch_src; i++) {

@@ -213,6 +213,7 @@ uint8_t basic_output_ref[CONV_DST_SIZE];
 
 #define DEBUG_NACC_LOG 0
 #define DEBUG_REF_LOG 0
+#define LAYER_NUM 0
 
 int main(void)
 {
@@ -352,41 +353,42 @@ int main(void)
 
     EnableDCache();
 #if DEBUG_NACC_LOG
-    printf("nacc fullyconnect layer = %d\r\n", test_num);
-    printf("lhs_offset = %d\r\n", lhs_offset);
-    printf("dst_offset = %d\r\n", dst_offset);
-    printf("dst_multiplier = 0x%x\r\n", dst_multiplier);
-    printf("dst_shift = 0x%x\r\n", dst_shift);
-    printf("rhs_cols = %d\r\n", rhs_cols);
-    printf("rhs_rows = %d\r\n", rhs_rows);
-    printf("activation_min = %d, activation_max = %d\r\n", activation_min, activation_max);
+    if (test_num == LAYER_NUM) {
+        printf("nacc fullyconnect layer = %d\r\n", test_num);
+        printf("lhs_offset = %d\r\n", lhs_offset);
+        printf("dst_offset = %d\r\n", dst_offset);
+        printf("dst_multiplier = 0x%x\r\n", dst_multiplier);
+        printf("dst_shift = 0x%x\r\n", dst_shift);
+        printf("rhs_cols = %d\r\n", rhs_cols);
+        printf("rhs_rows = %d\r\n", rhs_rows);
+        printf("activation_min = %d, activation_max = %d\r\n", activation_min, activation_max);
 
-    printf("bias(%d):\n", rhs_rows);
-    for (int i = 0; i < rhs_rows; i++) {
-        printf("0x%x,\n", bias[i]);
-    }
-    printf("\r\n");
+        printf("bias(%d):\n", rhs_rows);
+        for (int i = 0; i < rhs_rows; i++) {
+            printf("0x%x,\n", bias[i]);
+        }
+        printf("\r\n");
 
-    printf("input(%d):\n", rhs_cols);
-    for (int i = 0; i < rhs_cols; i++) {
-        printf("0x%x,\n", (uint8_t)input[i]);
+        printf("input(%d):\n", rhs_cols);
+        for (int i = 0; i < rhs_cols; i++) {
+            printf("0x%x,\n", (uint8_t)input[i]);
+        }
+        printf("\r\n");
+        printf("kernel(%d):\n", rhs_cols * rhs_rows);
+        for (int i = 0; i < rhs_cols * rhs_rows; i++) {
+            printf("0x%x,\n", (uint8_t)kernel[i]);
+        }
+        printf("\r\n");
+        printf("output(%d):\n", rhs_rows);
+        for (int i = 0; i < rhs_rows; i++) {
+            printf("0x%x,\n", (uint8_t)output[i]);
+        }
+        printf("\r\n");
+        printf("Nacc regs:\r\n");
+        for (int i = 0; i < 0xFF; i += 4) {
+            printf("reg_addr = %x, reg = %x\r\n", i, *(uint32_t *)(NACC0_BASE + i));
+        }
     }
-    printf("\r\n");
-    printf("kernel(%d):\n", rhs_cols * rhs_rows);
-    for (int i = 0; i < rhs_cols * rhs_rows; i++) {
-        printf("0x%x,\n", (uint8_t)kernel[i]);
-    }
-    printf("\r\n");
-    printf("output(%d):\n", rhs_rows);
-    for (int i = 0; i < rhs_rows; i++) {
-        printf("0x%x,\n", (uint8_t)output[i]);
-    }
-    printf("\r\n");
-    printf("Nacc regs:\r\n");
-    for (int i = 0; i < 0xFF; i += 4) {
-        printf("reg_addr = %x, reg = %x\r\n", i, *(uint32_t *)(NACC0_BASE + i));
-    }
-
 #endif
 
   }
@@ -423,6 +425,7 @@ scalar_handler:
         batch_cnt--;
     }
 #if DEBUG_REF_LOG
+    if (test_num == LAYER_NUM) {
         printf("c fullyconnect layer = %d\r\n", test_num);
         printf("lhs_offset = %d\r\n", lhs_offset);
         printf("dst_offset = %d\r\n", dst_offset);
@@ -432,28 +435,28 @@ scalar_handler:
         printf("rhs_rows = %d\r\n", rhs_rows);
         printf("activation_min = %d, activation_max = %d\r\n", activation_min, activation_max);
 
-    printf("bias(%d):\n", rhs_rows);
-    for (int i = 0; i < rhs_rows; i++) {
-        printf("0x%x,\n", pbias[i]);
-    }
-    printf("\r\n");
+        printf("bias(%d):\n", rhs_rows);
+        for (int i = 0; i < rhs_rows; i++) {
+            printf("0x%x,\n", pbias[i]);
+        }
+        printf("\r\n");
 
-    printf("input(%d):\n", rhs_cols);
-    for (int i = 0; i < rhs_cols; i++) {
-        printf("0x%x,\n", (uint8_t)pinput[i]);
+        printf("input(%d):\n", rhs_cols);
+        for (int i = 0; i < rhs_cols; i++) {
+            printf("0x%x,\n", (uint8_t)pinput[i]);
+        }
+        printf("\r\n");
+        printf("kernel(%d):\n", rhs_cols * rhs_rows);
+        for (int i = 0; i < rhs_cols * rhs_rows; i++) {
+            printf("0x%x,\n", (uint8_t)pkernel[i]);
+        }
+        printf("\r\n");
+        printf("output(%d):\n", rhs_rows);
+        for (int i = 0; i < rhs_rows; i++) {
+            printf("0x%x,\n", (uint8_t)poutput[i]);
+        }
+        printf("\r\n");
     }
-    printf("\r\n");
-    printf("kernel(%d):\n", rhs_cols * rhs_rows);
-    for (int i = 0; i < rhs_cols * rhs_rows; i++) {
-        printf("0x%x,\n", (uint8_t)pkernel[i]);
-    }
-    printf("\r\n");
-    printf("output(%d):\n", rhs_rows);
-    for (int i = 0; i < rhs_rows; i++) {
-        printf("0x%x,\n", (uint8_t)poutput[i]);
-    }
-    printf("\r\n");
-
 #endif
   }
 

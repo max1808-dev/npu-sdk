@@ -61,6 +61,7 @@ uint8_t basic_output_ref[CONV_DST_SIZE];
 
 #define DEBUG_NACC_LOG 0
 #define DEBUG_REF_LOG 0
+#define LAYER_NUM 0
 
 int main(void)
 {
@@ -204,7 +205,7 @@ int main(void)
     } else {
         if (output_y <= BASIC_BROADCAST_NUM) {
             nacc_hdl.Broadcast.nacc_mode  = 0;
-        } else if ((output_ch) > 64 || (input_ch) == 3) {
+        } else if ((output_ch) > 64 && (input_ch) != 3) {
             nacc_hdl.Broadcast.nacc_mode = 1;
         } else {
             nacc_hdl.Broadcast.nacc_mode = 2;
@@ -247,51 +248,52 @@ int main(void)
 
     EnableDCache();
 #if DEBUG_NACC_LOG
+    if (test_num == LAYER_NUM) {
+        printf("nacc layer = %d\r\n", test_num);
+        printf("input_dim = %dx%dx%d\r\n", input_y_t, input_x_t, input_ch);
+        printf("filter_dims = %dx%dx%dx%d\r\n", output_ch, kernel_y, kernel_x, input_ch);
+        printf("output_dims = %dx%dx%d\r\n", output_y, output_x, output_ch);
+        printf("out_activation_min = %d, out_activation_max = %d\r\n", out_activation_min, out_activation_max);
+        printf("stride_x = %d, stride_y = %d\r\n", stride_x, stride_y);
+        printf("origin pad_x = %d, pad_y = %d\r\n", pad_x, pad_y);
+        printf("pad_x = %d, pad_y = %d\r\n", pad_x_t, pad_y_t);
+        printf("input_offset = %d, out_offset = %d\r\n", input_offset, out_offset);
+        printf("dilation_x = %d, dilation_y = %d\r\n", dilation_x, dilation_y);
 
-    printf("nacc layer = %d\r\n", test_num);
-    printf("input_dim = %dx%dx%d\r\n", input_y_t, input_x_t, input_ch);
-    printf("filter_dims = %dx%dx%dx%d\r\n", output_ch, kernel_y, kernel_x, input_ch);
-    printf("output_dims = %dx%dx%d\r\n", output_y, output_x, output_ch);
-    printf("out_activation_min = %d, out_activation_max = %d\r\n", out_activation_min, out_activation_max);
-    printf("stride_x = %d, stride_y = %d\r\n", stride_x, stride_y);
-    printf("origin pad_x = %d, pad_y = %d\r\n", pad_x, pad_y);
-    printf("pad_x = %d, pad_y = %d\r\n", pad_x_t, pad_y_t);
-    printf("input_offset = %d, out_offset = %d\r\n", input_offset, out_offset);
-    printf("dilation_x = %d, dilation_y = %d\r\n", dilation_x, dilation_y);
-
-    printf("basic_input(%dx%dx%d):\n", input_y_t, input_x_t, input_ch);
-    for (int i = 0; i < input_y_t * input_x_t * input_ch; i++) {
-        printf("0x%x,\n", (uint8_t)input_data_t[i]);
-    }
-    printf("\r\n");
-    printf("basic_weights(%dx%dx%dx%d):\n", output_ch, kernel_y, kernel_x, input_ch);
-    for (int i = 0; i < output_ch * kernel_y * kernel_x * input_ch; i++) {
-        printf("0x%x,\n", (uint8_t)filter_data[i]);
-    }
-    printf("\r\n");
-    printf("basic_output_mult(%d):\n", output_ch);
-    for (int i = 0; i < output_ch; i++) {
-        printf("0x%x,\n", output_mult[i]);
-    }
-    printf("\r\n");
-    printf("basic_output_shift(%d):\n", output_ch);
-    for (int i = 0; i < output_ch; i++) {
-        printf("0x%x,\n", output_shift[i]);
-    }
-    printf("\r\n");
-    printf("basic_bias(%d):\n", output_ch);
-    for (int i = 0; i < output_ch; i++) {
-        printf("0x%x,\n", bias_data[i]);
-    }
-    printf("\r\n");
-    printf("output(%dx%dx%d):\n", output_y, output_x, output_ch);
-    for (int i = 0; i < output_y * output_x * output_ch; i++) {
-        printf("0x%x,\n", (uint8_t)output_data[i]);
-    }
-    printf("\r\n");
-    printf("Nacc regs:\r\n");
-    for (int i = 0; i < 0xFF; i += 4) {
-            printf("reg_addr = %x, reg = %x\r\n", i, *(uint32_t *)(NACC0_BASE + i));
+        printf("basic_input(%dx%dx%d):\n", input_y_t, input_x_t, input_ch);
+        for (int i = 0; i < input_y_t * input_x_t * input_ch; i++) {
+            printf("0x%x,\n", (uint8_t)input_data_t[i]);
+        }
+        printf("\r\n");
+        printf("basic_weights(%dx%dx%dx%d):\n", output_ch, kernel_y, kernel_x, input_ch);
+        for (int i = 0; i < output_ch * kernel_y * kernel_x * input_ch; i++) {
+            printf("0x%x,\n", (uint8_t)filter_data[i]);
+        }
+        printf("\r\n");
+        printf("basic_output_mult(%d):\n", output_ch);
+        for (int i = 0; i < output_ch; i++) {
+            printf("0x%x,\n", output_mult[i]);
+        }
+        printf("\r\n");
+        printf("basic_output_shift(%d):\n", output_ch);
+        for (int i = 0; i < output_ch; i++) {
+            printf("0x%x,\n", output_shift[i]);
+        }
+        printf("\r\n");
+        printf("basic_bias(%d):\n", output_ch);
+        for (int i = 0; i < output_ch; i++) {
+            printf("0x%x,\n", bias_data[i]);
+        }
+        printf("\r\n");
+        printf("output(%dx%dx%d):\n", output_y, output_x, output_ch);
+        for (int i = 0; i < output_y * output_x * output_ch; i++) {
+            printf("0x%x,\n", (uint8_t)output_data[i]);
+        }
+        printf("\r\n");
+        printf("Nacc regs:\r\n");
+        for (int i = 0; i < 0xFF; i += 4) {
+                printf("reg_addr = %x, reg = %x\r\n", i, *(uint32_t *)(NACC0_BASE + i));
+        }
     }
 #endif
 
@@ -301,6 +303,11 @@ int main(void)
   }
   {
     output_data = basic_output_ref;
+#if DEBUG_REF_LOG
+    int8_t *pinput_data = input_data;
+    int8_t *poutput_data = output_data;
+#endif
+
 scalar_handler:
     int32_t sum = 0;
     for (int i_batch = 0; i_batch < input_batches; i_batch++)
@@ -351,48 +358,49 @@ scalar_handler:
 
     }
 #if DEBUG_REF_LOG
+    if (test_num == LAYER_NUM) {
+        printf("c layer = %d\r\n", test_num);
+        printf("input_dim = %dx%dx%d\r\n", input_y, input_x, input_ch);
+        printf("filter_dims = %dx%dx%dx%d\r\n", output_ch, kernel_y, kernel_x, input_ch);
+        printf("output_dims = %dx%dx%d\r\n", output_y, output_x, output_ch);
+        printf("out_activation_min = %d, out_activation_max = %d\r\n", out_activation_min, out_activation_max);
+        printf("stride_x = %d, stride_y = %d\r\n", stride_x, stride_y);
+        printf("pad_x = %d, pad_y = %d\r\n", pad_x, pad_y);
+        printf("input_offset = %d, out_offset = %d\r\n", input_offset, out_offset);
+        printf("dilation_x = %d, dilation_y = %d\r\n", dilation_x, dilation_y);
 
-    printf("c layer = %d\r\n", test_num);
-    printf("input_dim = %dx%dx%d\r\n", input_y, input_x, input_ch);
-    printf("filter_dims = %dx%dx%dx%d\r\n", output_ch, kernel_y, kernel_x, input_ch);
-    printf("output_dims = %dx%dx%d\r\n", output_y, output_x, output_ch);
-    printf("out_activation_min = %d, out_activation_max = %d\r\n", out_activation_min, out_activation_max);
-    printf("stride_x = %d, stride_y = %d\r\n", stride_x, stride_y);
-    printf("pad_x = %d, pad_y = %d\r\n", pad_x, pad_y);
-    printf("input_offset = %d, out_offset = %d\r\n", input_offset, out_offset);
-    printf("dilation_x = %d, dilation_y = %d\r\n", dilation_x, dilation_y);
+        printf("basic_input(%dx%dx%d):\n", input_y, input_x, input_ch);
+        for (int i = 0; i < input_y * input_x * input_ch; i++) {
+            printf("0x%x,\n", (uint8_t)pinput_data[i]);
+        }
+        printf("\r\n");
+        printf("basic_weights(%dx%dx%dx%d):\n", output_ch, kernel_y, kernel_x, input_ch);
+        for (int i = 0; i < output_ch * kernel_y * kernel_x * input_ch; i++) {
+            printf("0x%x,\n", (uint8_t)filter_data[i]);
+        }
+        printf("\r\n");
+        printf("basic_output_mult(%d):\n", output_ch);
+        for (int i = 0; i < output_ch; i++) {
+            printf("0x%x,\n", output_mult[i]);
+        }
+        printf("\r\n");
+        printf("basic_output_shift(%d):\n", output_ch);
+        for (int i = 0; i < output_ch; i++) {
+            printf("0x%x,\n", output_shift[i]);
+        }
+        printf("\r\n");
+        printf("basic_bias(%d):\n", output_ch);
+        for (int i = 0; i < output_ch; i++) {
+            printf("0x%x,\n", bias_data[i]);
+        }
+        printf("\r\n");
 
-    printf("basic_input(%dx%dx%d):\n", input_y, input_x, input_ch);
-    for (int i = 0; i < input_y * input_x * input_ch; i++) {
-        printf("0x%x,\n", (uint8_t)input_data[i]);
+        printf("output(%dx%dx%d):\n", output_y, output_x, output_ch);
+        for (int i = 0; i < output_y * output_x * output_ch; i++) {
+            printf("0x%x,\n", (uint8_t)poutput_data[i]);
+        }
+        printf("\r\n");
     }
-    printf("\r\n");
-    printf("basic_weights(%dx%dx%dx%d):\n", output_ch, kernel_y, kernel_x, input_ch);
-    for (int i = 0; i < output_ch * kernel_y * kernel_x * input_ch; i++) {
-        printf("0x%x,\n", (uint8_t)filter_data[i]);
-    }
-    printf("\r\n");
-    printf("basic_output_mult(%d):\n", output_ch);
-    for (int i = 0; i < output_ch; i++) {
-        printf("0x%x,\n", output_mult[i]);
-    }
-    printf("\r\n");
-    printf("basic_output_shift(%d):\n", output_ch);
-    for (int i = 0; i < output_ch; i++) {
-        printf("0x%x,\n", output_shift[i]);
-    }
-    printf("\r\n");
-    printf("basic_bias(%d):\n", output_ch);
-    for (int i = 0; i < output_ch; i++) {
-        printf("0x%x,\n", bias_data[i]);
-    }
-    printf("\r\n");
-
-    printf("output(%dx%dx%d):\n", output_y, output_x, output_ch);
-    for (int i = 0; i < output_y * output_x * output_ch; i++) {
-        printf("0x%x,\n", (uint8_t)output_data[i]);
-    }
-    printf("\r\n");
 #endif
   }
     // compare

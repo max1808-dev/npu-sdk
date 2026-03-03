@@ -369,8 +369,9 @@ int8_t NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
          */
         if ((in_fm_ch == 3) &&
             ((k_size_x != k_size_y) ||
-            (k_size_x != 1 || k_size_x != 3 || k_size_x != 7 || k_size_x != 11) ||
+            !(k_size_x == 1 || k_size_x == 3 || k_size_x == 7 || k_size_x == 11) ||
             (padding_x != 0 || padding_y != 0))) {
+           printf("fast rgb disable\r\n");
            hnacc->reg->NACC_CTRL &= ~BIT(17); /* fast rgb disable */
         }
 

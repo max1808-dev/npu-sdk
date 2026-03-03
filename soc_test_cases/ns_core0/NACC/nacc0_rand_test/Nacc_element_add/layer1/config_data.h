@@ -33,8 +33,9 @@
 #define BASIC_OUTPUT_SHIFT_MIN -1
 #define BASIC_OUTPUT_SHIFT_MAX -19
 
+/* nacc_num = 0, 1, 3, 7, 15 ..., nacc_mode will revalue in main.c */
 #define BASIC_BROADCAST_NUM  0
-#define BASIC_BROADCAST_MODE 0
+// #define BASIC_BROADCAST_MODE 0
 
 #define CONV_INPUT_SIZE (BASIC_INPUT_H_MAX * BASIC_INPUT_W_MAX * BASIC_IN_CH_MAX)
 #define CONV_FILTER_SIZE CONV_INPUT_SIZE
