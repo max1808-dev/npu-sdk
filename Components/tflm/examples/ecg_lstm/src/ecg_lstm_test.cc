@@ -109,7 +109,8 @@ int main(int argc, char* argv[]) {
   // Process the inference results.
   int8_t *outp_u8 = output->data.int8;
   int8_t pred = 1;
-  if (outp_u8[0] > 0.5) {
+  float32_t out0_f2 = 0.00390625 * ((float32_t)outp_u8[0] + 128);
+  if (out0_f2 > 0.5) {
     pred = 1;
   } else {
     pred = 0;

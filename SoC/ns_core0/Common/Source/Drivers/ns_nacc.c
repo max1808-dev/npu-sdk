@@ -230,6 +230,7 @@ int8_t NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
     uint32_t ifm_mem_base = 0;
     uint32_t k_mem_base = 0;
     uint32_t core_delay_cycle = 0;
+    uint32_t fast_rgb_en = 1;
 
     uint32_t bias_mem_base = 0;
     uint32_t quant_mult_mem_base = 0;
@@ -367,16 +368,17 @@ int8_t NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
          * However, the fast rgb mode requires certain conditions to be met.
          * If these conditions are not met, it can be switched to the normal conv mode.
          */
-        if ((in_fm_ch == 3) &&
+        if ((origin_in_fm_ch == 3) &&
             ((k_size_x != k_size_y) ||
             !(k_size_x == 1 || k_size_x == 3 || k_size_x == 7 || k_size_x == 11) ||
             (padding_x != 0 || padding_y != 0))) {
            printf("fast rgb disable\r\n");
+           fast_rgb_en = 0;
            hnacc->reg->NACC_CTRL &= ~BIT(17); /* fast rgb disable */
         }
 
         if(broadcast_mode == 1){
-          if (origin_in_fm_ch != 3) {
+          if (origin_in_fm_ch != 3 || fast_rgb_en == 0) {
             in_dma_unicast_ov_offset  = in_fm_split_width * k_size_y - 1 + k_size_x*k_size_y*(eu_bias_start_offset+1)*((in_fm_ch+63)/64);
             in_dma_unicast_avg_offset = in_fm_split_width * k_size_y - 1 + k_size_x*k_size_y*eu_bias_start_offset*((in_fm_ch+63)/64);
           } else {
