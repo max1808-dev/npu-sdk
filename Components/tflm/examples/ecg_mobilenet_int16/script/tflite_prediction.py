@@ -34,7 +34,7 @@ if __name__ == "__main__":
 
 
     print("Step 1: 加载 ECG 数据...")
-    X, y = load_ecg_data("/Local/shuzhuo/tinyML/ATrain/ptb-diagnostic-ecg-database-1.0.0/", normal_label=0)  # 修改为你自己的路径
+    X, y = load_ecg_data("./ptb-diagnostic-ecg-database-1.0.0/", normal_label=0)  # 修改为你自己的路径
     print(f"数据形状: {X.shape}, 标签形状: {y.shape}")
 
 

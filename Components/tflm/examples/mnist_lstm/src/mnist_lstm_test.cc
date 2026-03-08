@@ -22,16 +22,20 @@ limitations under the License.
 #include "tensorflow/lite/schema/schema_generated.h"
 
 #include "image_provider.h"
-#include "ecg_lstm_int8.h"
+#include "trained_lstm_int8_tflite.h"
 #include "nmsis_bench.h"
 
 BENCH_DECLARE_VAR()
-namespace ecg {
+
+#ifdef DEBUG_CYCLE
+extern uint64_t op_cycle[162];
+#endif
+namespace mnist {
   const tflite::Model* model = nullptr;
   tflite::MicroInterpreter* interpreter = nullptr;
   TfLiteTensor* input = nullptr;
   // An area of memory to use for input, output, and intermediate arrays.
-  constexpr int kTensorArenaSize = 128 * 1024;
+  constexpr int kTensorArenaSize = 15 * 1024;
   static uint8_t tensor_arena[kTensorArenaSize];
 }  // namespace
 
@@ -40,18 +44,18 @@ void setup() {
   tflite::InitializeTarget();
   // Map the model into a usable data structure. This doesn't involve any
   // copying or parsing, it's a very lightweight operation.
-  ecg::model = tflite::GetModel(___pretrained_models_ecg_lstm_int8_tflite);
-  if (ecg::model->version() != TFLITE_SCHEMA_VERSION) {
+  mnist::model = tflite::GetModel(___pretrained_models_trained_lstm_int8_tflite);
+  if (mnist::model->version() != TFLITE_SCHEMA_VERSION) {
     MicroPrintf(
         "Model provided is schema version %d not equal "
         "to supported version %d.\n",
-        ecg::model->version(), TFLITE_SCHEMA_VERSION);
+        mnist::model->version(), TFLITE_SCHEMA_VERSION);
   }
 
   static tflite::MicroMutableOpResolver<4>  op_resolver;
   if (op_resolver.AddUnidirectionalSequenceLSTM() != kTfLiteOk) {
-      printf("Add UnidirectionalSequenceLSTM fail!\n");
-      return;
+    printf("Add UnidirectionalSequenceLSTM fail!\n");
+    return;
   }
   if (op_resolver.AddReshape() != kTfLiteOk) {
       printf("Add Reshape fail!\n");
@@ -61,61 +65,81 @@ void setup() {
       printf("Add FullyConnected fail!\n");
       return;
   }
-  if (op_resolver.AddLogistic() != kTfLiteOk) {
-      printf("Add Logistic fail!\n");
+  if (op_resolver.AddSoftmax() != kTfLiteOk) {
+      printf("Add Softmax fail!\n");
       return;
   }
 
   // Build an interpreter to run the model with.
   static tflite::MicroInterpreter static_interpreter(
-      ecg::model, op_resolver, ecg::tensor_arena, ecg::kTensorArenaSize);
-  ecg::interpreter = &static_interpreter;
+      mnist::model, op_resolver, mnist::tensor_arena, mnist::kTensorArenaSize);
+  mnist::interpreter = &static_interpreter;
 
   // Allocate memory from the tensor_arena for the model's tensors.
-  TfLiteStatus allocate_status = ecg::interpreter->AllocateTensors();
+  TfLiteStatus allocate_status = mnist::interpreter->AllocateTensors();
   if (allocate_status != kTfLiteOk) {
     MicroPrintf("AllocateTensors() failed");
     return;
   }
 
   // Obtain a pointer to the model's input tensor
-  ecg::input = ecg::interpreter->input(0);
+  mnist::input = mnist::interpreter->input(0);
 
   // Make sure the input has the properties we expect
-  if (ecg::input == nullptr) {
+  if (mnist::input == nullptr) {
     MicroPrintf("Input tensor is null.");
     return;
   }
 }
 
-unsigned char class_names[2][20] = {"normal","abnormal"};
+unsigned char class_names[10] = {'0','1','2','3','4','5','6','7','8','9'};
 
 int main(int argc, char* argv[]) {
   BENCH_INIT();
+
   setup();
- 
+#ifdef DEBUG_CYCLE
+  for (int i = 0; i < 162; i++) {
+    op_cycle[i] = 0;
+  }
+#endif
   // Get image from provider.
-  if (kTfLiteOk != GetImage(5000, 12, 1, ecg::input->data.int8)) {
+  if (kTfLiteOk != GetImage(28, 28, 1, mnist::input->data.int8)) {
     MicroPrintf("Image capture failed.");
   }
-  BENCH_START(ecg_lstm);
+  BENCH_START(minist-lstm);
   // Run the model on this input and make sure it succeeds.
-  if (kTfLiteOk != ecg::interpreter->Invoke()) {
+  if (kTfLiteOk != mnist::interpreter->Invoke()) {
     MicroPrintf("Invoke failed.");
   }
-  BENCH_END(ecg_lstm);
+  BENCH_END(minist-lstm);
 
-  TfLiteTensor* output = ecg::interpreter->output(0);
+  TfLiteTensor* output = mnist::interpreter->output(0);
   // Process the inference results.
   int8_t *outp_u8 = output->data.int8;
-  int8_t pred = 1;
-  float32_t out0_f2 = 0.00390625 * ((float32_t)outp_u8[0] + 128);
-  if (out0_f2 > 0.5) {
-    pred = 1;
-  } else {
-    pred = 0;
+  int8_t max = -1, score;
+  int32_t index = 0;
+  for (int i = 0; i < 10; i++) {
+    score = outp_u8[i];
+    if (max < score) {
+      max = score;
+      index = i;
+    }
   }
-  printf("Predict result is %s\r\n", class_names[pred]);
+  float precision = (outp_u8[index] + 128) * 0.00390625;
 
+  printf("Predict result is %c, precision: %f\r\n", class_names[index], precision);
+
+  if (class_names[index] != '7' || fabs(precision - 0.996094) > 0.0001) {
+    printf("Result Error!\r\n");
+  }
+#ifdef DEBUG_CYCLE
+  uint64_t total_cyc = 0;
+  for (int i = 0; i < 162; i++) {
+    total_cyc += op_cycle[i];
+    printf("op%3d costs %-10llu cycles\r\n", i, op_cycle[i]);
+  }
+  printf("Total cyc is %llu cycles\r\n", total_cyc);
+#endif
   return kTfLiteOk;
 }

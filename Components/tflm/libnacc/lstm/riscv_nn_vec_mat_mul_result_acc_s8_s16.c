@@ -32,6 +32,7 @@
 #include "nuclei_sdk_hal.h"
 #include "riscv_nnfunctions.h"
 #include "riscv_nnsupportfunctions.h"
+#include <stdlib.h>
 
 extern NACC_HandleTypeDef nacc_hdl;
 extern volatile uint8_t full_trans_done_flg;
@@ -102,6 +103,12 @@ riscv_nmsis_nn_status riscv_nn_vec_mat_mul_result_acc_s8_s16(const int8_t *lhs,
 #ifdef NACC_FULLYCONNECT_ALT
     if (lstm_fully_layer_num >= 0) {
 
+    int16_t *dst_data_t = (int16_t *)malloc(rhs_rows * sizeof(int16_t));
+    if (dst_data_t == NULL) {
+        printf("%s malloc fail!\r\n", __func__);
+        goto scalar_handler;
+    }
+
     #ifdef MISC_HAS_NACC0_RST
     nacc0_set_rst(DISABLE);
     nacc0_set_rst(ENABLE);
@@ -120,7 +127,7 @@ riscv_nmsis_nn_status riscv_nn_vec_mat_mul_result_acc_s8_s16(const int8_t *lhs,
     nacc_hdl.InFm.dims.w = W;
     nacc_hdl.InFm.dims.c = C;
     /* Output feature image configuration */
-    nacc_hdl.OutFm.addr = dst;
+    nacc_hdl.OutFm.addr = dst_data_t;
     nacc_hdl.OutFm.dims.h = 1;
     nacc_hdl.OutFm.dims.w = 1;
     nacc_hdl.OutFm.dims.c = rhs_rows;
@@ -172,6 +179,7 @@ riscv_nmsis_nn_status riscv_nn_vec_mat_mul_result_acc_s8_s16(const int8_t *lhs,
 
     int8_t ret = NACC_Init(&nacc_hdl);
     if (ret != 0) {
+        free(dst_data_t);
         printf("goto scalar handler!\r\n");
         goto scalar_handler;
     }
@@ -183,6 +191,10 @@ riscv_nmsis_nn_status riscv_nn_vec_mat_mul_result_acc_s8_s16(const int8_t *lhs,
 
     while(!full_trans_done_flg);
     full_trans_done_flg = 0;
+    for (int i = 0; i < rhs_rows; i++) {
+        dst[i] += dst_data_t[i];
+    }
+    free(dst_data_t);
 #if DEBUG
 
     if (lstm_fully_layer_num == LAYER_NUM) {

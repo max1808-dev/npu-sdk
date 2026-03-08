@@ -3,7 +3,7 @@
 #include "image_provider.h"
 #include <cstdio>
 
-extern uint8_t imgArray[60000];
+extern uint8_t imgArray[784];
 
 TfLiteStatus GetImage(int height, int weight, int channel, uint8_t* input_data) {
 

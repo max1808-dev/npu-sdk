@@ -1,4 +1,4 @@
-TARGET = ecg_lstm
+TARGET = mnist_lstm
 
 NUCLEI_SDK_ROOT ?= ../../../../../
 
@@ -6,7 +6,7 @@ NUCLEI_SDK_ROOT ?= ../../../../../
 # set REBUILD_TFLM = 1 means compile tflm by source which will cost a lot of time
 REBUILD_TFLM ?= 0
 
-# if USE_NACC_ALT = 1, means use NACC accelerate, else use CPU
+# if USE_NACC_ALT = 1, means use NACC accelerate, else use NMSIS(CPU)
 USE_NACC_ALT ?= 1
 SOC ?= ns_core0
 CORE ?= n300fd
