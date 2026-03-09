@@ -118,11 +118,7 @@ riscv_nmsis_nn_status riscv_max_pool_s16(const nmsis_nn_context *ctx,
 
     /* Convolution parameters configuration */
     nacc_hdl.Broadcast.nacc_num = BASIC_BROADCAST_NUM;
-    if (nacc_hdl.Broadcast.nacc_num == 0) {
-        nacc_hdl.Broadcast.nacc_mode = 0;
-    } else {
-        nacc_hdl.Broadcast.nacc_mode = 2;
-    }
+    nacc_hdl.Broadcast.nacc_mode = 0;
 
     nacc_hdl.Broadcast.data_in_type = 1;
     nacc_hdl.Broadcast.data_out_type = 1;
