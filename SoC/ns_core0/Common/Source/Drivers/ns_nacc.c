@@ -234,7 +234,7 @@ int8_t NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
     uint32_t dw_ch_mult_exponent = 0;
     uint32_t ifm_mem_base = 0;
     uint32_t k_mem_base = 0;
-    uint32_t core_delay_cycle = 0;
+    uint32_t core_delay_cycle = 8;
     uint32_t fast_rgb_en = 1;
 
     uint32_t bias_mem_base = 0;
@@ -397,7 +397,6 @@ int8_t NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
 
         ifm_mem_base = 0;
         k_mem_base = in_fm_split_width * k_size_y;
-        core_delay_cycle = 0;
 
 #if 0
         printf("out_fm_split_bit = %d k_one_batch_size_max = %d k_one_batch_size = %d k_size_y = %d in_fm_split_width = %d out_fm_split_width = %d k_size_x = %d k_size_y = %d in_ch_batch_size = %d\r\n", 
@@ -624,7 +623,6 @@ int8_t NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
         /* NACC memory base configuration */
         ifm_mem_base = 0;
         k_mem_base = k_size_y * in_fm_split_width;
-        core_delay_cycle = 0;
 
         if(broadcast_mode == 2){
            if(broadcast_num == 0){
@@ -716,7 +714,6 @@ int8_t NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
         /* NACC memory base configuration */
         ifm_mem_base = 0;
         k_mem_base = k_size_y * in_fm_width;
-        core_delay_cycle = 0;
         bias_mem_base = 511;
         quant_shift_mem_base = bias_mem_base;
         quant_mult_mem_base = quant_shift_mem_base;
@@ -848,7 +845,6 @@ int8_t NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
 
         ifm_mem_base = 0;
         k_mem_base    = in_fm_width*((in_fm_ch+63)/64);
-        core_delay_cycle  = 0;
         if (broadcast_mode == 0) {
            eu_bias_start_offset = k_one_batch_size;
         } else {
@@ -903,7 +899,6 @@ int8_t NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
             }         
             ifm_mem_base = 0;
             k_mem_base = in_fm_split_width;
-            core_delay_cycle = 0;
             bias_mem_base = 511;
             quant_shift_mem_base = bias_mem_base;
             quant_mult_mem_base = quant_shift_mem_base;
