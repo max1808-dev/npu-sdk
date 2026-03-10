@@ -115,7 +115,12 @@ void NACC_FcnStart(NACC_HandleTypeDef *hnacc)
       hnacc->reg->NACC_CTRL |= NACC_CTRL_K_UPD_ENABLE;
 
       hnacc->reg->NACC_CTRL |= NACC_CTRL_ELEMENT_EN_ENABLE;
-      hnacc->reg->NACC_ELEMENTWISE |= NACC_ELEMENTWISE_ELEMENTWISE_MODE_MUL;
+      if ((hnacc->Broadcast.data_in_type == 1) && (hnacc->Broadcast.data_out_type == 0)) {
+         hnacc->reg->NACC_ELEMENTWISE |= NACC_ELEMENTWISE_ELEMENTWISE_MODE_MUL_S16_S8;
+      } else {
+         hnacc->reg->NACC_ELEMENTWISE |= NACC_ELEMENTWISE_ELEMENTWISE_MODE_MUL;
+      }
+
       break;
       case NACC_MAT_MULT:
       hnacc->reg->NACC_CTRL &= ~NACC_REG_NACC_CTRL_CONV_MODE_MASK;
@@ -994,12 +999,21 @@ int8_t NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
         k_trans_offset = in_fm_ch;
         fm_trans_offset = in_fm_ch;
   
-        if(out_fm_ch == 64){
+        if(in_fm_ch == 64){
           ofm_trans_end_size = 1;
-          dma_out_trans_len = out_fm_split_width*64;
+          if ((hnacc->Broadcast.data_in_type == 1) && (hnacc->Broadcast.data_out_type == 0)) {
+             dma_out_trans_len = out_fm_split_width*32;
+          } else {
+             dma_out_trans_len = out_fm_split_width*64;
+          }
+
         }else{
           ofm_trans_end_size = out_fm_split_width;
-          dma_out_trans_len = 64;
+          if ((hnacc->Broadcast.data_in_type == 1) && (hnacc->Broadcast.data_out_type == 0)) {
+             dma_out_trans_len = 32;
+          } else {
+             dma_out_trans_len = 64;
+          }
         }
 
         in_dma_offset = in_fm_ch*in_fm_width;

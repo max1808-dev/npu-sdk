@@ -107,9 +107,8 @@ riscv_nmsis_nn_status riscv_elementwise_mul_s16_s8(const int16_t *input_1_vect,
     nacc0_set_rst(ENABLE);
     #endif
     int H, W, C;
-    findClosestFactors(block_size, &H, &C);
-    W = H;
-
+    findClosestFactors(block_size, &W, &C);
+    H = W;
     /* Register base address */
     nacc_hdl.reg = NACC0;
     nacc_hdl.FcnOps = NACC_ELEMENT_MUL;
@@ -164,9 +163,6 @@ riscv_nmsis_nn_status riscv_elementwise_mul_s16_s8(const int16_t *input_1_vect,
     nacc_hdl.QuantParams.shift_val = out_shift;
 
     nacc_hdl.QuantParams.quant_en = NACC_CTRL_QUANT_ENABLE;
-
-    NACC_HandleTypeDef *hnacc = &nacc_hdl;
-    hnacc->reg->NACC_ELEMENTWISE |= NACC_ELEMENTWISE_ELEMENTWISE_MODE_MUL_S16_S8;
 
     MFlushInvalDCache();
     DisableDCache();

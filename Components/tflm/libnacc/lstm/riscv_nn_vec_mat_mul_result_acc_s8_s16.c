@@ -192,7 +192,9 @@ riscv_nmsis_nn_status riscv_nn_vec_mat_mul_result_acc_s8_s16(const int8_t *lhs,
     while(!full_trans_done_flg);
     full_trans_done_flg = 0;
     for (int i = 0; i < rhs_rows; i++) {
-        dst[i] += dst_data_t[i];
+        int32_t dst_t = (int32_t)dst[i] + dst_data_t[i];
+        dst_t = CLAMP(dst_t, NN_Q15_MAX, NN_Q15_MIN);
+        dst[i] = dst_t;
     }
     free(dst_data_t);
 #if DEBUG
