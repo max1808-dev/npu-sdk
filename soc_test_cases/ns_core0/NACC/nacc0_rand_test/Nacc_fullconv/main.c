@@ -34,8 +34,8 @@ void NACC0_IRQHandler(void)
 {
     /* NACC calculates finish interrupt */
     printf("Enter Interrupt\r\n");
-    if (NACC_GetITStatus(&nacc_hdl, NACC_INT_STATUS_FULL_TRANS_DONE_INTR) == SET) {
-        NACC_ClearITPendingBit(&nacc_hdl, NACC_INT_STATUS_FULL_TRANS_DONE_INTR);
+    if (NACC_GetITStatus(&nacc_hdl, NACC_REG_NACC_INT_STATUS_FULL_TRANS_DONE_INTR) == SET) {
+        NACC_ClearITPendingBit(&nacc_hdl, NACC_REG_NACC_INT_STATUS_FULL_TRANS_DONE_INTR);
         full_trans_done_flg = 1;
     }
 }
@@ -283,27 +283,28 @@ int main(void)
     nacc_hdl.reg = NACC0;
     nacc_hdl.FcnOps = NACC_FULLYCONNECT;
     /* Input feature image configuration */
-    nacc_hdl.InFm.addr = input;
+    nacc_hdl.InFm.addrL = input;
     nacc_hdl.InFm.dims.h = H;
     nacc_hdl.InFm.dims.w = W;
     nacc_hdl.InFm.dims.c = C;
 
     /* Output feature image configuration */
-    nacc_hdl.OutFm.addr = output;
+    nacc_hdl.OutFm.addrL = output;
     nacc_hdl.OutFm.dims.h = output_y;
     nacc_hdl.OutFm.dims.w = output_x;
     nacc_hdl.OutFm.dims.c = rhs_rows;
 
     /* Convolution kernel configuration */
-    nacc_hdl.Kernel.addr = kernel;
+    nacc_hdl.Kernel.addrL = kernel;
     nacc_hdl.Kernel.dims.c = rhs_cols;
     nacc_hdl.Kernel.dims.h = 1;
     nacc_hdl.Kernel.dims.w = 1;
     nacc_hdl.Kernel.dilation.h = 1;
     nacc_hdl.Kernel.dilation.w = 1;
 
-    nacc_hdl.Kernel.stride.w = 1;
     nacc_hdl.Kernel.stride.h = 1;
+    nacc_hdl.Kernel.stride.w = 1;
+
 
     /* Conv params configuration */
     nacc_hdl.ConParams.input_offset = lhs_offset;
@@ -327,12 +328,12 @@ int main(void)
     nacc_hdl.ConParams.actmode.mode = ACT_MODE_NONE;
     nacc_hdl.ConParams.actmode.para = 0;
 
-    nacc_hdl.Bias.addr = bias;
-    nacc_hdl.Bias.bias_en = NACC_CTRL_BIAS_ENABLE;
+    nacc_hdl.Bias.addrL = bias;
+    nacc_hdl.Bias.bias_en = NACC_REG_NACC_CTRL_BIAS_EN_ENABLE;
 
     nacc_hdl.QuantParams.mult_val = dst_multiplier;
     nacc_hdl.QuantParams.shift_val = dst_shift;
-    nacc_hdl.QuantParams.quant_en = NACC_CTRL_QUANT_ENABLE;
+    nacc_hdl.QuantParams.quant_en = NACC_REG_NACC_CTRL_QUANT_EN_ENABLE;
 
     MFlushInvalDCache();
     DisableDCache();
@@ -344,7 +345,7 @@ int main(void)
     }
 
     /* Enable calculation done interrupt */
-    NACC_ITConfig(&nacc_hdl, ENABLE, NACC_INT_EN_FULL_TRANS_DONE_INTR_EN);
+    NACC_ITConfig(&nacc_hdl, ENABLE, NACC_REG_NACC_INT_EN_FULL_TRANS_DONE_INTR_EN);
 
     /* Update kernel & feature imgae data, and enable NACC */
     NACC_FcnStart(&nacc_hdl);
@@ -364,12 +365,13 @@ int main(void)
         printf("rhs_rows = %d\r\n", rhs_rows);
         printf("activation_min = %d, activation_max = %d\r\n", activation_min, activation_max);
 
-        printf("bias(%d):\n", rhs_rows);
-        for (int i = 0; i < rhs_rows; i++) {
-            printf("0x%x,\n", bias[i]);
+        if (bias != NULL) {
+            printf("bias(%d):\n", rhs_rows);
+            for (int i = 0; i < rhs_rows; i++) {
+                printf("0x%x,\n", bias[i]);
+            }
+            printf("\r\n");
         }
-        printf("\r\n");
-
         printf("input(%d):\n", rhs_cols);
         for (int i = 0; i < rhs_cols; i++) {
             printf("0x%x,\n", (uint8_t)input[i]);
@@ -435,12 +437,13 @@ scalar_handler:
         printf("rhs_cols = %d\r\n", rhs_cols);
         printf("rhs_rows = %d\r\n", rhs_rows);
         printf("activation_min = %d, activation_max = %d\r\n", activation_min, activation_max);
-
-        printf("bias(%d):\n", rhs_rows);
-        for (int i = 0; i < rhs_rows; i++) {
-            printf("0x%x,\n", pbias[i]);
+        if (bias != NULL) {
+            printf("bias(%d):\n", rhs_rows);
+            for (int i = 0; i < rhs_rows; i++) {
+                printf("0x%x,\n", pbias[i]);
+            }
+            printf("\r\n");
         }
-        printf("\r\n");
 
         printf("input(%d):\n", rhs_cols);
         for (int i = 0; i < rhs_cols; i++) {

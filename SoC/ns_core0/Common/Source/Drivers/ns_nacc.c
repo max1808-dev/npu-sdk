@@ -62,65 +62,65 @@ void NACC_FcnStart(NACC_HandleTypeDef *hnacc)
         hnacc->reg->NACC_CTRL &= ~NACC_REG_NACC_CTRL_DATA_OUT_FORM_S16;
     }
     switch (ops) {
-        case NACC_CONVOLUTION:
-            hnacc->reg->NACC_CTRL &= ~NACC_REG_NACC_CTRL_CONV_MODE_MASK;
-            hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_CONV_MODE_CONV;
+    case NACC_CONVOLUTION:
+        hnacc->reg->NACC_CTRL &= ~NACC_REG_NACC_CTRL_CONV_MODE_MASK;
+        hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_CONV_MODE_CONV;
 
-            hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_FM_UPD_ENABLE;
-            hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_K_UPD_ENABLE;
-            break;
+        hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_FM_UPD_ENABLE;
+        hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_K_UPD_ENABLE;
+        break;
 
-        case NACC_DEPTHWISE_CONV:
-            hnacc->reg->NACC_CTRL &= ~NACC_REG_NACC_CTRL_CONV_MODE_MASK;
-            hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_CONV_MODE_DEPWISE_CONV;
+    case NACC_DEPTHWISE_CONV:
+        hnacc->reg->NACC_CTRL &= ~NACC_REG_NACC_CTRL_CONV_MODE_MASK;
+        hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_CONV_MODE_DEPWISE_CONV;
 
-            hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_FM_UPD_ENABLE;
-            hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_K_UPD_ENABLE;
-            break;
-        case NACC_POOLING_MAX:
-            hnacc->reg->NACC_CTRL &= ~NACC_REG_NACC_CTRL_POOL_MODE_MASK;
-            hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_POOL_MODE_MAX;
+        hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_FM_UPD_ENABLE;
+        hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_K_UPD_ENABLE;
+        break;
+    case NACC_POOLING_MAX:
+        hnacc->reg->NACC_CTRL &= ~NACC_REG_NACC_CTRL_POOL_MODE_MASK;
+        hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_POOL_MODE_MAX;
 
-            hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_FM_UPD_ENABLE;
-            break;
-        case NACC_POOLING_AVG:
-            hnacc->reg->NACC_CTRL &= ~NACC_REG_NACC_CTRL_POOL_MODE_MASK;
-            hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_POOL_MODE_AVG;
+        hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_FM_UPD_ENABLE;
+        break;
+    case NACC_POOLING_AVG:
+        hnacc->reg->NACC_CTRL &= ~NACC_REG_NACC_CTRL_POOL_MODE_MASK;
+        hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_POOL_MODE_AVG;
 
-            hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_FM_UPD_ENABLE;
-            break;
-        case NACC_FULLYCONNECT:
-            hnacc->reg->NACC_CTRL &= ~NACC_REG_NACC_CTRL_CONV_MODE_MASK;
-            hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_CONV_MODE_FULL_CONNECT;
+        hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_FM_UPD_ENABLE;
+        break;
+    case NACC_FULLYCONNECT:
+        hnacc->reg->NACC_CTRL &= ~NACC_REG_NACC_CTRL_CONV_MODE_MASK;
+        hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_CONV_MODE_FULL_CONNECT;
 
-            hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_FM_UPD_ENABLE;
-            hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_K_UPD_ENABLE;
-            break;
-        case NACC_ELEMENT_ADD:
-            hnacc->reg->NACC_CTRL &= ~NACC_REG_NACC_CTRL_CONV_MODE_MASK;
-            hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_CONV_MODE_NONE;
+        hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_FM_UPD_ENABLE;
+        hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_K_UPD_ENABLE;
+        break;
+    case NACC_ELEMENT_ADD:
+        hnacc->reg->NACC_CTRL &= ~NACC_REG_NACC_CTRL_CONV_MODE_MASK;
+        hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_CONV_MODE_NONE;
 
-            hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_FM_UPD_ENABLE;
-            hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_K_UPD_ENABLE;
+        hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_FM_UPD_ENABLE;
+        hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_K_UPD_ENABLE;
 
-            hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_ELEMENT_EN_ENABLE;
-            hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_ELEMENT_INPUT_QUANT_EN_ENABLE;
-            hnacc->reg->NACC_ELEMENTWISE |= NACC_REG_NACC_ELEMENTWISE_ELEMENTWISE_MODE_ADD;
-            break;
-        case NACC_ELEMENT_MUL:
-            hnacc->reg->NACC_CTRL &= ~NACC_REG_NACC_CTRL_CONV_MODE_MASK;
-            hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_CONV_MODE_NONE;
+        hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_ELEMENT_EN_ENABLE;
+        hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_ELEMENT_INPUT_QUANT_EN_ENABLE;
+        hnacc->reg->NACC_ELEMENTWISE |= NACC_REG_NACC_ELEMENTWISE_ELEMENTWISE_MODE_ADD;
+        break;
+    case NACC_ELEMENT_MUL:
+        hnacc->reg->NACC_CTRL &= ~NACC_REG_NACC_CTRL_CONV_MODE_MASK;
+        hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_CONV_MODE_NONE;
 
-            hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_FM_UPD_ENABLE;
-            hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_K_UPD_ENABLE;
+        hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_FM_UPD_ENABLE;
+        hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_K_UPD_ENABLE;
 
-            hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_ELEMENT_EN_ENABLE;
-            if ((hnacc->Broadcast.data_in_type == 1) && (hnacc->Broadcast.data_out_type == 0)) {
-                hnacc->reg->NACC_ELEMENTWISE |= NACC_REG_NACC_ELEMENTWISE_ELEMENTWISE_MODE_MUL_S16_S8;
-            } else {
-                hnacc->reg->NACC_ELEMENTWISE |= NACC_REG_NACC_ELEMENTWISE_ELEMENTWISE_MODE_MUL;
-            }
-            break;
+        hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_ELEMENT_EN_ENABLE;
+        if ((hnacc->Broadcast.data_in_type == 1) && (hnacc->Broadcast.data_out_type == 0)) {
+            hnacc->reg->NACC_ELEMENTWISE |= NACC_REG_NACC_ELEMENTWISE_ELEMENTWISE_MODE_MUL_S16_S8;
+        } else {
+            hnacc->reg->NACC_ELEMENTWISE |= NACC_REG_NACC_ELEMENTWISE_ELEMENTWISE_MODE_MUL;
+        }
+        break;
       case NACC_MAT_MULT:
         hnacc->reg->NACC_CTRL &= ~NACC_REG_NACC_CTRL_CONV_MODE_MASK;
         hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_CONV_MODE_MATRIX;
@@ -427,7 +427,7 @@ int8_t NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
             (padding_x != 0 || padding_y != 0))) {
            printf("fast rgb disable\r\n");
            fast_rgb_en = 0;
-           hnacc->reg->NACC_CTRL &= ~NACC_REG_NACC_CTRL_FAST_RGB_EN_ENABLE; /* fast rgb disable */
+           hnacc->reg->NACC_CTRL &= ~NACC_REG_NACC_CTRL_FAST_RGB_EN_ENABLE;
         }
 
         if(broadcast_mode == 1){
@@ -844,8 +844,6 @@ int8_t NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
 
         in_dma_unicast_ov_offset  = k_mem_base - 1 + (full_ker_size + 1) * (eu_bias_start_offset + 1);
         in_dma_unicast_avg_offset = k_mem_base - 1 + (full_ker_size + 1) * eu_bias_start_offset;
-
-        out_fm_split_ov_height  = out_fm_height;
 
         out_fm_split_ov_height  = out_fm_height;
         out_fm_split_avg_height = out_fm_height;

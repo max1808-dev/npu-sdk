@@ -34,8 +34,8 @@ void NACC0_IRQHandler(void)
 {
     /* NACC calculates finish interrupt */
     printf("Enter Interrupt\r\n");
-    if (NACC_GetITStatus(&nacc_hdl, NACC_INT_STATUS_FULL_TRANS_DONE_INTR) == SET) {
-        NACC_ClearITPendingBit(&nacc_hdl, NACC_INT_STATUS_FULL_TRANS_DONE_INTR);
+    if (NACC_GetITStatus(&nacc_hdl, NACC_REG_NACC_INT_STATUS_FULL_TRANS_DONE_INTR) == SET) {
+        NACC_ClearITPendingBit(&nacc_hdl, NACC_REG_NACC_INT_STATUS_FULL_TRANS_DONE_INTR);
         full_trans_done_flg = 1;
     }
 }
@@ -105,12 +105,12 @@ int main(void)
     nacc_hdl.reg = NACC0;
     nacc_hdl.FcnOps = NACC_POOLING_MAX;
     /* Input feature image configuration */
-    nacc_hdl.InFm.addr = src;
+    nacc_hdl.InFm.addrL = src;
     nacc_hdl.InFm.dims.h = input_y;
     nacc_hdl.InFm.dims.w = input_x;
     nacc_hdl.InFm.dims.c = ch_src;
     /* Output feature image configuration */
-    nacc_hdl.OutFm.addr = dst;
+    nacc_hdl.OutFm.addrL = dst;
     nacc_hdl.OutFm.dims.h = output_y;
     nacc_hdl.OutFm.dims.w = output_x;
     nacc_hdl.OutFm.dims.c = ch_src;
@@ -145,9 +145,9 @@ int main(void)
     nacc_hdl.ConParams.actmode.mode = ACT_MODE_NONE;
     nacc_hdl.ConParams.actmode.para = 0;
 
-    nacc_hdl.Bias.bias_en = NACC_CTRL_BIAS_DISABLE;
+    nacc_hdl.Bias.bias_en = NACC_REG_NACC_CTRL_BIAS_EN_DISABLE;
 
-    nacc_hdl.QuantParams.quant_en = NACC_CTRL_QUANT_DISABLE;
+    nacc_hdl.QuantParams.quant_en = NACC_REG_NACC_CTRL_QUANT_EN_DISABLE;
 
     MFlushInvalDCache();
     DisableDCache();
@@ -158,7 +158,7 @@ int main(void)
         goto scalar_handler;
     }
     /* Enable calculation done interrupt */
-    NACC_ITConfig(&nacc_hdl, ENABLE, NACC_INT_EN_FULL_TRANS_DONE_INTR_EN);
+    NACC_ITConfig(&nacc_hdl, ENABLE, NACC_REG_NACC_INT_EN_FULL_TRANS_DONE_INTR_EN);
     /* Update kernel & feature imgae data, and enable NACC */
     NACC_FcnStart(&nacc_hdl);
     while(!full_trans_done_flg);

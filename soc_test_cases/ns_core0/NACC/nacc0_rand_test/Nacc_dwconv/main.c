@@ -42,8 +42,8 @@ void NACC0_IRQHandler(void)
 {
     /* NACC calculates finish interrupt */
     printf("Enter Interrupt\r\n");
-    if (NACC_GetITStatus(&nacc_hdl, NACC_INT_STATUS_FULL_TRANS_DONE_INTR) == SET) {
-        NACC_ClearITPendingBit(&nacc_hdl, NACC_INT_STATUS_FULL_TRANS_DONE_INTR);
+    if (NACC_GetITStatus(&nacc_hdl, NACC_REG_NACC_INT_STATUS_FULL_TRANS_DONE_INTR) == SET) {
+        NACC_ClearITPendingBit(&nacc_hdl, NACC_REG_NACC_INT_STATUS_FULL_TRANS_DONE_INTR);
         full_trans_done_flg = 1;
     }
 }
@@ -138,17 +138,17 @@ int main(void)
     nacc_hdl.reg = NACC0;
     nacc_hdl.FcnOps = NACC_DEPTHWISE_CONV;
     /* Input feature image configuration */
-    nacc_hdl.InFm.addr = input;
+    nacc_hdl.InFm.addrL = input;
     nacc_hdl.InFm.dims.h = input_y;
     nacc_hdl.InFm.dims.w = input_x;
     nacc_hdl.InFm.dims.c = input_ch;
     /* Output feature image configuration */
-    nacc_hdl.OutFm.addr = output;
+    nacc_hdl.OutFm.addrL = output;
     nacc_hdl.OutFm.dims.h = output_y;
     nacc_hdl.OutFm.dims.w = output_x;
     nacc_hdl.OutFm.dims.c = output_ch;
     /* Convolution kernel configuration */
-    nacc_hdl.Kernel.addr = filter;
+    nacc_hdl.Kernel.addrL = filter;
     nacc_hdl.Kernel.dims.h = kernel_y;
     nacc_hdl.Kernel.dims.w = kernel_x;
     nacc_hdl.Kernel.dims.c = output_ch;
@@ -179,12 +179,12 @@ int main(void)
     nacc_hdl.ConParams.actmode.mode = ACT_MODE_NONE;
     nacc_hdl.ConParams.actmode.para = 0;
 
-    nacc_hdl.Bias.addr = bias;
-    nacc_hdl.Bias.bias_en = NACC_CTRL_BIAS_ENABLE;
+    nacc_hdl.Bias.addrL = bias;
+    nacc_hdl.Bias.bias_en = NACC_REG_NACC_CTRL_BIAS_EN_ENABLE;
 
-    nacc_hdl.QuantParams.mult_addr = output_mult;
-    nacc_hdl.QuantParams.shift_addr = output_shift;
-    nacc_hdl.QuantParams.quant_en = NACC_CTRL_QUANT_ENABLE;
+    nacc_hdl.QuantParams.mult_addrL = output_mult;
+    nacc_hdl.QuantParams.shift_addrL = output_shift;
+    nacc_hdl.QuantParams.quant_en = NACC_REG_NACC_CTRL_QUANT_EN_ENABLE;
 
     MFlushInvalDCache();
     DisableDCache();
@@ -195,7 +195,7 @@ int main(void)
         goto scalar_handler;
     }
     /* Enable calculation done interrupt */
-    NACC_ITConfig(&nacc_hdl, ENABLE, NACC_INT_EN_FULL_TRANS_DONE_INTR_EN);
+    NACC_ITConfig(&nacc_hdl, ENABLE, NACC_REG_NACC_INT_EN_FULL_TRANS_DONE_INTR_EN);
 
     /* Update kernel & feature imgae data, and enable NACC */
     NACC_FcnStart(&nacc_hdl);
@@ -217,6 +217,11 @@ int main(void)
         printf("pad_x = %d, pad_y = %d\r\n", pad_x, pad_y);
         printf("input_offset = %d, output_offset = %d\r\n", input_offset, output_offset);
         printf("ch_mult = %d\r\n", (1 << ch_mult_exponent));
+        printf("basic_bias(%d):\n", output_ch);
+        for (int i = 0; i < output_ch; i++) {
+            printf("0x%x,\n", bias[i]);
+        }
+        printf("\r\n");
 
         printf("basic_input(%dx%dx%d):\n", input_y, input_x, input_ch);
         for (int i = 0; i < input_y * input_x * input_ch; i++) {
@@ -237,12 +242,7 @@ int main(void)
         for (int i = 0; i < output_ch; i++) {
             printf("0x%x,\n", output_shift[i]);
         }
-        printf("basic_bias(%d):\n", output_ch);
-        for (int i = 0; i < output_ch; i++) {
-            printf("0x%x,\n", bias[i]);
-        }
         printf("\r\n");
-
         printf("output(%dx%dx%d):\n", output_y, output_x, output_ch);
         for (int i = 0; i < output_y * output_x * output_ch; i++) {
             printf("0x%x,\n", (uint8_t)output[i]);
@@ -357,6 +357,11 @@ scalar_handler:
         printf("input_offset = %d, output_offset = %d\r\n", input_offset, output_offset);
         printf("ch_mult = %d\r\n", (1 << ch_mult_exponent));
 
+        printf("basic_bias(%d):\n", output_ch);
+        for (int i = 0; i < output_ch; i++) {
+            printf("0x%x,\n", bias[i]);
+        }
+        printf("\r\n");
         printf("basic_input(%dx%dx%d):\n", input_y, input_x, input_ch);
         for (int i = 0; i < input_y * input_x * input_ch; i++) {
             printf("0x%x,\n", (uint8_t)pinput[i]);
@@ -377,11 +382,7 @@ scalar_handler:
             printf("0x%x,\n", output_shift[i]);
         }
         printf("\r\n");
-        printf("basic_bias(%d):\n", output_ch);
-        for (int i = 0; i < output_ch; i++) {
-            printf("0x%x,\n", bias[i]);
-        }
-        printf("\r\n");
+
         printf("output(%dx%dx%d):\n", output_y, output_x, output_ch);
         for (int i = 0; i < output_y * output_x * output_ch; i++) {
             printf("0x%x,\n", (uint8_t)output[i]);

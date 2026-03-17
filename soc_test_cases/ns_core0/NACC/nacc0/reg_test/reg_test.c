@@ -408,7 +408,7 @@ uint32_t volatile delta_mcycle2;
     field_name: data_form                field_range: 21:20            field_access: rw  
     field_name: element_input_quant_en   field_range: 19:19            field_access: rw  
     field_name: element_en               field_range: 18:18            field_access: rw  
-    field_name: im2col_en                field_range: 17:17            field_access: rw  
+    field_name: fast_rgb_en              field_range: 17:17            field_access: rw
     field_name: k_upd                    field_range: 16:16            field_access: rw  
     field_name: fm_upd                   field_range: 15:15            field_access: rw  
     field_name: bias_en                  field_range: 14:14            field_access: rw  
@@ -418,7 +418,7 @@ uint32_t volatile delta_mcycle2;
     field_name: pool_mode                field_range: 7:4              field_access: rw  
     field_name: conv_mode                field_range: 3:0              field_access: rw  
     */
-    REG_DefVal_CHECK(0x150a0000,0x425);
+    REG_DefVal_CHECK(0x150a0000,0x20425);
 
     /*testing for EWR NACC_KERNEL: addr=0x150a0004*/
     /*
@@ -594,9 +594,7 @@ uint32_t volatile delta_mcycle2;
 
     /*testing for  NACC_FULL_CONV_PARA: addr=0x150a0078*/
     /*
-    field_name: reserved                 field_range: 31:24            field_access: ro  
-    field_name: out_shift                field_range: 23:16            field_access: rw  
-    field_name: bias_shift               field_range: 15:8             field_access: rw  
+    field_name: reserved                 field_range: 31:8             field_access: ro
     field_name: full_ker_size            field_range: 7:0              field_access: rw  
     */
     REG_DefVal_CHECK(0x150a0078,0x0);
@@ -831,7 +829,7 @@ uint32_t volatile delta_mcycle2;
     field_name: data_form                field_range: 21:20            field_access: rw  
     field_name: element_input_quant_en   field_range: 19:19            field_access: rw  
     field_name: element_en               field_range: 18:18            field_access: rw  
-    field_name: im2col_en                field_range: 17:17            field_access: rw  
+    field_name: fast_rgb_en              field_range: 17:17            field_access: rw
     field_name: k_upd                    field_range: 16:16            field_access: rw  
     field_name: fm_upd                   field_range: 15:15            field_access: rw  
     field_name: bias_en                  field_range: 14:14            field_access: rw  
@@ -841,7 +839,7 @@ uint32_t volatile delta_mcycle2;
     field_name: pool_mode                field_range: 7:4              field_access: rw  
     field_name: conv_mode                field_range: 3:0              field_access: rw  
     */
-    REG_EWR_Double_Check(0x150a0000, 0x425);
+    REG_EWR_Double_Check(0x150a0000, 0x20425);
 
     /*testing for EWR NACC_KERNEL: addr=0x150a0004*/
     /*
@@ -1071,18 +1069,16 @@ uint32_t volatile delta_mcycle2;
 
     /*testing for  NACC_FULL_CONV_PARA: addr=0x150a0078*/
     /*
-    field_name: reserved                 field_range: 31:24            field_access: ro  
-    field_name: out_shift                field_range: 23:16            field_access: rw  
-    field_name: bias_shift               field_range: 15:8             field_access: rw  
+    field_name: reserved                 field_range: 31:8             field_access: ro
     field_name: full_ker_size            field_range: 7:0              field_access: rw  
     */
-    REG_PWR_Double_Check(0x150a0078, 0x0, (0x00000000 & 0xffffff | 0), 0x0, 0xffffff);
+    REG_PWR_Double_Check(0x150a0078, 0x0, (0x00000000 & 0xff | 0), 0x0, 0xff);
 
-    REG_PWR_Double_Check(0x150a0078, 0x0, (0xFFFFFFFF & 0xffffff | 0), 0xffffff, 0xffffff);
+    REG_PWR_Double_Check(0x150a0078, 0x0, (0xFFFFFFFF & 0xff | 0), 0xff, 0xff);
 
-    REG_PWR_Double_Check(0x150a0078, 0x0, (0x55555555 & 0xffffff | 0), 0x555555, 0xffffff);
+    REG_PWR_Double_Check(0x150a0078, 0x0, (0x55555555 & 0xff | 0), 0x55, 0xff);
 
-    REG_PWR_Double_Check(0x150a0078, 0x0, (0xAAAAAAAA & 0xffffff | 0), 0xaaaaaa, 0xffffff);
+    REG_PWR_Double_Check(0x150a0078, 0x0, (0xAAAAAAAA & 0xff | 0), 0xaa, 0xff);
 
     /*testing for EWR NACC_DMA_PARA1: addr=0x150a007c*/
     /*
@@ -1346,7 +1342,7 @@ uint32_t volatile delta_mcycle2;
     field_name: data_form                field_range: 21:20            field_access: rw  
     field_name: element_input_quant_en   field_range: 19:19            field_access: rw  
     field_name: element_en               field_range: 18:18            field_access: rw  
-    field_name: im2col_en                field_range: 17:17            field_access: rw  
+    field_name: fast_rgb_en              field_range: 17:17            field_access: rw
     field_name: k_upd                    field_range: 16:16            field_access: rw  
     field_name: fm_upd                   field_range: 15:15            field_access: rw  
     field_name: bias_en                  field_range: 14:14            field_access: rw  
@@ -1356,7 +1352,7 @@ uint32_t volatile delta_mcycle2;
     field_name: pool_mode                field_range: 7:4              field_access: rw  
     field_name: conv_mode                field_range: 3:0              field_access: rw  
     */
-    REG_EWR_Double_Check(0x150a0000, 0x425);
+    REG_EWR_Double_Check(0x150a0000, 0x20425);
 
     /*testing for EWR NACC_KERNEL: addr=0x150a0004*/
     /*
@@ -1586,18 +1582,16 @@ uint32_t volatile delta_mcycle2;
 
     /*testing for  NACC_FULL_CONV_PARA: addr=0x150a0078*/
     /*
-    field_name: reserved                 field_range: 31:24            field_access: ro  
-    field_name: out_shift                field_range: 23:16            field_access: rw  
-    field_name: bias_shift               field_range: 15:8             field_access: rw  
+    field_name: reserved                 field_range: 31:8             field_access: ro
     field_name: full_ker_size            field_range: 7:0              field_access: rw  
     */
-    REG_PWR_Double_Check(0x150a0078, 0x0, (0x00000000 & 0xffffff | 0), 0x0, 0xffffff);
+    REG_PWR_Double_Check(0x150a0078, 0x0, (0x00000000 & 0xff | 0), 0x0, 0xff);
 
-    REG_PWR_Double_Check(0x150a0078, 0x0, (0xFFFFFFFF & 0xffffff | 0), 0xffffff, 0xffffff);
+    REG_PWR_Double_Check(0x150a0078, 0x0, (0xFFFFFFFF & 0xff | 0), 0xff, 0xff);
 
-    REG_PWR_Double_Check(0x150a0078, 0x0, (0x55555555 & 0xffffff | 0), 0x555555, 0xffffff);
+    REG_PWR_Double_Check(0x150a0078, 0x0, (0x55555555 & 0xff | 0), 0x55, 0xff);
 
-    REG_PWR_Double_Check(0x150a0078, 0x0, (0xAAAAAAAA & 0xffffff | 0), 0xaaaaaa, 0xffffff);
+    REG_PWR_Double_Check(0x150a0078, 0x0, (0xAAAAAAAA & 0xff | 0), 0xaa, 0xff);
 
     /*testing for EWR NACC_DMA_PARA1: addr=0x150a007c*/
     /*
@@ -1872,7 +1866,7 @@ uint32_t volatile delta_mcycle2;
     field_name: data_form                field_range: 21:20            field_access: rw  
     field_name: element_input_quant_en   field_range: 19:19            field_access: rw  
     field_name: element_en               field_range: 18:18            field_access: rw  
-    field_name: im2col_en                field_range: 17:17            field_access: rw  
+    field_name: fast_rgb_en              field_range: 17:17            field_access: rw
     field_name: k_upd                    field_range: 16:16            field_access: rw  
     field_name: fm_upd                   field_range: 15:15            field_access: rw  
     field_name: bias_en                  field_range: 14:14            field_access: rw  
@@ -2058,9 +2052,7 @@ uint32_t volatile delta_mcycle2;
 
     /*testing for  NACC_FULL_CONV_PARA: addr=0x150a0078*/
     /*
-    field_name: reserved                 field_range: 31:24            field_access: ro  
-    field_name: out_shift                field_range: 23:16            field_access: rw  
-    field_name: bias_shift               field_range: 15:8             field_access: rw  
+    field_name: reserved                 field_range: 31:8             field_access: ro
     field_name: full_ker_size            field_range: 7:0              field_access: rw  
     */
     REG_CLK_DIS_CHECK(0x150a0078);
@@ -2291,7 +2283,7 @@ uint32_t volatile delta_mcycle2;
     field_name: data_form                field_range: 21:20            field_access: rw  
     field_name: element_input_quant_en   field_range: 19:19            field_access: rw  
     field_name: element_en               field_range: 18:18            field_access: rw  
-    field_name: im2col_en                field_range: 17:17            field_access: rw  
+    field_name: fast_rgb_en              field_range: 17:17            field_access: rw
     field_name: k_upd                    field_range: 16:16            field_access: rw  
     field_name: fm_upd                   field_range: 15:15            field_access: rw  
     field_name: bias_en                  field_range: 14:14            field_access: rw  
@@ -2477,9 +2469,7 @@ uint32_t volatile delta_mcycle2;
 
     /*testing for  NACC_FULL_CONV_PARA: addr=0x150a0078*/
     /*
-    field_name: reserved                 field_range: 31:24            field_access: ro  
-    field_name: out_shift                field_range: 23:16            field_access: rw  
-    field_name: bias_shift               field_range: 15:8             field_access: rw  
+    field_name: reserved                 field_range: 31:8             field_access: ro
     field_name: full_ker_size            field_range: 7:0              field_access: rw  
     */
     REG_CLK_DIS_CHECK(0x150a0078);
@@ -2702,7 +2692,7 @@ uint32_t volatile delta_mcycle2;
     field_name: data_form                field_range: 21:20            field_access: rw  
     field_name: element_input_quant_en   field_range: 19:19            field_access: rw  
     field_name: element_en               field_range: 18:18            field_access: rw  
-    field_name: im2col_en                field_range: 17:17            field_access: rw  
+    field_name: fast_rgb_en              field_range: 17:17            field_access: rw
     field_name: k_upd                    field_range: 16:16            field_access: rw  
     field_name: fm_upd                   field_range: 15:15            field_access: rw  
     field_name: bias_en                  field_range: 14:14            field_access: rw  
@@ -2712,7 +2702,7 @@ uint32_t volatile delta_mcycle2;
     field_name: pool_mode                field_range: 7:4              field_access: rw  
     field_name: conv_mode                field_range: 3:0              field_access: rw  
     */
-    REG_DefVal_CHECK(0x150a0000,0x425);
+    REG_DefVal_CHECK(0x150a0000,0x20425);
 
     /*testing for EWR NACC_KERNEL: addr=0x150a0004*/
     /*
@@ -2888,9 +2878,7 @@ uint32_t volatile delta_mcycle2;
 
     /*testing for  NACC_FULL_CONV_PARA: addr=0x150a0078*/
     /*
-    field_name: reserved                 field_range: 31:24            field_access: ro  
-    field_name: out_shift                field_range: 23:16            field_access: rw  
-    field_name: bias_shift               field_range: 15:8             field_access: rw  
+    field_name: reserved                 field_range: 31:8             field_access: ro
     field_name: full_ker_size            field_range: 7:0              field_access: rw  
     */
     REG_DefVal_CHECK(0x150a0078,0x0);

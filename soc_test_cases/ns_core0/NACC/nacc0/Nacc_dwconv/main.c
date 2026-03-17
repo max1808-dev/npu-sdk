@@ -16,8 +16,8 @@ void NACC0_IRQHandler(void)
 {
     /* NACC calculates finish interrupt */
     printf("Enter Interrupt\r\n");
-    if (NACC_GetITStatus(&nacc_hdl, NACC_INT_STATUS_FULL_TRANS_DONE_INTR) == SET) {
-        NACC_ClearITPendingBit(&nacc_hdl, NACC_INT_STATUS_FULL_TRANS_DONE_INTR);
+    if (NACC_GetITStatus(&nacc_hdl, NACC_REG_NACC_INT_STATUS_FULL_TRANS_DONE_INTR) == SET) {
+        NACC_ClearITPendingBit(&nacc_hdl, NACC_REG_NACC_INT_STATUS_FULL_TRANS_DONE_INTR);
         full_trans_done_flg = 1;
     }
 }
@@ -59,17 +59,17 @@ int main(void)
     nacc_hdl.reg = NACC0;
     nacc_hdl.FcnOps = NACC_DEPTHWISE_CONV;
     /* Input feature image configuration */
-    nacc_hdl.InFm.addr = ADDR32(basic_input);
+    nacc_hdl.InFm.addrL = ADDR32(basic_input);
     nacc_hdl.InFm.dims.h = BASIC_INPUT_H;
     nacc_hdl.InFm.dims.w = BASIC_INPUT_W;
     nacc_hdl.InFm.dims.c = BASIC_IN_CH;
     /* Output feature image configuration */
-    nacc_hdl.OutFm.addr = OUTPUT_DATA_ADDR;
+    nacc_hdl.OutFm.addrL = OUTPUT_DATA_ADDR;
     nacc_hdl.OutFm.dims.h = BASIC_OUTPUT_H;
     nacc_hdl.OutFm.dims.w = BASIC_OUTPUT_W;
     nacc_hdl.OutFm.dims.c = BASIC_OUT_CH;
     /* Convolution kernel configuration */
-    nacc_hdl.Kernel.addr = ADDR32(basic_weights);
+    nacc_hdl.Kernel.addrL = ADDR32(basic_weights);
     nacc_hdl.Kernel.dims.h = BASIC_FILTER_Y;
     nacc_hdl.Kernel.dims.w = BASIC_FILTER_X;
     nacc_hdl.Kernel.dims.c = BASIC_OUT_CH;
@@ -97,17 +97,17 @@ int main(void)
     nacc_hdl.ConParams.actmode.mode = ACT_MODE_NONE;
     nacc_hdl.ConParams.actmode.para = 0;
 
-    nacc_hdl.Bias.addr = ADDR32(basic_bias);
-    nacc_hdl.Bias.bias_en = NACC_CTRL_BIAS_ENABLE;
+    nacc_hdl.Bias.addrL = ADDR32(basic_bias);
+    nacc_hdl.Bias.bias_en = NACC_REG_NACC_CTRL_BIAS_EN_ENABLE;
 
-    nacc_hdl.QuantParams.mult_addr = ADDR32(basic_output_mult);
-    nacc_hdl.QuantParams.shift_addr = ADDR32(basic_output_shift);
-    nacc_hdl.QuantParams.quant_en = NACC_CTRL_QUANT_ENABLE;
+    nacc_hdl.QuantParams.mult_addrL = ADDR32(basic_output_mult);
+    nacc_hdl.QuantParams.shift_addrL = ADDR32(basic_output_shift);
+    nacc_hdl.QuantParams.quant_en = NACC_REG_NACC_CTRL_QUANT_EN_ENABLE;
 
     NACC_Init(&nacc_hdl);
 
     /* Enable calculation done interrupt */
-    NACC_ITConfig(&nacc_hdl, ENABLE, NACC_INT_EN_FULL_TRANS_DONE_INTR_EN);
+    NACC_ITConfig(&nacc_hdl, ENABLE, NACC_REG_NACC_INT_EN_FULL_TRANS_DONE_INTR_EN);
 
     hard_start = __get_rv_cycle();
     /* Update kernel & feature imgae data, and enable NACC */

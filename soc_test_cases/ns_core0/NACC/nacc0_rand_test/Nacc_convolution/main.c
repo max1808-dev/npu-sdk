@@ -44,8 +44,8 @@ void NACC0_IRQHandler(void)
 {
     /* NACC calculates finish interrupt */
     printf("Enter Interrupt\r\n");
-    if (NACC_GetITStatus(&nacc_hdl, NACC_INT_STATUS_FULL_TRANS_DONE_INTR) == SET) {
-        NACC_ClearITPendingBit(&nacc_hdl, NACC_INT_STATUS_FULL_TRANS_DONE_INTR);
+    if (NACC_GetITStatus(&nacc_hdl, NACC_REG_NACC_INT_STATUS_FULL_TRANS_DONE_INTR) == SET) {
+        NACC_ClearITPendingBit(&nacc_hdl, NACC_REG_NACC_INT_STATUS_FULL_TRANS_DONE_INTR);
         full_trans_done_flg = 1;
     }
 }
@@ -141,15 +141,15 @@ int main(void)
 
     /* if input_ch = 3, need pad before */
     int8_t *input_data_t = input_data;
-    uint16_t input_x_t = input_x;
     uint16_t input_y_t = input_y;
-    uint16_t pad_x_t = pad_x;
+    uint16_t input_x_t = input_x;
     uint16_t pad_y_t = pad_y;
+    uint16_t pad_x_t = pad_x;
     if ((input_ch == 3) && (pad_x != 0 || pad_y != 0)) {
       nmsis_nn_dims input_dims;
       input_dims.n = input_batches;
-      input_dims.w = input_x;
       input_dims.h = input_y;
+      input_dims.w = input_x;
       input_dims.c = input_ch;
 
       const nmsis_nn_dims pre_pad = {0, pad_y, pad_x, 0};
@@ -170,17 +170,17 @@ int main(void)
     nacc_hdl.reg = NACC0;
     nacc_hdl.FcnOps = NACC_CONVOLUTION;
     /* Input feature image configuration */
-    nacc_hdl.InFm.addr = input_data_t;
+    nacc_hdl.InFm.addrL = input_data_t;
     nacc_hdl.InFm.dims.h = input_y_t;
     nacc_hdl.InFm.dims.w = input_x_t;
     nacc_hdl.InFm.dims.c = input_ch;
     /* Output feature image configuration */
-    nacc_hdl.OutFm.addr = output_data;
+    nacc_hdl.OutFm.addrL = output_data;
     nacc_hdl.OutFm.dims.h = output_y;
     nacc_hdl.OutFm.dims.w = output_x;
     nacc_hdl.OutFm.dims.c = output_ch;
     /* Convolution kernel configuration */
-    nacc_hdl.Kernel.addr = filter_data;
+    nacc_hdl.Kernel.addrL = filter_data;
     nacc_hdl.Kernel.dims.h = kernel_y;
     nacc_hdl.Kernel.dims.w = kernel_x;
     nacc_hdl.Kernel.dims.c = output_ch;
@@ -219,12 +219,12 @@ int main(void)
     nacc_hdl.ConParams.actmode.mode = ACT_MODE_NONE;
     nacc_hdl.ConParams.actmode.para = 0;
 
-    nacc_hdl.Bias.addr = bias_data;
-    nacc_hdl.Bias.bias_en = NACC_CTRL_BIAS_ENABLE;
+    nacc_hdl.Bias.addrL = bias_data;
+    nacc_hdl.Bias.bias_en = NACC_REG_NACC_CTRL_BIAS_EN_ENABLE;
 
-    nacc_hdl.QuantParams.mult_addr = basic_output_mult;
-    nacc_hdl.QuantParams.shift_addr = basic_output_shift;
-    nacc_hdl.QuantParams.quant_en = NACC_CTRL_QUANT_ENABLE;
+    nacc_hdl.QuantParams.mult_addrL = basic_output_mult;
+    nacc_hdl.QuantParams.shift_addrL = basic_output_shift;
+    nacc_hdl.QuantParams.quant_en = NACC_REG_NACC_CTRL_QUANT_EN_ENABLE;
 
     MFlushInvalDCache();
     DisableDCache();
@@ -238,7 +238,7 @@ int main(void)
         goto scalar_handler;
     }
     /* Enable calculation done interrupt */
-    NACC_ITConfig(&nacc_hdl, ENABLE, NACC_INT_EN_FULL_TRANS_DONE_INTR_EN);
+    NACC_ITConfig(&nacc_hdl, ENABLE, NACC_REG_NACC_INT_EN_FULL_TRANS_DONE_INTR_EN);
 
     /* Update kernel & feature imgae data, and enable NACC */
     NACC_FcnStart(&nacc_hdl);
