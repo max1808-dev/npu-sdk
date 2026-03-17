@@ -84,17 +84,17 @@ riscv_nmsis_nn_status riscv_depthwise_conv_wrapper_s8(const nmsis_nn_context *ct
     nacc_hdl.reg = NACC0;
     nacc_hdl.FcnOps = NACC_DEPTHWISE_CONV;
     /* Input feature image configuration */
-    nacc_hdl.InFm.addr = input;
+    nacc_hdl.InFm.addrL = input;
     nacc_hdl.InFm.dims.h = input_dims->h;
     nacc_hdl.InFm.dims.w = input_dims->w;
     nacc_hdl.InFm.dims.c = input_dims->c;
     /* Output feature image configuration */
-    nacc_hdl.OutFm.addr = output;
+    nacc_hdl.OutFm.addrL = output;
     nacc_hdl.OutFm.dims.h = output_dims->h;
     nacc_hdl.OutFm.dims.w = output_dims->w;
     nacc_hdl.OutFm.dims.c = output_dims->c;
     /* Convolution kernel configuration */
-    nacc_hdl.Kernel.addr = filter;
+    nacc_hdl.Kernel.addrL = filter;
     nacc_hdl.Kernel.dims.h = filter_dims->h;
     nacc_hdl.Kernel.dims.w = filter_dims->w;
     nacc_hdl.Kernel.dims.c = filter_dims->c;
@@ -125,12 +125,12 @@ riscv_nmsis_nn_status riscv_depthwise_conv_wrapper_s8(const nmsis_nn_context *ct
     nacc_hdl.ConParams.actmode.mode = ACT_MODE_NONE;
     nacc_hdl.ConParams.actmode.para = 0;
 
-    nacc_hdl.Bias.addr = bias;
-    nacc_hdl.Bias.bias_en = NACC_CTRL_BIAS_ENABLE;
+    nacc_hdl.Bias.addrL = bias;
+    nacc_hdl.Bias.bias_en = NACC_REG_NACC_CTRL_BIAS_EN_ENABLE;
 
-    nacc_hdl.QuantParams.mult_addr = quant_params->multiplier;
-    nacc_hdl.QuantParams.shift_addr = quant_params->shift;
-    nacc_hdl.QuantParams.quant_en = NACC_CTRL_QUANT_ENABLE;
+    nacc_hdl.QuantParams.mult_addrL = quant_params->multiplier;
+    nacc_hdl.QuantParams.shift_addrL = quant_params->shift;
+    nacc_hdl.QuantParams.quant_en = NACC_REG_NACC_CTRL_QUANT_EN_ENABLE;
 
     MFlushInvalDCache();
     DisableDCache();
@@ -141,7 +141,7 @@ riscv_nmsis_nn_status riscv_depthwise_conv_wrapper_s8(const nmsis_nn_context *ct
         goto scalar_handler;
     }
     /* Enable calculation done interrupt */
-    NACC_ITConfig(&nacc_hdl, ENABLE, NACC_INT_EN_FULL_TRANS_DONE_INTR_EN);
+    NACC_ITConfig(&nacc_hdl, ENABLE, NACC_REG_NACC_INT_EN_FULL_TRANS_DONE_INTR_EN);
 
     /* Update kernel & feature imgae data, and enable NACC */
     NACC_FcnStart(&nacc_hdl);
@@ -214,6 +214,7 @@ riscv_nmsis_nn_status riscv_depthwise_conv_wrapper_s8(const nmsis_nn_context *ct
         for (int i = 0; i < output_ch; i++) {
             printf("0x%x,\n", output_shift[i]);
         }
+        printf("\r\n");
         printf("output(%dx%dx%d):\n", output_y, output_x, output_ch);
         for (int i = 0; i < output_y * output_x * output_ch; i++) {
             printf("0x%x,\n", (uint8_t)output[i]);
@@ -345,6 +346,8 @@ scalar_handler:
         for (int i = 0; i < output_ch; i++) {
             printf("0x%x,\n", output_shift[i]);
         }
+        printf("\r\n");
+
         printf("output(%dx%dx%d):\n", output_y, output_x, output_ch);
         for (int i = 0; i < output_y * output_x * output_ch; i++) {
             printf("0x%x,\n", (uint8_t)output[i]);

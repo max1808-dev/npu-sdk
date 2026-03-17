@@ -30,7 +30,6 @@
  * -------------------------------------------------------------------- */
 #include "riscv_nnfunctions.h"
 #include "riscv_nnsupportfunctions.h"
-#include <stdio.h>
 
 /**
  * @ingroup groupSupport

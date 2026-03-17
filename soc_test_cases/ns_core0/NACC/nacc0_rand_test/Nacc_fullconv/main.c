@@ -174,33 +174,35 @@ riscv_nmsis_nn_status riscv_nn_vec_mat_mult_t_s8(const int8_t *lhs,
  * Refer header file for details.
  *
  */
+/*
+ * @Brief: Search for positive integers A, B, and C that satisfy A*B*C = N.
+ *  Here, A = B, and C <= 2048.
+ */
 #define MAX_CHANEL 2048
-static void findClosestFactors(int N, int *A, int *B) {
-    int max_B = MAX_CHANEL;
+static void findClosestFactors(int N, int *A, int *B, int *C) {
+    int max_C = MAX_CHANEL;
     int best_A = 1;
-    int best_B = 1;
+    int best_C = 1;
 
-    int max_A = (int)sqrt((double)N);
+    int max_A = (int)sqrtf((float32_t)N);
 
     for (int a = 1; a <= max_A; a++) {
-        long long square = (long long)a * a;
-        if (square > N)
-            break;
+        int square = a * a;
         if (N % square != 0)
             continue;
 
-        int b = N / square;
+        int c = N / square;
 
-        // printf("best_B = %d, best_A = %d\r\n", best_B, best_A);
-        if (b <= max_B && b > best_B) {
-            best_B = b;
+        if (c <= max_C) {
+            best_C = c;
             best_A = a;
             break;
         }
     }
 
     *A = best_A;
-    *B = best_B;
+    *B = best_A;
+    *C = best_C;
 }
 
 
@@ -275,8 +277,7 @@ int main(void)
                                         NACC0_IRQHandler);
 
     int H, W, C;
-    findClosestFactors(block_size, &W, &C);
-    H = W;
+    findClosestFactors(block_size, &H, &W, &C);
 
     /* Register base address */
     nacc_hdl.reg = NACC0;

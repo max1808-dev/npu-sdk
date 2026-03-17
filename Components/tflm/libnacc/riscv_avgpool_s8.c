@@ -94,12 +94,12 @@ riscv_nmsis_nn_status riscv_avgpool_s8(const nmsis_nn_context *ctx,
     nacc_hdl.reg = NACC0;
     nacc_hdl.FcnOps = NACC_POOLING_AVG;
     /* Input feature image configuration */
-    nacc_hdl.InFm.addr = src;
+    nacc_hdl.InFm.addrL = src;
     nacc_hdl.InFm.dims.h = input_y;
     nacc_hdl.InFm.dims.w = input_x;
     nacc_hdl.InFm.dims.c = ch_src;
     /* Output feature image configuration */
-    nacc_hdl.OutFm.addr = dst;
+    nacc_hdl.OutFm.addrL = dst;
     nacc_hdl.OutFm.dims.h = output_y;
     nacc_hdl.OutFm.dims.w = output_x;
     nacc_hdl.OutFm.dims.c = ch_src;
@@ -130,9 +130,9 @@ riscv_nmsis_nn_status riscv_avgpool_s8(const nmsis_nn_context *ctx,
     nacc_hdl.ConParams.actmode.mode = ACT_MODE_NONE;
     nacc_hdl.ConParams.actmode.para = 0;
 
-    nacc_hdl.Bias.bias_en = NACC_CTRL_BIAS_DISABLE;
+    nacc_hdl.Bias.bias_en = NACC_REG_NACC_CTRL_BIAS_EN_DISABLE;
 
-    nacc_hdl.QuantParams.quant_en = NACC_CTRL_QUANT_DISABLE;
+    nacc_hdl.QuantParams.quant_en = NACC_REG_NACC_CTRL_QUANT_EN_DISABLE;
 
     MFlushInvalDCache();
     DisableDCache();
@@ -144,7 +144,7 @@ riscv_nmsis_nn_status riscv_avgpool_s8(const nmsis_nn_context *ctx,
     }
 
     /* Enable calculation done interrupt */
-    NACC_ITConfig(&nacc_hdl, ENABLE, NACC_INT_EN_FULL_TRANS_DONE_INTR_EN);
+    NACC_ITConfig(&nacc_hdl, ENABLE, NACC_REG_NACC_INT_EN_FULL_TRANS_DONE_INTR_EN);
     /* Update kernel & feature imgae data, and enable NACC */
     NACC_FcnStart(&nacc_hdl);
 
@@ -224,9 +224,9 @@ scalar_handler:
 
     if (avg_pool_layer_num == LAYER_NUM) {
         printf("c avg pool layer = %d\r\n", avg_pool_layer_num);
-        printf("basic_input(%dx%dx%d):\n", input_y, input_x, ch_src);
+        printf("input(%dx%dx%d):\n", input_y, input_x, ch_src);
         printf("kernel(%dx%d):\n",  kernel_y, kernel_x);
-        printf("output_dims = %dx%dx%d\r\n", output_y, output_x, ch_src);
+        printf("output(%dx%dx%d)\r\n", output_y, output_x, ch_src);
         printf("stride_x = %d, stride_y = %d\r\n", stride_x, stride_y);
         printf("pad_x = %d, pad_y = %d\r\n", pad_x, pad_y);
         printf("act_min = %d, act_max = %d\r\n", act_min, act_max);

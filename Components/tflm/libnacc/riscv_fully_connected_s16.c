@@ -110,33 +110,35 @@ riscv_nmsis_nn_status riscv_nn_vec_mat_mult_t_s16(const int16_t *lhs,
  *
  */
 
+/*
+ * @Brief: Search for positive integers A, B, and C that satisfy A*B*C = N.
+ *  Here, A = B, and C <= 1024.
+ */
 #define MAX_CHANEL 1024
-static void findClosestFactors(int N, int *A, int *B) {
-    int max_B = MAX_CHANEL;
+static void findClosestFactors(int N, int *A, int *B, int *C) {
+    int max_C = MAX_CHANEL;
     int best_A = 1;
-    int best_B = 1;
+    int best_C = 1;
 
-    int max_A = (int)sqrt((double)N);
+    int max_A = (int)sqrtf((float32_t)N);
 
     for (int a = 1; a <= max_A; a++) {
-        long long square = (long long)a * a;
-        if (square > N)
-            break;
+        int square = a * a;
         if (N % square != 0)
             continue;
 
-        int b = N / square;
+        int c = N / square;
 
-        // printf("best_B = %d, best_A = %d\r\n", best_B, best_A);
-        if (b <= max_B && b > best_B) {
-            best_B = b;
+        if (c <= max_C) {
+            best_C = c;
             best_A = a;
             break;
         }
     }
 
     *A = best_A;
-    *B = best_B;
+    *B = best_A;
+    *C = best_C;
 }
 
 riscv_nmsis_nn_status riscv_fully_connected_s16(const nmsis_nn_context *ctx,
@@ -162,34 +164,33 @@ riscv_nmsis_nn_status riscv_fully_connected_s16(const nmsis_nn_context *ctx,
 
     int H, W, C;
     int32_t block_size = input_dims->h * input_dims->w * input_dims->c;
-    findClosestFactors(block_size, &W, &C);
-    H = W;
+    findClosestFactors(block_size, &H, &W, &C);
 
     /* Register base address */
     nacc_hdl.reg = NACC0;
     nacc_hdl.FcnOps = NACC_FULLYCONNECT;
     /* Input feature image configuration */
-    nacc_hdl.InFm.addr = input;
+    nacc_hdl.InFm.addrL = input;
     nacc_hdl.InFm.dims.h = H;
     nacc_hdl.InFm.dims.w = W;
     nacc_hdl.InFm.dims.c = C;
 
     /* Output feature image configuration */
-    nacc_hdl.OutFm.addr = output;
+    nacc_hdl.OutFm.addrL = output;
     nacc_hdl.OutFm.dims.h = output_dims->h;
     nacc_hdl.OutFm.dims.w = output_dims->w;
     nacc_hdl.OutFm.dims.c = output_dims->c;
 
     /* Convolution kernel configuration */
-    nacc_hdl.Kernel.addr = kernel;
+    nacc_hdl.Kernel.addrL = kernel;
     nacc_hdl.Kernel.dims.c = filter_dims->c;
     nacc_hdl.Kernel.dims.h = 1;
     nacc_hdl.Kernel.dims.w = 1;
     nacc_hdl.Kernel.dilation.h = 1;
     nacc_hdl.Kernel.dilation.w = 1;
 
-    nacc_hdl.Kernel.stride.w = 1;
     nacc_hdl.Kernel.stride.h = 1;
+    nacc_hdl.Kernel.stride.w = 1;
 
     /* Conv params configuration */
     nacc_hdl.ConParams.input_offset = fc_params->input_offset;
@@ -214,12 +215,12 @@ riscv_nmsis_nn_status riscv_fully_connected_s16(const nmsis_nn_context *ctx,
     nacc_hdl.ConParams.actmode.mode = ACT_MODE_NONE;
     nacc_hdl.ConParams.actmode.para = 0;
 
-    nacc_hdl.Bias.addr = bias;
-    nacc_hdl.Bias.bias_en = NACC_CTRL_BIAS_ENABLE;
+    nacc_hdl.Bias.addrL = bias;
+    nacc_hdl.Bias.bias_en = NACC_REG_NACC_CTRL_BIAS_EN_ENABLE;
 
     nacc_hdl.QuantParams.mult_val = quant_params->multiplier;
     nacc_hdl.QuantParams.shift_val = quant_params->shift;
-    nacc_hdl.QuantParams.quant_en = NACC_CTRL_QUANT_ENABLE;
+    nacc_hdl.QuantParams.quant_en = NACC_REG_NACC_CTRL_QUANT_EN_ENABLE;
 
     MFlushInvalDCache();
     DisableDCache();
@@ -231,7 +232,7 @@ riscv_nmsis_nn_status riscv_fully_connected_s16(const nmsis_nn_context *ctx,
     }
 
     /* Enable calculation done interrupt */
-    NACC_ITConfig(&nacc_hdl, ENABLE, NACC_INT_EN_FULL_TRANS_DONE_INTR_EN);
+    NACC_ITConfig(&nacc_hdl, ENABLE, NACC_REG_NACC_INT_EN_FULL_TRANS_DONE_INTR_EN);
 
     /* Update kernel & feature imgae data, and enable NACC */
     NACC_FcnStart(&nacc_hdl);
@@ -258,12 +259,13 @@ riscv_nmsis_nn_status riscv_fully_connected_s16(const nmsis_nn_context *ctx,
         printf("rhs_cols = %d\r\n", rhs_cols);
         printf("rhs_rows = %d\r\n", rhs_rows);
         printf("activation_min = %d, activation_max = %d\r\n", activation_min, activation_max);
-
-        printf("bias(%d):\n", rhs_rows);
-        for (int i = 0; i < rhs_rows; i++) {
-            printf("0x%llx,\n", bias[i]);
+        if (bias != NULL) {
+            printf("bias(%d):\n", rhs_rows);
+            for (int i = 0; i < rhs_rows; i++) {
+                printf("0x%llx,\n", bias[i]);
+            }
+            printf("\r\n");
         }
-        printf("\r\n");
     
         printf("input(%d):\n", rhs_cols);
         for (int i = 0; i < rhs_cols; i++) {
@@ -349,8 +351,8 @@ scalar_handler:
         }
         printf("\r\n");
 
-        printf("input(%d):\n", input_dims->c);
-        for (int i = 0; i < input_dims->c; i++) {
+        printf("input(%d):\n", rhs_cols);
+        for (int i = 0; i < rhs_cols; i++) {
             printf("0x%x,\n", (uint16_t)pinput[i]);
         }
         printf("\r\n");

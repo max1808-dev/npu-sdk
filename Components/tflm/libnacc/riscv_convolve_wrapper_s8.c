@@ -80,10 +80,10 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
     #endif
     /* if input_ch = 3, need pad before */
     int8_t *input_data_t = input_data;
-    uint16_t input_x_t = input_dims->w;
     uint16_t input_y_t = input_dims->h;
-    uint16_t pad_x_t = conv_params->padding.w;
+    uint16_t input_x_t = input_dims->w;
     uint16_t pad_y_t = conv_params->padding.h;
+    uint16_t pad_x_t = conv_params->padding.w;
     if ((input_dims->c == 3) && (conv_params->padding.w != 0 || conv_params->padding.h != 0)) {
       const nmsis_nn_dims pre_pad = {0, conv_params->padding.h, conv_params->padding.w, 0};
       const nmsis_nn_dims post_pad = {0, conv_params->padding.h, conv_params->padding.w, 0};
@@ -105,17 +105,17 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
     nacc_hdl.reg = NACC0;
     nacc_hdl.FcnOps = NACC_CONVOLUTION;
     /* Input feature image configuration */
-    nacc_hdl.InFm.addr = input_data_t;
+    nacc_hdl.InFm.addrL = input_data_t;
     nacc_hdl.InFm.dims.h = input_y_t;
     nacc_hdl.InFm.dims.w = input_x_t;
     nacc_hdl.InFm.dims.c = input_dims->c;
     /* Output feature image configuration */
-    nacc_hdl.OutFm.addr = output_data;
+    nacc_hdl.OutFm.addrL = output_data;
     nacc_hdl.OutFm.dims.h = output_dims->h;
     nacc_hdl.OutFm.dims.w = output_dims->w;
     nacc_hdl.OutFm.dims.c = output_dims->c;
     /* Convolution kernel configuration */
-    nacc_hdl.Kernel.addr = filter_data;
+    nacc_hdl.Kernel.addrL = filter_data;
     nacc_hdl.Kernel.dims.h = filter_dims->h;
     nacc_hdl.Kernel.dims.w = filter_dims->w;
     nacc_hdl.Kernel.dims.c = filter_dims->c;
@@ -154,12 +154,12 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
     nacc_hdl.ConParams.actmode.mode = ACT_MODE_NONE;
     nacc_hdl.ConParams.actmode.para = 0;
 
-    nacc_hdl.Bias.addr = bias_data;
-    nacc_hdl.Bias.bias_en = NACC_CTRL_BIAS_ENABLE;
+    nacc_hdl.Bias.addrL = bias_data;
+    nacc_hdl.Bias.bias_en = NACC_REG_NACC_CTRL_BIAS_EN_ENABLE;
 
-    nacc_hdl.QuantParams.mult_addr = quant_params->multiplier;
-    nacc_hdl.QuantParams.shift_addr = quant_params->shift;
-    nacc_hdl.QuantParams.quant_en = NACC_CTRL_QUANT_ENABLE;
+    nacc_hdl.QuantParams.mult_addrL = quant_params->multiplier;
+    nacc_hdl.QuantParams.shift_addrL = quant_params->shift;
+    nacc_hdl.QuantParams.quant_en = NACC_REG_NACC_CTRL_QUANT_EN_ENABLE;
 
     MFlushInvalDCache();
     DisableDCache();
@@ -173,7 +173,7 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
         goto scalar_handler;
     }
     /* Enable calculation done interrupt */
-    NACC_ITConfig(&nacc_hdl, ENABLE, NACC_INT_EN_FULL_TRANS_DONE_INTR_EN);
+    NACC_ITConfig(&nacc_hdl, ENABLE, NACC_REG_NACC_INT_EN_FULL_TRANS_DONE_INTR_EN);
 
     /* Update kernel & feature imgae data, and enable NACC */
     NACC_FcnStart(&nacc_hdl);
@@ -255,7 +255,6 @@ riscv_nmsis_nn_status riscv_convolve_wrapper_s8(const nmsis_nn_context *ctx,
         for (int i = 0; i < 0xFF; i += 4) {
               printf("reg_addr = %x, reg = %x\r\n", i, *(uint32_t *)(NACC0_BASE + i));
         }
-
     }
 #endif
 

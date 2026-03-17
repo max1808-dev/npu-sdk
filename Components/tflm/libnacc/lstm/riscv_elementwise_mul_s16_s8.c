@@ -52,32 +52,35 @@ extern volatile uint8_t full_trans_done_flg;
 
 uint32_t lstm_mul_s16_layer_num = 0;
 
-#define MAX_CHANEL 2048
-static void findClosestFactors(int N, int *A, int *B) {
-    int max_B = MAX_CHANEL;
+/*
+ * @Brief: Search for positive integers A, B, and C that satisfy A*B*C = N.
+ *  Here, A = B, and C <= 1024.
+ */
+#define MAX_CHANEL 1024
+static void findClosestFactors(int N, int *A, int *B, int *C) {
+    int max_C = MAX_CHANEL;
     int best_A = 1;
-    int best_B = 1;
+    int best_C = 1;
 
-    int max_A = (int)sqrt((double)N);
+    int max_A = (int)sqrtf((float32_t)N);
 
     for (int a = 1; a <= max_A; a++) {
-        long long square = (long long)a * a;
-        if (square > N)
-            break;
+        int square = a * a;
         if (N % square != 0)
             continue;
 
-        int b = N / square;
+        int c = N / square;
 
-        if (b <= max_B && b > best_B) {
-            best_B = b;
+        if (c <= max_C) {
+            best_C = c;
             best_A = a;
             break;
         }
     }
 
     *A = best_A;
-    *B = best_B;
+    *B = best_A;
+    *C = best_C;
 }
 /*
  * s16 elementwise multiplication with s8 output
@@ -107,30 +110,31 @@ riscv_nmsis_nn_status riscv_elementwise_mul_s16_s8(const int16_t *input_1_vect,
     nacc0_set_rst(ENABLE);
     #endif
     int H, W, C;
-    findClosestFactors(block_size, &W, &C);
-    H = W;
+    findClosestFactors(block_size, &H, &W, &C);
+
     /* Register base address */
     nacc_hdl.reg = NACC0;
     nacc_hdl.FcnOps = NACC_ELEMENT_MUL;
     /* Input feature image configuration */
-    nacc_hdl.InFm.addr = input_1_vect;
+    nacc_hdl.InFm.addrL = input_1_vect;
     nacc_hdl.InFm.dims.h = H;
     nacc_hdl.InFm.dims.w = W;
     nacc_hdl.InFm.dims.c = C;
     /* Output feature image configuration */
-    nacc_hdl.OutFm.addr = output;
+    nacc_hdl.OutFm.addrL = output;
     nacc_hdl.OutFm.dims.h = H;
     nacc_hdl.OutFm.dims.w = W;
     nacc_hdl.OutFm.dims.c = C;
     /* Convolution kernel configuration */
-    nacc_hdl.Kernel.addr = input_2_vect;
+    nacc_hdl.Kernel.addrL = input_2_vect;
     nacc_hdl.Kernel.dims.h = 1;
     nacc_hdl.Kernel.dims.w = 1;
 
-    nacc_hdl.Kernel.dilation.w = 1;
     nacc_hdl.Kernel.dilation.h = 1;
-    nacc_hdl.Kernel.stride.w = 1;
+    nacc_hdl.Kernel.dilation.w = 1;
+
     nacc_hdl.Kernel.stride.h = 1;
+    nacc_hdl.Kernel.stride.w = 1;
 
     nacc_hdl.Broadcast.data_in_type = 1;
     nacc_hdl.Broadcast.data_out_type = 0;
@@ -148,8 +152,8 @@ riscv_nmsis_nn_status riscv_elementwise_mul_s16_s8(const int16_t *input_1_vect,
     /* Conv params configuration */
     nacc_hdl.ConParams.input_offset = 0;
     nacc_hdl.ConParams.output_offset = out_offset;
-    nacc_hdl.ConParams.padding.w = 0;
     nacc_hdl.ConParams.padding.h = 0;
+    nacc_hdl.ConParams.padding.w = 0;
 
     nacc_hdl.ConParams.out_act.min = NN_Q7_MIN;
     nacc_hdl.ConParams.out_act.max = NN_Q7_MAX;
@@ -157,12 +161,12 @@ riscv_nmsis_nn_status riscv_elementwise_mul_s16_s8(const int16_t *input_1_vect,
     nacc_hdl.ConParams.actmode.mode = ACT_MODE_NONE;
     nacc_hdl.ConParams.actmode.para = 0;
 
-    nacc_hdl.Bias.bias_en = NACC_CTRL_BIAS_DISABLE;
+    nacc_hdl.Bias.bias_en = NACC_REG_NACC_CTRL_BIAS_EN_DISABLE;
 
     nacc_hdl.QuantParams.mult_val = out_mult;
     nacc_hdl.QuantParams.shift_val = out_shift;
 
-    nacc_hdl.QuantParams.quant_en = NACC_CTRL_QUANT_ENABLE;
+    nacc_hdl.QuantParams.quant_en = NACC_REG_NACC_CTRL_QUANT_EN_ENABLE;
 
     MFlushInvalDCache();
     DisableDCache();
@@ -173,7 +177,7 @@ riscv_nmsis_nn_status riscv_elementwise_mul_s16_s8(const int16_t *input_1_vect,
         goto scalar_handler;
     }
     /* Enable calculation done interrupt */
-    NACC_ITConfig(&nacc_hdl, ENABLE, NACC_INT_EN_FULL_TRANS_DONE_INTR_EN);
+    NACC_ITConfig(&nacc_hdl, ENABLE, NACC_REG_NACC_INT_EN_FULL_TRANS_DONE_INTR_EN);
 
     /* Update kernel & feature imgae data, and enable NACC */
     NACC_FcnStart(&nacc_hdl);
@@ -182,35 +186,35 @@ riscv_nmsis_nn_status riscv_elementwise_mul_s16_s8(const int16_t *input_1_vect,
     full_trans_done_flg = 0;
     EnableDCache();
 #if DEBUG
-        if (lstm_mul_s16_layer_num == LAYER_NUM) {
-            printf("nacc lstm element mul layer = %d \r\n", lstm_mul_s16_layer_num);
-            printf("block_size = %d \r\n", block_size);
-            printf("input1_h = %d, input1_w = %d, input1_c = %d\r\n", H,  W, C);
-            printf("input2_h = %d, input2_w = %d, input2_c = %d\r\n", H,  W, C);
-            printf("out_activation_min = %d, out_activation_max = %d\r\n", NN_Q7_MIN, NN_Q7_MAX);
-            printf("out_offset = %d\r\n", out_offset);
-            printf("out_mult = 0x%x, out_shift = 0x%x\r\n", out_mult, out_shift);
+    if (lstm_mul_s16_layer_num == LAYER_NUM) {
+        printf("nacc lstm element mul layer = %d \r\n", lstm_mul_s16_layer_num);
+        printf("block_size = %d \r\n", block_size);
+        printf("input1_h = %d, input1_w = %d, input1_c = %d\r\n", H,  W, C);
+        printf("input2_h = %d, input2_w = %d, input2_c = %d\r\n", H,  W, C);
+        printf("out_activation_min = %d, out_activation_max = %d\r\n", NN_Q7_MIN, NN_Q7_MAX);
+        printf("out_offset = %d\r\n", out_offset);
+        printf("out_mult = 0x%x, out_shift = 0x%x\r\n", out_mult, out_shift);
 
-            printf("input_1_vect(%d):\n", block_size);
-            for (int i = 0; i < block_size; i++) {
-                printf("0x%x,\n", (uint16_t)input_1_vect[i]);
-            }
-            printf("\r\n");
-            printf("input_2_vect(%d):\n", block_size);
-            for (int i = 0; i < block_size; i++) {
-                printf("0x%x,\n", (uint16_t)input_2_vect[i]);
-            }
-            printf("\r\n");
-            printf("output(%d):\n", block_size);
-            for (int i = 0; i < block_size; i++) {
-                printf("0x%x,\n", (uint8_t)output[i]);
-            }
-            printf("\r\n");
-            printf("Nacc regs:\r\n");
-            for (int i = 0; i < 0xFF; i += 4) {
-              printf("reg_addr = %x, reg = %x\r\n", i, *(uint32_t *)(NACC0_BASE + i));
-            }
+        printf("input_1_vect(%d):\n", block_size);
+        for (int i = 0; i < block_size; i++) {
+            printf("0x%x,\n", (uint16_t)input_1_vect[i]);
         }
+        printf("\r\n");
+        printf("input_2_vect(%d):\n", block_size);
+        for (int i = 0; i < block_size; i++) {
+            printf("0x%x,\n", (uint16_t)input_2_vect[i]);
+        }
+        printf("\r\n");
+        printf("output(%d):\n", block_size);
+        for (int i = 0; i < block_size; i++) {
+            printf("0x%x,\n", (uint8_t)output[i]);
+        }
+        printf("\r\n");
+        printf("Nacc regs:\r\n");
+        for (int i = 0; i < 0xFF; i += 4) {
+            printf("reg_addr = %x, reg = %x\r\n", i, *(uint32_t *)(NACC0_BASE + i));
+        }
+    }
 #endif
 } else
 #endif  /* #ifdef NACC_ELEMENT_MUL_ALT*/
