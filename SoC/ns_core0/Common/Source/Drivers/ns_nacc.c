@@ -154,14 +154,14 @@ void NACC_FcnStop(NACC_HandleTypeDef *hnacc)
   */
 void NACC_SetDefaultConfig(NACC_HandleTypeDef *hnacc)
 {
+    /* Set NACC_CTRL to 0 */
+    hnacc->reg->NACC_CTRL = 0;
+
     /* Conv mode set None */
-    hnacc->reg->NACC_CTRL &= ~NACC_REG_NACC_CTRL_CONV_MODE_MASK;
     hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_CONV_MODE_NONE;
     /* Pool mode set None */
-    hnacc->reg->NACC_CTRL &= ~NACC_REG_NACC_CTRL_POOL_MODE_MASK;
     hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_POOL_MODE_NONE;
     /* Act mode set None */
-    hnacc->reg->NACC_CTRL &= ~NACC_REG_NACC_CTRL_ACT_MODE_MASK;
     hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_ACT_MODE_NONE;
 }
 
@@ -410,11 +410,6 @@ int8_t NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
                     break;
             }
         }
-
-        int32_t conv_ceil_en = out_fm_width - ((in_fm_width + 2 * padding_x - k_size_x) / k_stride_x + 1);
-        if (conv_ceil_en != 0) {
-            hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_CONV_CEIL_EN_ENABLE;
-        }
         /*
          * When input_ch = 3, the fast rgb mode can be used, which offers slightly better performance.
          * However, the fast rgb mode requires certain conditions to be met.
@@ -427,10 +422,14 @@ int8_t NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
             (padding_x != 0 || padding_y != 0))) {
            printf("fast rgb disable\r\n");
            fast_rgb_en = 0;
-           hnacc->reg->NACC_CTRL &= ~NACC_REG_NACC_CTRL_FAST_RGB_EN_ENABLE;
+           hnacc->reg->NACC_CTRL &= ~NACC_REG_NACC_CTRL_FAST_RGB_EN;
+           hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_FAST_RGB_EN_DISABLE;
+        } else if (origin_in_fm_ch == 3) {
+           fast_rgb_en = 1;
+           hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_FAST_RGB_EN_ENABLE;
         }
 
-        if(broadcast_mode == 1){
+        if (broadcast_mode == 1) {
           if (origin_in_fm_ch != 3 || fast_rgb_en == 0) {
             in_dma_unicast_ov_offset  = in_fm_split_width * k_size_y - 1 + k_size_x * k_size_y * (eu_bias_start_offset + 1) * ((in_fm_ch + 63) / 64);
             in_dma_unicast_avg_offset = in_fm_split_width * k_size_y - 1 + k_size_x * k_size_y * eu_bias_start_offset * ((in_fm_ch + 63) / 64);
@@ -447,7 +446,7 @@ int8_t NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
         k_mem_base = in_fm_split_width * k_size_y;
 
 #if 0
-        printf("out_fm_split_bit = %d k_one_batch_size_max = %d k_one_batch_size = %d k_size_y = %d in_fm_split_width = %d out_fm_split_width = %d k_size_x = %d k_size_y = %d in_ch_batch_size = %d\r\n", 
+        printf("out_fm_split_bit = %d k_one_batch_size_max = %d k_one_batch_size = %d k_size_y = %d in_fm_split_width = %d out_fm_split_width = %d k_size_x = %d k_size_y = %d in_ch_batch_size = %d\r\n",
                 out_fm_split_bit, k_one_batch_size_max, k_one_batch_size, k_size_y, in_fm_split_width, out_fm_split_width, k_size_x, k_size_y, in_ch_batch_size);
 #endif
         if (out_fm_split_bit == 0) {
@@ -587,10 +586,6 @@ int8_t NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
         if (out_fm_split_bit == 0) {
             printf("Line[%d] Constraint: memory overflow!!\r\n", __LINE__);
           return -1;
-        }
-        uint32_t conv_ceil_en1 = out_fm_width - ((in_fm_width + 2 * padding_x - k_size_x) / k_stride_x + 1);
-        if (conv_ceil_en1 != 0) {
-            hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_CONV_CEIL_EN_ENABLE;
         }
 
         if (out_fm_ch == 64 && k_one_batch_size == 1) {
@@ -785,7 +780,7 @@ int8_t NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
         k_trans_len = in_fm_width*origin_in_fm_ch;
         fm_trans_len = in_fm_width*in_fm_ch;
         /* NACC memory base configuration */
-        bias_mem_base = 511-(out_fm_ch+15)/16;
+        bias_mem_base = 511 - (out_fm_ch + 15) / 16;
         quant_shift_mem_base = bias_mem_base;
         quant_mult_mem_base = quant_shift_mem_base;
         k_one_batch_size_max = ((quant_mult_mem_base - out_fm_width*4) / (in_fm_width * ((in_fm_ch + 63) / 64)) - 1);
@@ -1019,6 +1014,15 @@ int8_t NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
         break;
     }
 
+    if (ops == NACC_CONVOLUTION ||
+        ops == NACC_DEPTHWISE_CONV) {
+        int32_t conv_ceil_en = out_fm_width - ((in_fm_width + 2 * padding_x - k_size_x) / k_stride_x + 1);
+        if (conv_ceil_en != 0) {
+            hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_CONV_CEIL_EN_ENABLE;
+        } else {
+            hnacc->reg->NACC_CTRL &= ~NACC_REG_NACC_CTRL_CONV_CEIL_EN_ENABLE;
+        }
+    }
     val = NACC_REG_NACC_CONV_K_TRANS_LEN_K_TRANS_LEN(k_trans_len);
     hnacc->reg->NACC_CONV_K_TRANS_LEN = val;
 
