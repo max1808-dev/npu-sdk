@@ -163,6 +163,11 @@ void NACC_SetDefaultConfig(NACC_HandleTypeDef *hnacc)
     hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_POOL_MODE_NONE;
     /* Act mode set None */
     hnacc->reg->NACC_CTRL |= NACC_REG_NACC_CTRL_ACT_MODE_NONE;
+
+    /* Set NACC_ELEMENTWISE to 0 */
+    hnacc->reg->NACC_ELEMENTWISE = 0;
+    /* Set NACC_BROADCAST_CTRL to 0 */
+    hnacc->reg->NACC_BROADCAST_CTRL = 0;
 }
 
 /**
@@ -938,7 +943,6 @@ int8_t NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
             in_fm_split_left_len  = 64;
         }
 
-
         /*
         * broadcast(nhwc)
         * element_broadcast_mode = -1, means no broadcast
@@ -980,9 +984,9 @@ int8_t NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
         if(in_fm_ch == 64){
           ofm_trans_end_size = 1;
           if ((hnacc->Broadcast.data_in_type == 1) && (hnacc->Broadcast.data_out_type == 0)) {
-             dma_out_trans_len = out_fm_split_width*32;
+             dma_out_trans_len = out_fm_split_width * 32;
           } else {
-             dma_out_trans_len = out_fm_split_width*64;
+             dma_out_trans_len = out_fm_split_width * 64;
           }
 
         }else{
