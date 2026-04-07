@@ -393,7 +393,7 @@ int8_t NACC_DMAParamsInit(NACC_HandleTypeDef *hnacc)
             }
 
             if (broadcast_mode == 1) {
-                eu_bias_start_offset = k_one_batch_size/(broadcast_num+1);
+                eu_bias_start_offset = k_one_batch_size/(broadcast_num + 1);
             } else {
                 eu_bias_start_offset = k_one_batch_size;
             }

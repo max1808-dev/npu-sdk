@@ -22,6 +22,10 @@ namespace tflite {
       if (NACC_GetITStatus(&nacc_hdl, NACC_REG_NACC_INT_STATUS_FULL_TRANS_DONE_INTR) == SET) {
           NACC_ClearITPendingBit(&nacc_hdl, NACC_REG_NACC_INT_STATUS_FULL_TRANS_DONE_INTR);
           full_trans_done_flg = 1;
+      } else if (NACC_GetITStatus(&nacc_hdl, NACC_REG_NACC_INT_STATUS_BUS_WR_ERR_INTR) == SET) {
+          printf("Error: BUS_WR_ERR happened!\r\n");
+      } else if (NACC_GetITStatus(&nacc_hdl, NACC_REG_NACC_INT_STATUS_BUS_RD_ERR_INTR) == SET) {
+          printf("Error: BUS_RD_ERR happened!\r\n");
       }
   }
 
