@@ -43,6 +43,7 @@ enum nxnn_register {
     NXNN_C_ACT = 0x2013,
 };
 
+/* Config and submit instructions return zero on success. */
 static inline uint32_t nxnn_config(uint16_t reg, uint32_t value)
 {
     unsigned long result;

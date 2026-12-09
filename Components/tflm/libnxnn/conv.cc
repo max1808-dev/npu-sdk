@@ -13,12 +13,12 @@ namespace {
 
 bool ConfigureTensor(uint16_t base, const void* buffer, uint32_t bytes) {
   if (buffer == nullptr) {
-    return nxnn_config(base + 2, 0) == 1;
+    return nxnn_config(base + 2, 0) == 0;
   }
   const uintptr_t address = reinterpret_cast<uintptr_t>(buffer);
-  return address <= UINT32_MAX && nxnn_config(base, address) == 1 &&
-         nxnn_config(base + 1, bytes) == 1 &&
-         nxnn_config(base + 2, NXNN_TENSOR_DMA_EN) == 1;
+  return address <= UINT32_MAX && nxnn_config(base, address) == 0 &&
+         nxnn_config(base + 1, bytes) == 0 &&
+         nxnn_config(base + 2, NXNN_TENSOR_DMA_EN) == 0;
 }
 
 }  // namespace
@@ -81,22 +81,22 @@ NxnnConvResult TryNxnnConv2D(const TfLiteConvParams& options,
       ConfigureTensor(NXNN_QS_BADDR, p.per_channel_output_shift,
                       channel_bytes) &&
       ConfigureTensor(NXNN_OFM_BADDR, output->data.int8, out_size) &&
-      nxnn_config(NXNN_IFM_SIZE, (uint32_t(in.Dims(1)) << 16) | in.Dims(2)) == 1 &&
-      nxnn_config(NXNN_OFM_SIZE, (uint32_t(out.Dims(1)) << 16) | out.Dims(2)) == 1 &&
+      nxnn_config(NXNN_IFM_SIZE, (uint32_t(in.Dims(1)) << 16) | in.Dims(2)) == 0 &&
+      nxnn_config(NXNN_OFM_SIZE, (uint32_t(out.Dims(1)) << 16) | out.Dims(2)) == 0 &&
       nxnn_config(NXNN_IFM_OFM_CHN,
-                  (uint32_t(in.Dims(3)) << 16) | out.Dims(3)) == 1 &&
-      nxnn_config(NXNN_WGT_SIZE, (wgt.Dims(1) << 8) | wgt.Dims(2)) == 1 &&
-      nxnn_config(NXNN_STRIDE_DIL, (sh << 12) | (sw << 8) | (dh << 4) | dw) == 1 &&
-      nxnn_config(NXNN_C_PAD, (top << 24) | (bottom << 16) | (left << 8) | right) == 1 &&
+                  (uint32_t(in.Dims(3)) << 16) | out.Dims(3)) == 0 &&
+      nxnn_config(NXNN_WGT_SIZE, (wgt.Dims(1) << 8) | wgt.Dims(2)) == 0 &&
+      nxnn_config(NXNN_STRIDE_DIL, (sh << 12) | (sw << 8) | (dh << 4) | dw) == 0 &&
+      nxnn_config(NXNN_C_PAD, (top << 24) | (bottom << 16) | (left << 8) | right) == 0 &&
       nxnn_config(NXNN_C_ZP, (uint32_t(uint8_t(p.input_zero_point)) << 24) |
-                            (uint32_t(uint8_t(p.output_zero_point)) << 16)) == 1 &&
-      nxnn_set_clamp(p.output_activation_min, p.output_activation_max) == 1)) {
+                            (uint32_t(uint8_t(p.output_zero_point)) << 16)) == 0 &&
+      nxnn_set_clamp(p.output_activation_min, p.output_activation_max) == 0)) {
     return NxnnConvResult::kFallback;
   }
 
   const uint32_t result = nxnn_start(NXNN_OP_CONV2D);
-  if (!(result & 1)) {
-    MicroPrintf("NXNN Conv2D submit rejected: %u", static_cast<unsigned>(result >> 1));
+  if (result != 0) {
+    MicroPrintf("NXNN Conv2D submit rejected: %u", static_cast<unsigned>(result));
     return NxnnConvResult::kFallback;
   }
   for (unsigned i = 0; i < 100000; i++) {
