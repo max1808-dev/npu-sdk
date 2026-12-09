@@ -1,5 +1,27 @@
 # ST MNIST v1
 
+## Run with NXNN on EvalSoC QEMU
+
+From the SDK root, with the Nuclei toolchain and NXNN-enabled QEMU available:
+
+```sh
+make -C Components/tflm/examples/mnist/src SIMU=qemu NXNN_VERIFY=1
+qemu-system-riscv64 -M nuclei_evalsoc,download=ilm -cpu nuclei-nx900fd \
+  -nographic -bios none -kernel Components/tflm/examples/mnist/src/mnist.elf
+```
+
+With `USE_NXNN=1`, the standard TFLM INT8 Conv2D execution path tries
+`libnxnn` before running the CPU kernel. The three INT8 Conv2D nodes use NXNN with fused ReLU
+through the TFLM activation bounds. The remaining nodes run on the CPU.
+`NXNN_VERIFY=1`
+checks each NXNN Conv2D output byte against TFLM's integer reference.
+`USE_NXNN=0` selects the existing backend configuration.
+Clean the build before changing backend or verification options.
+
+The QEMU model expects paired little-endian INT32 arrays for QM (Q31
+multiplier) and QS (signed shift), one entry per output channel, and uses
+TFLM's double-rounding rule.
+
 ## **Use case** : `Image classification`
 
 # Model description

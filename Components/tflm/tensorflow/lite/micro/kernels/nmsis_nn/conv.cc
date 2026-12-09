@@ -27,6 +27,10 @@ limitations under the License.
 #include "tensorflow/lite/micro/kernels/kernel_util.h"
 #include "tensorflow/lite/micro/micro_log.h"
 
+#ifdef USE_NXNN
+#include "libnxnn/conv.h"
+#endif
+
 namespace tflite {
 namespace {
 
@@ -154,6 +158,11 @@ TfLiteStatus Prepare(TfLiteContext* context, TfLiteNode* node) {
     if (input->type == kTfLiteInt8) {
       buf_size = riscv_convolve_wrapper_s8_get_buffer_size(
           &conv_params, &input_dims, &filter_dims, &output_dims);
+#if defined(USE_NXNN) && NXNN_VERIFY
+      if (filter->type == kTfLiteInt8 && NumElements(output->dims) > buf_size) {
+        buf_size = NumElements(output->dims);
+      }
+#endif
     } else if (input->type == kTfLiteInt16) {
       TF_LITE_ENSURE_EQ(context, input->params.zero_point, 0);
       TF_LITE_ENSURE_EQ(context, output->params.zero_point, 0);
@@ -249,6 +258,21 @@ TfLiteStatus EvalQuantizedPerChannel(TfLiteContext* context, TfLiteNode* node,
                                      const TfLiteEvalTensor* filter,
                                      const TfLiteEvalTensor* bias,
                                      TfLiteEvalTensor* output) {
+#ifdef USE_NXNN
+  if constexpr (type == kTfLiteInt8) {
+    int8_t* verification_buffer = nullptr;
+#if NXNN_VERIFY
+    verification_buffer = static_cast<int8_t*>(
+        context->GetScratchBuffer(context, data.buffer_idx));
+#endif
+    const auto result = TryNxnnConv2D(params, data.reference_op_data,
+                                      input, filter, bias, output,
+                                      verification_buffer);
+    if (result != NxnnConvResult::kFallback) {
+      return result == NxnnConvResult::kExecuted ? kTfLiteOk : kTfLiteError;
+    }
+  }
+#endif
   nmsis_nn_conv_params conv_params;
   conv_params.dilation.h = params.dilation_height_factor;
   conv_params.dilation.w = params.dilation_width_factor;

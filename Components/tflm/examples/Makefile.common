@@ -1,3 +1,9 @@
+ifeq ($(USE_NXNN),1)
+override USE_NACC_ALT := 0
+# Build the TFLM registration with NXNN enabled.
+override REBUILD_TFLM := 1
+endif
+
 # if USE_NACC_ALT = 1, means use NACC accelerate, else use NMSIS(CPU)
 ifeq ($(USE_NACC_ALT),1)
 NACC_DEFINES := -DUSE_NACC
@@ -19,10 +25,15 @@ CXXFLAGS += $(NACC_DEFINES)
 
 CFLAGS += $(NACC_DEFINES)
 
-SRCDIRS += $(NUCLEI_SDK_ROOT)/Components/tflm/libnacc \
-           $(NUCLEI_SDK_ROOT)/Components/tflm/libnacc/lstm
-
 MIDDLEWARE_TFLM := ${NUCLEI_SDK_ROOT}/Components/tflm
+
+ifeq ($(USE_NXNN),1)
+NXNN_VERIFY ?= 0
+CXX_SRCDIRS += $(MIDDLEWARE_TFLM)/libnxnn
+CXXFLAGS += -DUSE_NXNN -DNXNN_VERIFY=$(NXNN_VERIFY)
+else
+SRCDIRS += $(MIDDLEWARE_TFLM)/libnacc $(MIDDLEWARE_TFLM)/libnacc/lstm
+endif
 
 TFLM_THIRD_PARTY := $(MIDDLEWARE_TFLM)/third_party
 
