@@ -12,13 +12,11 @@
 namespace {
 
 bool ConfigureTensor(uint16_t base, const void* buffer, uint32_t bytes) {
-  if (buffer == nullptr) {
-    return nxnn_config(base + 2, 0) == 0;
-  }
   const uintptr_t address = reinterpret_cast<uintptr_t>(buffer);
-  return address <= UINT32_MAX && nxnn_config(base, address) == 0 &&
+  return buffer != nullptr && address <= UINT32_MAX &&
+         nxnn_config(base, address) == 0 &&
          nxnn_config(base + 1, bytes) == 0 &&
-         nxnn_config(base + 2, NXNN_TENSOR_DMA_EN) == 0;
+         nxnn_config(base + 2, 0) == 0;
 }
 
 }  // namespace
@@ -68,18 +66,22 @@ NxnnConvResult TryNxnnConv2D(const TfLiteConvParams& options,
   const uint64_t out_size = uint64_t(out.Dims(1)) * out.Dims(2) * out.Dims(3);
   const uint64_t wgt_size = uint64_t(wgt.Dims(0)) * wgt.Dims(1) *
                            wgt.Dims(2) * wgt.Dims(3);
-  if (in_size > UINT32_MAX || out_size > INT32_MAX || wgt_size > UINT32_MAX) {
+  if (in_size > NXNN_TENSOR_LEN_MAX || out_size > NXNN_TENSOR_LEN_MAX ||
+      wgt_size > NXNN_TENSOR_LEN_MAX) {
     return NxnnConvResult::kFallback;
   }
   const uint32_t channel_bytes = out.Dims(3) * sizeof(int32_t);
+  const uint32_t reload = NXNN_IFM_DMA_EN | NXNN_WGT_DMA_EN |
+                          NXNN_QM_DMA_EN | NXNN_QS_DMA_EN | NXNN_OFM_DMA_EN |
+                          (bias ? NXNN_BIA_DMA_EN : 0);
   if (!nxnn_wait_idle()) {
     MicroPrintf("NXNN idle check failed before configuration");
     return NxnnConvResult::kError;
   }
   if (!(ConfigureTensor(NXNN_IFM_BADDR, input->data.int8, in_size) &&
       ConfigureTensor(NXNN_WGT_BADDR, filter->data.int8, wgt_size) &&
-      ConfigureTensor(NXNN_BIA_BADDR, bias ? bias->data.i32 : nullptr,
-                      channel_bytes) &&
+      (!bias || ConfigureTensor(NXNN_BIA_BADDR, bias->data.i32,
+                                channel_bytes)) &&
       ConfigureTensor(NXNN_QM_BADDR, p.per_channel_output_multiplier,
                       channel_bytes) &&
       ConfigureTensor(NXNN_QS_BADDR, p.per_channel_output_shift,
@@ -94,7 +96,8 @@ NxnnConvResult TryNxnnConv2D(const TfLiteConvParams& options,
       nxnn_config(NXNN_C_PAD, (top << 24) | (bottom << 16) | (left << 8) | right) == 0 &&
       nxnn_config(NXNN_C_ZP, (uint32_t(uint8_t(p.input_zero_point)) << 24) |
                             (uint32_t(uint8_t(p.output_zero_point)) << 16)) == 0 &&
-      nxnn_set_clamp(p.output_activation_min, p.output_activation_max) == 0)) {
+      nxnn_set_clamp(p.output_activation_min, p.output_activation_max) == 0 &&
+      nxnn_config(NXNN_RELOAD, reload) == 0)) {
     return NxnnConvResult::kFallback;
   }
 

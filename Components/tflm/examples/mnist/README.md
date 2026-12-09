@@ -22,6 +22,12 @@ The QEMU model expects paired little-endian INT32 arrays for QM (Q31
 multiplier) and QS (signed shift), one entry per output channel, and uses
 TFLM's double-rounding rule.
 
+The SDK programs tensor DMA enables together in `RELOAD` (register ID
+`0x0003`) and uses each tensor's `SRAM_CTRL` for its SRAM offset.
+On `start`, NXNN automatically reloads enabled input tensors into its
+internal SRAM. The QEMU model currently stages inputs per operation.
+Tensor lengths are byte counts in bits `[23:0]`, with bits `[31:24]` zero.
+
 The SDK polls `STATUS[0]` (BUSY) before configuring a convolution and again
 after submitting it. A zero `start` return means the submission was accepted.
 The QEMU model keeps BUSY set until deferred execution and output writeback

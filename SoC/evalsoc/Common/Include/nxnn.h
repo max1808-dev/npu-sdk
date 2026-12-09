@@ -7,13 +7,22 @@
 
 /* Provisional EvalSoC QEMU model definitions. */
 #define NXNN_STATUS_BUSY  (1u << 0)
-#define NXNN_TENSOR_DMA_EN (1u << 24)
 #define NXNN_OP_CONV2D     0u
+#define NXNN_TENSOR_LEN_MAX 0x00ffffffu
+
+/* Tensor DMA enables in NXNN_RELOAD. */
+#define NXNN_IFM_DMA_EN (1u << 5)
+#define NXNN_WGT_DMA_EN (1u << 4)
+#define NXNN_BIA_DMA_EN (1u << 3)
+#define NXNN_QM_DMA_EN  (1u << 2)
+#define NXNN_QS_DMA_EN  (1u << 1)
+#define NXNN_OFM_DMA_EN (1u << 0)
 
 enum nxnn_register {
     NXNN_CLK_PWR = 0x0000,
     NXNN_IRQ = 0x0001,
     NXNN_RESET = 0x0002,
+    NXNN_RELOAD = 0x0003,
     NXNN_STATUS = 0x0100,
     NXNN_IFM_BADDR = 0x1000,
     NXNN_IFM_LEN = 0x1001,

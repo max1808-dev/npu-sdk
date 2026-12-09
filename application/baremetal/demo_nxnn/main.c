@@ -12,9 +12,10 @@ static bool configure_tensor(uint16_t base, const void *buffer, uint32_t len)
 {
     uintptr_t addr = (uintptr_t)buffer;
 
-    return addr <= UINT32_MAX && nxnn_config(base, addr) == 0 &&
+    return addr <= UINT32_MAX && len <= NXNN_TENSOR_LEN_MAX &&
+           nxnn_config(base, addr) == 0 &&
            nxnn_config(base + 1, len) == 0 &&
-           nxnn_config(base + 2, NXNN_TENSOR_DMA_EN) == 0;
+           nxnn_config(base + 2, 0) == 0;
 }
 
 static bool run_conv2d(void)
@@ -51,8 +52,8 @@ int main(void)
         nxnn_config(NXNN_STRIDE_DIL, 0x1111) != 0 ||
         nxnn_config(NXNN_C_PAD, 0) != 0 ||
         nxnn_config(NXNN_C_ZP, 0) != 0 ||
-        nxnn_config(NXNN_QM_SRAM_CTRL, 0) != 0 ||
-        nxnn_config(NXNN_QS_SRAM_CTRL, 0) != 0) {
+        nxnn_config(NXNN_RELOAD, NXNN_IFM_DMA_EN | NXNN_WGT_DMA_EN |
+                                NXNN_BIA_DMA_EN | NXNN_OFM_DMA_EN) != 0) {
         puts("NXNN configuration failed");
         return 1;
     }
