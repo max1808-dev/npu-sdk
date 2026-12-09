@@ -254,6 +254,12 @@ _start:
     csrs mstatus, t0
 #endif
 
+#ifdef CFG_HAS_NICE
+    /* Enable NICE custom instructions on this hart. */
+    li t0, MSTATUS_XS
+    csrs mstatus, t0
+#endif
+
     /* TODO: Enable I/D Cache if present determined by cpufeature.h */
     /* This should be only used by nuclei_gen which generate a correct cpufeature.h */
     /* We use CPU_ISA macro to determine whether this cpufeature.h is generated or hand written */

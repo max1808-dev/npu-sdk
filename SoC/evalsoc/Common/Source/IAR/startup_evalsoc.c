@@ -183,6 +183,11 @@ int __low_level_init(void)
     __RV_CSR_SET(CSR_MSTATUS, MSTATUS_VS_INITIAL);
 #endif
 
+#ifdef CFG_HAS_NICE
+    /* Enable NICE custom instructions on this hart. */
+    __RV_CSR_SET(CSR_MSTATUS, MSTATUS_XS);
+#endif
+
     /* Enable mcycle and minstret counter */
     __RV_CSR_CLEAR(CSR_MCOUNTINHIBIT, 0x5);
 
