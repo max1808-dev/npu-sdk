@@ -70,8 +70,8 @@ extern "C" {
 
 // CCM default still set to 0, you can uncomment it when it really exist
 #define CFG_HAS_IOCC
-#define CFG_ILM_BASE_ADDR           (0x80000000UL)
-#define CFG_DLM_BASE_ADDR           (0x90000000UL)
+#define CFG_ILM_BASE_ADDR           (0x60000000UL)
+#define CFG_DLM_BASE_ADDR           (0x70000000UL)
 
 
 // EVALSOC Features
