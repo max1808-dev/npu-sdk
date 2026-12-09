@@ -8,6 +8,7 @@
 #define NXNN_STATUS_DONE  (1u << 0)
 #define NXNN_STATUS_ERROR (1u << 1)
 #define NXNN_TENSOR_DMA_EN (1u << 24)
+#define NXNN_OP_CONV2D     0u
 
 enum nxnn_register {
     NXNN_CLK_PWR = 0x0000,
@@ -69,6 +70,19 @@ static inline uint32_t nxnn_start(uint32_t selector)
     __asm__ volatile(".insn r 0x0b, 6, 2, %0, %1, x0"
                      : "=r"(result) : "r"((unsigned long)selector) : "memory");
     return result;
+}
+
+/* ACT_MIN is in bits 15:8 and ACT_MAX is in bits 7:0. */
+static inline uint32_t nxnn_set_clamp(int8_t min, int8_t max)
+{
+    return nxnn_config(NXNN_C_ACT, ((uint32_t)(uint8_t)min << 8) |
+                                  (uint8_t)max);
+}
+
+/* Quantized zero is represented by OUT_ZP in the output tensor. */
+static inline uint32_t nxnn_set_relu(int8_t out_zero_point)
+{
+    return nxnn_set_clamp(out_zero_point, INT8_MAX);
 }
 
 static inline uint32_t nxnn_dma_start(void)
