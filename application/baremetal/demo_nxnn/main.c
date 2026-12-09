@@ -25,14 +25,8 @@ static bool run_conv2d(void)
         printf("NXNN submit rejected: 0x%lx\n", (unsigned long)result);
         return false;
     }
-    uint32_t status;
-
-    if (!nxnn_wait_idle(&status)) {
+    if (!nxnn_wait_idle()) {
         puts("NXNN completion check failed");
-        return false;
-    }
-    if (status & NXNN_STATUS_ERROR) {
-        printf("NXNN execution failed: 0x%lx\n", (unsigned long)status);
         return false;
     }
     return true;
@@ -40,9 +34,7 @@ static bool run_conv2d(void)
 
 int main(void)
 {
-    uint32_t status;
-
-    if (!nxnn_wait_idle(&status)) {
+    if (!nxnn_wait_idle()) {
         puts("NXNN idle check failed before configuration");
         return 1;
     }

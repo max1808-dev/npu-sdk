@@ -7,7 +7,6 @@
 
 /* Provisional EvalSoC QEMU model definitions. */
 #define NXNN_STATUS_BUSY  (1u << 0)
-#define NXNN_STATUS_ERROR (1u << 1)
 #define NXNN_TENSOR_DMA_EN (1u << 24)
 #define NXNN_OP_CONV2D     0u
 
@@ -65,10 +64,10 @@ static inline uint32_t nxnn_read(uint16_t reg)
     return result;
 }
 
-/* On success, idle_status holds the STATUS value with BUSY clear. */
-static inline bool nxnn_wait_idle(uint32_t *idle_status)
+/* Poll until BUSY clears or the status read fails. */
+static inline bool nxnn_wait_idle(void)
 {
-    for (unsigned i = 0; i < 100000u; i++) {
+    for (;;) {
         uint32_t status = nxnn_read(NXNN_STATUS);
 
         /* The current QEMU model returns UINT32_MAX on an invalid read. */
@@ -76,11 +75,9 @@ static inline bool nxnn_wait_idle(uint32_t *idle_status)
             return false;
         }
         if (!(status & NXNN_STATUS_BUSY)) {
-            *idle_status = status;
             return true;
         }
     }
-    return false;
 }
 
 static inline uint32_t nxnn_start(uint32_t selector)

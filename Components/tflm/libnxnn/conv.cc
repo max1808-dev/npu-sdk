@@ -72,8 +72,7 @@ NxnnConvResult TryNxnnConv2D(const TfLiteConvParams& options,
     return NxnnConvResult::kFallback;
   }
   const uint32_t channel_bytes = out.Dims(3) * sizeof(int32_t);
-  uint32_t status;
-  if (!nxnn_wait_idle(&status)) {
+  if (!nxnn_wait_idle()) {
     MicroPrintf("NXNN idle check failed before configuration");
     return NxnnConvResult::kError;
   }
@@ -104,12 +103,8 @@ NxnnConvResult TryNxnnConv2D(const TfLiteConvParams& options,
     MicroPrintf("NXNN Conv2D submit rejected: %u", static_cast<unsigned>(result));
     return NxnnConvResult::kFallback;
   }
-  if (!nxnn_wait_idle(&status)) {
+  if (!nxnn_wait_idle()) {
     MicroPrintf("NXNN Conv2D completion check failed");
-    return NxnnConvResult::kError;
-  }
-  if (status & NXNN_STATUS_ERROR) {
-    MicroPrintf("NXNN Conv2D execution error");
     return NxnnConvResult::kError;
   }
 #if NXNN_VERIFY

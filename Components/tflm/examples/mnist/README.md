@@ -23,9 +23,9 @@ multiplier) and QS (signed shift), one entry per output channel, and uses
 TFLM's double-rounding rule.
 
 The SDK polls `STATUS[0]` (BUSY) before configuring a convolution and again
-after submitting it. BUSY is set while a task is running and clears after
-output writeback or an execution error. The current QEMU model executes
-synchronously, so a successful task already reports idle when it returns.
+after submitting it. A zero `start` return means the submission was accepted.
+The QEMU model keeps BUSY set until deferred execution and output writeback
+finish. The current register interface defines no post-submission error bit.
 
 ## **Use case** : `Image classification`
 
