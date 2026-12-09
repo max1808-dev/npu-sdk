@@ -72,6 +72,11 @@ NxnnConvResult TryNxnnConv2D(const TfLiteConvParams& options,
     return NxnnConvResult::kFallback;
   }
   const uint32_t channel_bytes = out.Dims(3) * sizeof(int32_t);
+  uint32_t status;
+  if (!nxnn_wait_idle(&status)) {
+    MicroPrintf("NXNN idle check failed before configuration");
+    return NxnnConvResult::kError;
+  }
   if (!(ConfigureTensor(NXNN_IFM_BADDR, input->data.int8, in_size) &&
       ConfigureTensor(NXNN_WGT_BADDR, filter->data.int8, wgt_size) &&
       ConfigureTensor(NXNN_BIA_BADDR, bias ? bias->data.i32 : nullptr,
@@ -99,30 +104,27 @@ NxnnConvResult TryNxnnConv2D(const TfLiteConvParams& options,
     MicroPrintf("NXNN Conv2D submit rejected: %u", static_cast<unsigned>(result));
     return NxnnConvResult::kFallback;
   }
-  for (unsigned i = 0; i < 100000; i++) {
-    const uint32_t status = nxnn_read(NXNN_STATUS);
-    if (status & NXNN_STATUS_ERROR) {
-      MicroPrintf("NXNN Conv2D execution error");
-      return NxnnConvResult::kError;
-    }
-    if (status & NXNN_STATUS_DONE) {
-#if NXNN_VERIFY
-      tflite::reference_integer_ops::ConvPerChannel(
-          tflite::ConvParamsQuantized(options, p),
-          p.per_channel_output_multiplier, p.per_channel_output_shift,
-          in, input->data.int8, wgt, filter->data.int8, GetTensorShape(bias),
-          bias ? bias->data.i32 : nullptr, out, verification_buffer);
-      if (std::memcmp(output->data.int8, verification_buffer, out_size) != 0) {
-        MicroPrintf("NXNN Conv2D differs from TFLM reference");
-        return NxnnConvResult::kError;
-      }
-      MicroPrintf("NXNN Conv2D matches reference (%d bytes)", out.FlatSize());
-#endif
-      return NxnnConvResult::kExecuted;
-    }
+  if (!nxnn_wait_idle(&status)) {
+    MicroPrintf("NXNN Conv2D completion check failed");
+    return NxnnConvResult::kError;
   }
-  MicroPrintf("NXNN Conv2D completion timeout");
-  return NxnnConvResult::kError;
+  if (status & NXNN_STATUS_ERROR) {
+    MicroPrintf("NXNN Conv2D execution error");
+    return NxnnConvResult::kError;
+  }
+#if NXNN_VERIFY
+  tflite::reference_integer_ops::ConvPerChannel(
+      tflite::ConvParamsQuantized(options, p),
+      p.per_channel_output_multiplier, p.per_channel_output_shift,
+      in, input->data.int8, wgt, filter->data.int8, GetTensorShape(bias),
+      bias ? bias->data.i32 : nullptr, out, verification_buffer);
+  if (std::memcmp(output->data.int8, verification_buffer, out_size) != 0) {
+    MicroPrintf("NXNN Conv2D differs from TFLM reference");
+    return NxnnConvResult::kError;
+  }
+  MicroPrintf("NXNN Conv2D matches reference (%d bytes)", out.FlatSize());
+#endif
+  return NxnnConvResult::kExecuted;
 }
 
 }  // namespace tflite

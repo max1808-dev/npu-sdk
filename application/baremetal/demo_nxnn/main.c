@@ -25,23 +25,28 @@ static bool run_conv2d(void)
         printf("NXNN submit rejected: 0x%lx\n", (unsigned long)result);
         return false;
     }
-    for (unsigned i = 0; i < 100000u; i++) {
-        uint32_t status = nxnn_read(NXNN_STATUS);
+    uint32_t status;
 
-        if (status & NXNN_STATUS_ERROR) {
-            printf("NXNN execution failed: 0x%lx\n", (unsigned long)status);
-            return false;
-        }
-        if (status & NXNN_STATUS_DONE) {
-            return true;
-        }
+    if (!nxnn_wait_idle(&status)) {
+        puts("NXNN completion check failed");
+        return false;
     }
-    puts("NXNN completion timeout");
-    return false;
+    if (status & NXNN_STATUS_ERROR) {
+        printf("NXNN execution failed: 0x%lx\n", (unsigned long)status);
+        return false;
+    }
+    return true;
 }
 
 int main(void)
 {
+    uint32_t status;
+
+    if (!nxnn_wait_idle(&status)) {
+        puts("NXNN idle check failed before configuration");
+        return 1;
+    }
+
     /* NHWC 1x1x2x1 input and OHWI 1x1x1x1 kernel. */
     if (!configure_tensor(NXNN_IFM_BADDR, input, sizeof(input)) ||
         !configure_tensor(NXNN_WGT_BADDR, weights, sizeof(weights)) ||

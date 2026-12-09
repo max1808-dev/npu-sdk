@@ -22,6 +22,11 @@ The QEMU model expects paired little-endian INT32 arrays for QM (Q31
 multiplier) and QS (signed shift), one entry per output channel, and uses
 TFLM's double-rounding rule.
 
+The SDK polls `STATUS[0]` (BUSY) before configuring a convolution and again
+after submitting it. BUSY is set while a task is running and clears after
+output writeback or an execution error. The current QEMU model executes
+synchronously, so a successful task already reports idle when it returns.
+
 ## **Use case** : `Image classification`
 
 # Model description

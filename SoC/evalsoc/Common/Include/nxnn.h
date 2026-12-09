@@ -2,10 +2,11 @@
 #ifndef EVALSOC_NXNN_H
 #define EVALSOC_NXNN_H
 
+#include <stdbool.h>
 #include <stdint.h>
 
 /* Provisional EvalSoC QEMU model definitions. */
-#define NXNN_STATUS_DONE  (1u << 0)
+#define NXNN_STATUS_BUSY  (1u << 0)
 #define NXNN_STATUS_ERROR (1u << 1)
 #define NXNN_TENSOR_DMA_EN (1u << 24)
 #define NXNN_OP_CONV2D     0u
@@ -62,6 +63,24 @@ static inline uint32_t nxnn_read(uint16_t reg)
     __asm__ volatile(".insn r 0x0b, 6, 1, %0, %1, x0"
                      : "=r"(result) : "r"((unsigned long)reg) : "memory");
     return result;
+}
+
+/* On success, idle_status holds the STATUS value with BUSY clear. */
+static inline bool nxnn_wait_idle(uint32_t *idle_status)
+{
+    for (unsigned i = 0; i < 100000u; i++) {
+        uint32_t status = nxnn_read(NXNN_STATUS);
+
+        /* The current QEMU model returns UINT32_MAX on an invalid read. */
+        if (status == UINT32_MAX) {
+            return false;
+        }
+        if (!(status & NXNN_STATUS_BUSY)) {
+            *idle_status = status;
+            return true;
+        }
+    }
+    return false;
 }
 
 static inline uint32_t nxnn_start(uint32_t selector)
