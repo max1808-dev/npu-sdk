@@ -33,6 +33,21 @@ after submitting it. A zero `start` return means the submission was accepted.
 The QEMU model keeps BUSY set until deferred execution and output writeback
 finish. The current register interface defines no post-submission error bit.
 
+## NXNN MNIST release assets
+
+From the SDK root, use a clean Nuclei GNU build to generate all six
+release assets from the same ELF:
+
+```sh
+make PROGRAM=Components/tflm/examples/mnist/src TOOLCHAIN=nuclei_gnu USE_NXNN=1 NXNN_VERIFY=0 SIMU=qemu clean
+make PROGRAM=Components/tflm/examples/mnist/src TOOLCHAIN=nuclei_gnu USE_NXNN=1 NXNN_VERIFY=0 SIMU=qemu dasm
+```
+
+Attach `mnist.elf`, `mnist.dump`, `mnist.dasm`, `mnist.hex`,
+`mnist.srec`, and `mnist.verilog` from
+`Components/tflm/examples/mnist/src` to each NXNN MNIST GitHub Release.
+Record the changes, the compatible QEMU commit, and the tested run command.
+
 ## **Use case** : `Image classification`
 
 # Model description
