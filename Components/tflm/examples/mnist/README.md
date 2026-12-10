@@ -35,6 +35,17 @@ finish. The current register interface defines no post-submission error bit.
 
 ## NXNN MNIST release assets
 
+For the N300F target, pass `CORE=n300f` with `USE_NXNN=1`. The MNIST build
+selects `ilp32f`, the N300F SoC extensions, and the compatible bundled
+NMSIS-NN archive. From the SDK root:
+
+```sh
+n300f_opts=(PROGRAM=Components/tflm/examples/mnist/src CORE=n300f USE_NXNN=1 SIMU=qemu)
+make "${n300f_opts[@]}" clean
+make "${n300f_opts[@]}" dasm
+make "${n300f_opts[@]}" QEMU=/path/to/qemu-system-riscv32 run_qemu
+```
+
 From the SDK root, use a clean Nuclei GNU build for EvalSoC N300FD
 (`CORE=n300fd`, RV32) to generate all six release assets from the same ELF:
 

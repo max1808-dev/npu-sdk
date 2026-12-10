@@ -9,6 +9,14 @@ ifeq ($(USE_NXNN),1)
 SOC ?= evalsoc
 CORE ?= nx900fd
 DOWNLOAD ?= ilm
+ifeq ($(CORE),n300f)
+# NXNN N300F profile: single-precision ABI and SoC ISA extensions.
+ARCH_EXT ?= _zicond_zba_zbb_zbc_zbs_zca_zcb_zcf_zcmp_zcmt_xxlcz
+RISCV_ARCH ?= rv32imaf$(ARCH_EXT)
+RISCV_ABI ?= ilp32f
+# Use the bundled compatible archive regardless of application extensions.
+NMSIS_LIB_ARCH ?= rv32imafc
+endif
 endif
 REBUILD_TFLM ?= 0
 
