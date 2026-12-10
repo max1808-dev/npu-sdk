@@ -8,7 +8,11 @@ extern "C" {
 
 #include "board_nuclei_fpga_eval.h"
 
+#ifdef EVALSOC_NO_UART
+#define SOC_DEBUG_UART      ((UART_TypeDef *)0)
+#else
 #define SOC_DEBUG_UART      UART0
+#endif
 
 #ifndef DISABLE_NSDK_DEBUG
 #define NSDK_DEBUG(fmt, ...)    printf(fmt, ##__VA_ARGS__)

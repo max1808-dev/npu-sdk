@@ -16,6 +16,7 @@ RISCV_ARCH ?= rv32imaf$(ARCH_EXT)
 RISCV_ABI ?= ilp32f
 # Use the bundled compatible archive regardless of application extensions.
 NMSIS_LIB_ARCH ?= rv32imafc
+EVALSOC_NO_UART ?= 1
 endif
 endif
 REBUILD_TFLM ?= 0
@@ -38,5 +39,8 @@ NMSIS_LIB := nmsis_nn
 STDCLIB ?= newlib_small
 
 COMMON_FLAGS := -O3
+ifeq ($(EVALSOC_NO_UART),1)
+COMMON_FLAGS += -DEVALSOC_NO_UART
+endif
 
 include $(NUCLEI_SDK_ROOT)/Components/tflm/examples/Makefile.common

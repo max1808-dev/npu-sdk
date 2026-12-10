@@ -1336,7 +1336,9 @@ void _premain_init(void)
 #endif
     // TODO Still need to initialize uart for other code need to do printf
     // If you want to reduce more code, you can comment below code
+#ifndef EVALSOC_NO_UART
     uart_init(SOC_DEBUG_UART, 115200);
+#endif
 
 #else
     // TODO to make it possible for configurable boot hartid
@@ -1476,9 +1478,11 @@ void _premain_init(void)
         // TODO implement get_cpu_freq function to get real cpu clock freq in HZ or directly give the real cpu HZ
         // TODO you can directly give the correct cpu frequency here, if you know it without call get_cpu_freq function
         SystemCoreClock = get_cpu_freq();
+#ifndef EVALSOC_NO_UART
         uart_init(SOC_DEBUG_UART, 115200);
         /* Display banner after UART initialized */
         SystemBannerPrint();
+#endif
         /* Initialize exception default handlers */
         Exception_Init();
         /* Interrupt initialization */
@@ -1519,7 +1523,10 @@ void _premain_init(void)
 void _postmain_fini(int status)
 {
 #if defined(CODESIZE) && (CODESIZE == 1)
-#ifdef CFG_SIMULATION
+#ifdef EVALSOC_NO_UART
+    extern void simulation_exit(int status);
+    simulation_exit(status);
+#elif defined(CFG_SIMULATION)
     SIMULATION_EXIT(status);
 #endif
 #else

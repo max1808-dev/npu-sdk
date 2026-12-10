@@ -46,6 +46,10 @@ make "${n300f_opts[@]}" dasm
 make "${n300f_opts[@]}" QEMU=/path/to/qemu-system-riscv32 run_qemu
 ```
 
+The N300F NXNN profile defaults to `EVALSOC_NO_UART=1`. Startup and console
+output skip UART accesses. The QEMU test register still reports simulation
+exit. Use a clean build with `EVALSOC_NO_UART=0` only for a board with UART.
+
 From the SDK root, use a clean Nuclei GNU build for EvalSoC N300FD
 (`CORE=n300fd`, RV32) to generate all six release assets from the same ELF:
 

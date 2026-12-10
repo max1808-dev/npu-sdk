@@ -751,9 +751,13 @@ typedef struct {
 // Misc
 
 // Only used by Nuclei Internally, please dont use it
+#ifdef EVALSOC_NO_UART
+#define SIMULATION_EXIT(ret)    do { (void)(ret); } while (0)
+#else
 #define SIMULATION_EXIT(ret)    { __WMB(); UART0->RXFIFO = (ret);       \
                                     while (UART0->TXFIFO & (1<<31));    \
                                     UART0->TXFIFO = 4; }
+#endif
 
 extern uint32_t get_cpu_freq(void);
 extern void delay_1ms(uint32_t count);

@@ -25,10 +25,12 @@ extern int errno;
 
 int putchar(int dat)
 {
+#ifndef EVALSOC_NO_UART
     if (dat == '\n') {
         uart_write(SOC_DEBUG_UART, '\r');
     }
     uart_write(SOC_DEBUG_UART, dat);
+#endif
     return dat;
 }
 
@@ -51,6 +53,9 @@ __WEAK ssize_t _write(int fd, const void* ptr, size_t len)
 
 int getchar(void)
 {
+#ifdef EVALSOC_NO_UART
+    return -1;
+#else
     int dat;
 
     dat = (int)uart_read(SOC_DEBUG_UART);
@@ -58,6 +63,7 @@ int getchar(void)
     uart_write(SOC_DEBUG_UART, (uint8_t)dat);
 #endif
     return dat;
+#endif
 }
 
 __WEAK ssize_t _read(int fd, void* ptr, size_t len)
@@ -65,6 +71,11 @@ __WEAK ssize_t _read(int fd, void* ptr, size_t len)
     if (fd != STDIN_FILENO) {
         return -1;
     }
+#ifdef EVALSOC_NO_UART
+    (void)ptr;
+    (void)len;
+    return 0;
+#else
     ssize_t cnt = 0;
     uint8_t* readbuf = (uint8_t*)ptr;
     for (cnt = 0; cnt < len; cnt ++) {
@@ -76,6 +87,7 @@ __WEAK ssize_t _read(int fd, void* ptr, size_t len)
     }
 
     return cnt;
+#endif
 }
 
 __WEAK void* _sbrk(ptrdiff_t incr)
