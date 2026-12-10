@@ -214,6 +214,13 @@ TfLiteStatus MicroInterpreterGraph::InvokeSubgraph(int subgraph_idx) {
   uint32_t operators_size = NumSubgraphOperators(model_, subgraph_idx);
   for (current_operator_index_ = 0; current_operator_index_ < operators_size;
        ++current_operator_index_) {
+#ifdef MNIST_RTL_DEBUG
+    *reinterpret_cast<volatile uint32_t*>(0x70080000) = 0x5a5aee16;
+    *reinterpret_cast<volatile uint32_t*>(0x7008000c) =
+        current_operator_index_ + 1;
+    *reinterpret_cast<volatile uint32_t*>(0x70080004) = 1;
+    *reinterpret_cast<volatile uint32_t*>(0x70080004) = 0;
+#endif
     TfLiteNode* node = &(subgraph_allocations_[subgraph_idx]
                              .node_and_registrations[current_operator_index_]
                              .node);
@@ -256,6 +263,10 @@ TfLiteStatus MicroInterpreterGraph::InvokeSubgraph(int subgraph_idx) {
       }
       return invoke_status;
     }
+#ifdef MNIST_RTL_DEBUG
+    *reinterpret_cast<volatile uint32_t*>(0x70080008) = 1;
+    *reinterpret_cast<volatile uint32_t*>(0x70080008) = 0;
+#endif
   }
   current_subgraph_index_ = previous_subgraph_idx;
   current_operator_index_ = previous_operator_idx;

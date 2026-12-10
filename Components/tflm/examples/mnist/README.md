@@ -47,8 +47,24 @@ make "${n300f_opts[@]}" QEMU=/path/to/qemu-system-riscv32 run_qemu
 ```
 
 The N300F NXNN profile defaults to `EVALSOC_NO_UART=1`. Startup and console
-output skip UART accesses. The QEMU test register still reports simulation
-exit. Use a clean build with `EVALSOC_NO_UART=0` only for a board with UART.
+output skip UART accesses. The SDK's `run_qemu` target loads
+`SoC/evalsoc/qemu-no-uart.json` to disable the QEMU UART0 device and set
+the CPU IRegion base to `0xe0000000`. For a
+direct QEMU invocation, add `soc-cfg=/path/to/qemu-no-uart.json` to the
+`-M nuclei_evalsoc,download=ilm` options. The QEMU test register still
+reports simulation exit. Use a clean build with `EVALSOC_NO_UART=0` only
+for a board with UART.
+
+The N300F profile also defaults to `MNIST_RTL_DEBUG=1`. MNIST writes
+`0x5a5a0001` and `0x5a5a0002` to `0x70080000` immediately before and
+after `BENCH_INIT()`. The SDK's `run_qemu` target passes `mnist-debug=on`.
+Before invoking each operator, TFLM writes `0x5a5aee16` to `0x70080000`,
+its one-based operator index to `0x7008000c`, then writes `1` followed by
+`0` to `0x70080004`.
+After each successful operator invocation and temporary-allocation cleanup,
+TFLM writes `1` followed by `0` to `0x70080008`.
+For a direct QEMU invocation, include this machine option and use
+`-trace enable=memory_region_ops_write -D mnist-debug.log`.
 
 From the SDK root, use a clean Nuclei GNU build for EvalSoC N300FD
 (`CORE=n300fd`, RV32) to generate all six release assets from the same ELF:

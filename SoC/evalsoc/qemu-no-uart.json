@@ -1,0 +1,10 @@
+{
+    "general_config": {
+        "iregion": {
+            "base": "0xe0000000"
+        },
+        "uart0": {
+            "enable": "0"
+        }
+    }
+}

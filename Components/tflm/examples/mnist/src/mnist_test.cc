@@ -107,7 +107,13 @@ void setup() {
 unsigned char class_names[36] = {'0','1','2','3','4','5','6','7','8','9','A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z'};
 
 int main(int argc, char* argv[]) {
+#ifdef MNIST_RTL_DEBUG
+  *reinterpret_cast<volatile uint32_t*>(0x70080000) = 0x5a5a0001;
+#endif
   BENCH_INIT();
+#ifdef MNIST_RTL_DEBUG
+  *reinterpret_cast<volatile uint32_t*>(0x70080000) = 0x5a5a0002;
+#endif
 
   setup();
 

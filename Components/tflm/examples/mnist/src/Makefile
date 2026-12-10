@@ -17,6 +17,7 @@ RISCV_ABI ?= ilp32f
 # Use the bundled compatible archive regardless of application extensions.
 NMSIS_LIB_ARCH ?= rv32imafc
 EVALSOC_NO_UART ?= 1
+MNIST_RTL_DEBUG ?= 1
 endif
 endif
 REBUILD_TFLM ?= 0
@@ -39,8 +40,13 @@ NMSIS_LIB := nmsis_nn
 STDCLIB ?= newlib_small
 
 COMMON_FLAGS := -O3
+ifeq ($(MNIST_RTL_DEBUG),1)
+COMMON_FLAGS += -DMNIST_RTL_DEBUG
+QEMU_MC_EXTOPT ?= mnist-debug=on
+endif
 ifeq ($(EVALSOC_NO_UART),1)
 COMMON_FLAGS += -DEVALSOC_NO_UART
+QEMU_SOCCFG ?= qemu-no-uart.json
 endif
 
 include $(NUCLEI_SDK_ROOT)/Components/tflm/examples/Makefile.common
