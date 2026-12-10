@@ -35,18 +35,21 @@ finish. The current register interface defines no post-submission error bit.
 
 ## NXNN MNIST release assets
 
-From the SDK root, use a clean Nuclei GNU build to generate all six
-release assets from the same ELF:
+From the SDK root, use a clean Nuclei GNU build for EvalSoC N300FD
+(`CORE=n300fd`, RV32) to generate all six release assets from the same ELF:
 
 ```sh
-make PROGRAM=Components/tflm/examples/mnist/src TOOLCHAIN=nuclei_gnu USE_NXNN=1 NXNN_VERIFY=0 SIMU=qemu clean
-make PROGRAM=Components/tflm/examples/mnist/src TOOLCHAIN=nuclei_gnu USE_NXNN=1 NXNN_VERIFY=0 SIMU=qemu dasm
+opts=(PROGRAM=Components/tflm/examples/mnist/src TOOLCHAIN=nuclei_gnu
+      SOC=evalsoc CORE=n300fd DOWNLOAD=ilm USE_NXNN=1 NXNN_VERIFY=0 SIMU=qemu)
+make "${opts[@]}" clean
+make "${opts[@]}" dasm
 ```
 
 Attach `mnist.elf`, `mnist.dump`, `mnist.dasm`, `mnist.hex`,
 `mnist.srec`, and `mnist.verilog` from
 `Components/tflm/examples/mnist/src` to each NXNN MNIST GitHub Release.
 Record the changes, the compatible QEMU commit, and the tested run command.
+For N300FD, use `qemu-system-riscv32` with `-cpu nuclei-n300fd`.
 
 ## **Use case** : `Image classification`
 
