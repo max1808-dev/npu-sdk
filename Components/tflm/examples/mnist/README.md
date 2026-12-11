@@ -63,6 +63,10 @@ its one-based operator index to `0x7008000c`, then writes `1` followed by
 `0` to `0x70080004`.
 After each successful operator invocation and temporary-allocation cleanup,
 TFLM writes `1` followed by `0` to `0x70080008`.
+MNIST writes `0x5a5a0005` and `0x5a5a0006` to `0x70080000` before and
+after `BENCH_END()`. For each of the 36 scores it writes `0x5a5a0007` to
+`0x70080000`, then writes the score multiplied by 1000 and truncated to
+an integer at `0x70080010 + 4 * i`.
 For a direct QEMU invocation, include this machine option and use
 `-trace enable=memory_region_ops_write -D mnist-debug.log`.
 

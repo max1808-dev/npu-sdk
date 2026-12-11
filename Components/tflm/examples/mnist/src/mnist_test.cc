@@ -131,7 +131,13 @@ int main(int argc, char* argv[]) {
   if (kTfLiteOk != mnist::interpreter->Invoke()) {
     MicroPrintf("Invoke failed.");
   }
+#ifdef MNIST_RTL_DEBUG
+  *reinterpret_cast<volatile uint32_t*>(0x70080000) = 0x5a5a0005;
+#endif
   BENCH_END(minist-test);
+#ifdef MNIST_RTL_DEBUG
+  *reinterpret_cast<volatile uint32_t*>(0x70080000) = 0x5a5a0006;
+#endif
 
   TfLiteTensor* output = mnist::interpreter->output(0);
 
@@ -146,6 +152,11 @@ int main(int argc, char* argv[]) {
       index = i;
       precision = score;
     }
+#ifdef MNIST_RTL_DEBUG
+    *reinterpret_cast<volatile uint32_t*>(0x70080000) = 0x5a5a0007;
+    reinterpret_cast<volatile uint32_t*>(0x70080010)[i] =
+        static_cast<uint32_t>(score * 1000);
+#endif
   }
 
   printf("Predict result is %c, precision: %f\r\n", class_names[index], precision);
