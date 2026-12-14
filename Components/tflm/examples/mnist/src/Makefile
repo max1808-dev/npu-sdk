@@ -49,4 +49,11 @@ COMMON_FLAGS += -DEVALSOC_NO_UART
 QEMU_SOCCFG ?= qemu-no-uart.json
 endif
 
+ifeq ($(MNIST_NXNN_DUMP),1)
+ifneq ($(USE_NXNN):$(SOC):$(DOWNLOAD),1:evalsoc:ilm)
+$(error MNIST_NXNN_DUMP=1 requires USE_NXNN=1 SOC=evalsoc DOWNLOAD=ilm)
+endif
+CXXFLAGS += -DMNIST_NXNN_DUMP
+endif
+
 include $(NUCLEI_SDK_ROOT)/Components/tflm/examples/Makefile.common

@@ -22,6 +22,10 @@ limitations under the License.
 #include "tensorflow/lite/schema/schema_generated.h"
 
 #include "image_provider.h"
+#ifdef MNIST_NXNN_DUMP
+#include "libnxnn/conv.h"
+#include "mnist_op_dump.h"
+#endif
 #include "mnist_v1_28_tfs_int8.h"
 #include "nmsis_bench.h"
 
@@ -107,6 +111,10 @@ void setup() {
 unsigned char class_names[36] = {'0','1','2','3','4','5','6','7','8','9','A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z'};
 
 int main(int argc, char* argv[]) {
+#ifdef MNIST_NXNN_DUMP
+  tflite::ResetNxnnConvDump();
+  ResetMnistOpDump();
+#endif
 #ifdef MNIST_RTL_DEBUG
   *reinterpret_cast<volatile uint32_t*>(0x70080000) = 0x5a5a0001;
 #endif

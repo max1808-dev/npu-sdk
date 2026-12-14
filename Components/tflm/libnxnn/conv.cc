@@ -19,9 +19,45 @@ bool ConfigureTensor(uint16_t base, const void* buffer, uint32_t bytes) {
          nxnn_config(base + 2, 0) == 0;
 }
 
+#ifdef MNIST_NXNN_DUMP
+constexpr uint32_t kDumpCapacity = 64 * 1024;
+
+struct DumpHeader {
+  uint32_t magic;
+  uint32_t version;
+  uint32_t used;
+  uint32_t records;
+  uint32_t dropped;
+};
+
+struct DumpRecord {
+  uint32_t size;
+  uint32_t outcome;  // 0 pending, 1 match, 2 mismatch, 3 rejected, 4 read error.
+  uint32_t shape[4];  // IFM HW, OFM HW, IO channels, kernel HW.
+  uint32_t stride_dilation, padding, zero_points, clamp, reload;
+  uint32_t addresses[6];
+  uint32_t lengths[6];
+};
+
+static_assert(sizeof(DumpHeader) == 20 && sizeof(DumpRecord) == 92);
+
+struct DumpArea {
+  DumpHeader header;
+  alignas(4) uint8_t data[kDumpCapacity - sizeof(DumpHeader)];
+};
+
+static DumpArea dump __attribute__((section(".mnist_nxnn_dump"), used));
+#endif
+
 }  // namespace
 
 namespace tflite {
+
+#ifdef MNIST_NXNN_DUMP
+void ResetNxnnConvDump() {
+  dump.header = {0x4e584e44, 1, sizeof(DumpHeader), 0, 0};
+}
+#endif
 
 NxnnConvResult TryNxnnConv2D(const TfLiteConvParams& options,
                            const OpDataConv& p,
@@ -78,6 +114,16 @@ NxnnConvResult TryNxnnConv2D(const TfLiteConvParams& options,
     MicroPrintf("NXNN idle check failed before configuration");
     return NxnnConvResult::kError;
   }
+  const uint32_t shape[] = {
+      (uint32_t(in.Dims(1)) << 16) | in.Dims(2),
+      (uint32_t(out.Dims(1)) << 16) | out.Dims(2),
+      (uint32_t(in.Dims(3)) << 16) | out.Dims(3),
+      uint32_t((wgt.Dims(1) << 8) | wgt.Dims(2)),
+  };
+  const uint32_t stride_dilation = (sh << 12) | (sw << 8) | (dh << 4) | dw;
+  const uint32_t padding = (top << 24) | (bottom << 16) | (left << 8) | right;
+  const uint32_t zero_points = (uint32_t(uint8_t(p.input_zero_point)) << 24) |
+                               (uint32_t(uint8_t(p.output_zero_point)) << 16);
   if (!(ConfigureTensor(NXNN_IFM_BADDR, input->data.int8, in_size) &&
       ConfigureTensor(NXNN_WGT_BADDR, filter->data.int8, wgt_size) &&
       (!bias || ConfigureTensor(NXNN_BIA_BADDR, bias->data.i32,
@@ -87,29 +133,100 @@ NxnnConvResult TryNxnnConv2D(const TfLiteConvParams& options,
       ConfigureTensor(NXNN_QS_BADDR, p.per_channel_output_shift,
                       channel_bytes) &&
       ConfigureTensor(NXNN_OFM_BADDR, output->data.int8, out_size) &&
-      nxnn_config(NXNN_IFM_SIZE, (uint32_t(in.Dims(1)) << 16) | in.Dims(2)) == 0 &&
-      nxnn_config(NXNN_OFM_SIZE, (uint32_t(out.Dims(1)) << 16) | out.Dims(2)) == 0 &&
-      nxnn_config(NXNN_IFM_OFM_CHN,
-                  (uint32_t(in.Dims(3)) << 16) | out.Dims(3)) == 0 &&
-      nxnn_config(NXNN_WGT_SIZE, (wgt.Dims(1) << 8) | wgt.Dims(2)) == 0 &&
-      nxnn_config(NXNN_STRIDE_DIL, (sh << 12) | (sw << 8) | (dh << 4) | dw) == 0 &&
-      nxnn_config(NXNN_C_PAD, (top << 24) | (bottom << 16) | (left << 8) | right) == 0 &&
-      nxnn_config(NXNN_C_ZP, (uint32_t(uint8_t(p.input_zero_point)) << 24) |
-                            (uint32_t(uint8_t(p.output_zero_point)) << 16)) == 0 &&
+      nxnn_config(NXNN_IFM_SIZE, shape[0]) == 0 &&
+      nxnn_config(NXNN_OFM_SIZE, shape[1]) == 0 &&
+      nxnn_config(NXNN_IFM_OFM_CHN, shape[2]) == 0 &&
+      nxnn_config(NXNN_WGT_SIZE, shape[3]) == 0 &&
+      nxnn_config(NXNN_STRIDE_DIL, stride_dilation) == 0 &&
+      nxnn_config(NXNN_C_PAD, padding) == 0 &&
+      nxnn_config(NXNN_C_ZP, zero_points) == 0 &&
       nxnn_set_clamp(p.output_activation_min, p.output_activation_max) == 0 &&
       nxnn_config(NXNN_RELOAD, reload) == 0)) {
     return NxnnConvResult::kFallback;
   }
 
+#ifdef MNIST_NXNN_DUMP
+  uint8_t* record = nullptr;
+  uint8_t* payload[7];
+  const uint32_t lengths[] = {uint32_t(in_size), uint32_t(wgt_size),
+                              bias ? channel_bytes : 0, channel_bytes,
+                              channel_bytes, uint32_t(out_size)};
+  const void* buffers[] = {input->data.int8, filter->data.int8,
+                           bias ? bias->data.i32 : nullptr,
+                           p.per_channel_output_multiplier,
+                           p.per_channel_output_shift, output->data.int8};
+  DumpRecord metadata{};
+  metadata.size = sizeof(DumpRecord);
+  // Pad each tensor to a word boundary for the scalar INT32 reads.
+  for (uint32_t length : lengths) {
+    metadata.size += (length + 3) & ~3u;
+  }
+  metadata.size += (lengths[5] + 3) & ~3u;
+  if (metadata.size <= kDumpCapacity - dump.header.used) {
+    record = dump.data + dump.header.used - sizeof(DumpHeader);
+    std::memset(record, 0, metadata.size);
+    std::memcpy(metadata.shape, shape, sizeof(shape));
+    metadata.stride_dilation = stride_dilation;
+    metadata.padding = padding;
+    metadata.zero_points = zero_points;
+    metadata.clamp = (uint32_t(uint8_t(p.output_activation_min)) << 8) |
+                     uint8_t(p.output_activation_max);
+    metadata.reload = reload;
+    uint8_t* cursor = record + sizeof(metadata);
+    for (unsigned i = 0; i < 6; ++i) {
+      metadata.addresses[i] = reinterpret_cast<uintptr_t>(buffers[i]);
+      metadata.lengths[i] = lengths[i];
+      payload[i] = cursor;
+      if (i < 5 && lengths[i]) {
+        std::memcpy(cursor, buffers[i], lengths[i]);
+      }
+      cursor += (lengths[i] + 3) & ~3u;
+    }
+    payload[6] = cursor;
+    // Compute the baseline before the NPU can access any source tensor.
+    tflite::reference_integer_ops::ConvPerChannel(
+        tflite::ConvParamsQuantized(options, p),
+        p.per_channel_output_multiplier, p.per_channel_output_shift,
+        in, input->data.int8, wgt, filter->data.int8, GetTensorShape(bias),
+        bias ? bias->data.i32 : nullptr, out,
+        reinterpret_cast<int8_t*>(payload[6]));
+    std::memcpy(record, &metadata, sizeof(metadata));
+    dump.header.used += metadata.size;
+    ++dump.header.records;
+  } else {
+    ++dump.header.dropped;
+  }
+#endif
+
   const uint32_t result = nxnn_start(NXNN_OP_CONV2D);
   if (result != 0) {
+#ifdef MNIST_NXNN_DUMP
+    if (record) {
+      metadata.outcome = 3;
+      std::memcpy(record, &metadata, sizeof(metadata));
+    }
+#endif
     MicroPrintf("NXNN Conv2D submit rejected: %u", static_cast<unsigned>(result));
     return NxnnConvResult::kFallback;
   }
   if (!nxnn_wait_idle()) {
+#ifdef MNIST_NXNN_DUMP
+    if (record) {
+      metadata.outcome = 4;
+      std::memcpy(record, &metadata, sizeof(metadata));
+    }
+#endif
     MicroPrintf("NXNN Conv2D completion check failed");
     return NxnnConvResult::kError;
   }
+#ifdef MNIST_NXNN_DUMP
+  if (record) {
+    std::memcpy(payload[5], output->data.int8, out_size);
+    metadata.outcome =
+        std::memcmp(payload[5], payload[6], out_size) == 0 ? 1 : 2;
+    std::memcpy(record, &metadata, sizeof(metadata));
+  }
+#endif
 #if NXNN_VERIFY
   tflite::reference_integer_ops::ConvPerChannel(
       tflite::ConvParamsQuantized(options, p),

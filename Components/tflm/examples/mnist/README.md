@@ -198,3 +198,57 @@ Please refer to the stm32ai-modelzoo-services GitHub [here](https://github.com/S
 
 <a id="2">[2]</a>
 "EMNIST: an extension of MNIST to handwritten letters". https://arxiv.org/abs/1702.05373
+
+## Compare NXNN convolution output with the scalar reference
+
+From the SDK root, clean and build the N300F MNIST debug firmware.
+
+```bash
+app=Components/tflm/examples/mnist/src
+opts=(CORE=n300f USE_NXNN=1 NXNN_VERIFY=0 MNIST_RTL_DEBUG=1
+      EVALSOC_NO_UART=1 SIMU=qemu MNIST_NXNN_DUMP=1)
+make -C "$app" "${opts[@]}" clean
+make -C "$app" -j8 "${opts[@]}" dasm
+```
+
+Use the same ELF for QEMU and RTL. The ILM linker script reserves
+`0x70070000–0x7007ffff` in DLM. Each record contains the convolution
+configuration, BADDRs, and the IFM, WGT, Bias, QM and QS snapshots. TFLM's
+scalar INT8 reference runs on the live inputs before submission. The firmware
+saves the NXNN OFM after STATUS.BUSY clears and records the comparison
+result. A mismatch is recorded and inference continues with the NXNN OFM.
+The three MNIST records correspond to one-based operator indices 2, 4 and 6.
+A pending record can be inspected if the target stays busy.
+
+Export the full reserved region once inference stops, for example at
+`simulation_exit` in the QEMU build. The GDB end address is exclusive.
+
+```gdb
+dump binary memory qemu-dlm.bin 0x70070000 0x70080000
+```
+
+Export the same range from RTL as a raw binary in ascending byte-address
+order, then compare. The script reports the first unequal byte per tensor
+and prints output coordinates for OFM differences.
+
+```bash
+python3 Components/tflm/examples/mnist/script/check_nxnn_dump.py qemu-dlm.bin
+python3 Components/tflm/examples/mnist/script/check_nxnn_dump.py rtl-dlm.bin --baseline qemu-dlm.bin
+```
+
+The same build captures every TFLM operator, including CPU operators, in a
+separate DLM region at `0x70050000–0x7006ffff`. Each operator has an input
+record before invocation and an output record immediately after invocation.
+Records include the subgraph, one-based operator number, builtin code, invoke
+status and each tensor's index, element type, shape and raw bytes. An operator
+that fails records its status without copying its output. The NXNN region
+above still holds the scalar comparison and NPU-specific configuration.
+
+```gdb
+dump binary memory qemu-ops.bin 0x70050000 0x70070000
+```
+
+```bash
+python3 Components/tflm/examples/mnist/script/check_mnist_op_dump.py qemu-ops.bin
+python3 Components/tflm/examples/mnist/script/check_mnist_op_dump.py rtl-ops.bin --baseline qemu-ops.bin
+```

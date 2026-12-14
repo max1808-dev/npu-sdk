@@ -6,6 +6,10 @@
 
 namespace tflite {
 
+#ifdef MNIST_NXNN_DUMP
+void ResetNxnnConvDump();
+#endif
+
 enum class NxnnConvResult { kExecuted, kFallback, kError };
 
 // kFallback means NXNN did not accept a task and CPU execution is safe.

@@ -204,11 +204,36 @@ SECTIONS
     PROVIDE( __heap_limit = . );
   } >RAM AT>RAM
 
+  /* MNIST debug builds reserve 128 KiB for graph I/O and 64 KiB for NXNN. */
+  .mnist_op_dump 0x70050000 (NOLOAD) :
+  {
+    KEEP(*(.mnist_op_dump))
+  } >RAM AT>RAM
+  ASSERT(SIZEOF(.mnist_op_dump) == 0 ||
+         (SIZEOF(.mnist_op_dump) == 0x20000 &&
+          ADDR(.mnist_op_dump) >= ORIGIN(RAM) &&
+          ADDR(.mnist_op_dump) >= __heap_limit &&
+          ADDR(.mnist_op_dump) + SIZEOF(.mnist_op_dump) <=
+              ORIGIN(RAM) + LENGTH(RAM) - __TOT_STACK_SIZE),
+         "MNIST operator dump overlaps heap or stack, or does not fit in DLM")
+  .mnist_nxnn_dump 0x70070000 (NOLOAD) :
+  {
+    KEEP(*(.mnist_nxnn_dump))
+  } >RAM AT>RAM
+  ASSERT(SIZEOF(.mnist_nxnn_dump) == 0 ||
+         (SIZEOF(.mnist_nxnn_dump) == 0x10000 &&
+          ADDR(.mnist_nxnn_dump) >= ORIGIN(RAM) &&
+          ADDR(.mnist_nxnn_dump) >= __heap_limit &&
+          ADDR(.mnist_nxnn_dump) + SIZEOF(.mnist_nxnn_dump) <=
+              ORIGIN(RAM) + LENGTH(RAM) - __TOT_STACK_SIZE),
+         "MNIST NXNN dump overlaps heap or stack, or does not fit in DLM")
+
   .stack ORIGIN(RAM) + LENGTH(RAM) - __TOT_STACK_SIZE (NOLOAD) :
   {
     . = ALIGN(16);
-    PROVIDE( _heap_end = . );
-    PROVIDE( __heap_end = . );
+    PROVIDE( _heap_end = SIZEOF(.mnist_op_dump) ? ADDR(.mnist_op_dump) :
+                         (SIZEOF(.mnist_nxnn_dump) ? ADDR(.mnist_nxnn_dump) : .) );
+    PROVIDE( __heap_end = _heap_end );
     PROVIDE( __StackLimit = . );
     PROVIDE( __StackBottom = . );
     . += __TOT_STACK_SIZE;

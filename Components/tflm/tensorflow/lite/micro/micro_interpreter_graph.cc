@@ -13,6 +13,10 @@ See the License for the specific language governing permissions and
 limitations under the License.
 ==============================================================================*/
 
+#ifdef MNIST_NXNN_DUMP
+#include "mnist_op_dump.h"
+#endif
+
 #include "tensorflow/lite/micro/micro_interpreter_graph.h"
 
 #include "flatbuffers/flatbuffers.h"  // from @flatbuffers
@@ -237,6 +241,12 @@ TfLiteStatus MicroInterpreterGraph::InvokeSubgraph(int subgraph_idx) {
         OpNameFromRegistration(registration),
         reinterpret_cast<MicroProfilerInterface*>(context_->profiler));
 #endif
+#ifdef MNIST_NXNN_DUMP
+    const TfLiteEvalTensor* tensors = subgraph_allocations_[subgraph_idx].tensors;
+    DumpMnistOpTensors(subgraph_idx, current_operator_index_ + 1,
+                       registration->builtin_code, 0, kTfLiteOk,
+                       node->inputs, tensors);
+#endif
 #ifdef DEBUG_CYCLE
     uint64_t start = __get_rv_cycle();
 #endif
@@ -244,6 +254,12 @@ TfLiteStatus MicroInterpreterGraph::InvokeSubgraph(int subgraph_idx) {
     TfLiteStatus invoke_status = registration->invoke(context_, node);
 #ifdef DEBUG_CYCLE
     op_cycle[registration->builtin_code] += __get_rv_cycle() - start;
+#endif
+#ifdef MNIST_NXNN_DUMP
+    DumpMnistOpTensors(subgraph_idx, current_operator_index_ + 1,
+                       registration->builtin_code, 1, invoke_status,
+                       invoke_status == kTfLiteOk ? node->outputs : nullptr,
+                       tensors);
 #endif
 #ifdef USE_TFLM_COMPRESSION
     GetMicroContext(context_)->ResetDecompressionMemoryAllocations();
